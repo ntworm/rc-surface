@@ -111,7 +111,7 @@ async function buildManifest(buildDir, docRoot) {
     let children;
     try {
       children = readdirSync(dir, { withFileTypes: true });
-    } catch (e) {
+    } catch {
       return;
     }
     for (const c of children) {

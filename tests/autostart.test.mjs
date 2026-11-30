@@ -17,6 +17,34 @@ async function tempDir() {
   return await fs.mkdtemp(path.join(os.tmpdir(), "rc-autostart-"));
 }
 
+// Waits until the settings file in dir holds the expected autostart value,
+// with a bounded deadline so a broken write fails the test instead of
+// hanging it.
+async function waitForStoredAutostart(dir, expected, deadlineMs = 2000) {
+  const deadline = Date.now() + deadlineMs;
+  for (;;) {
+    let names = [];
+    try {
+      names = await fs.readdir(dir);
+    } catch {
+      names = [];
+    }
+    for (const name of names) {
+      if (!name.endsWith(".json")) continue;
+      try {
+        const stored = JSON.parse(await fs.readFile(path.join(dir, name), "utf8"));
+        if (stored && stored.autostart === expected) return;
+      } catch {
+        // A half-written or unparsable file is not the answer yet.
+      }
+    }
+    if (Date.now() >= deadline) {
+      throw new Error(`autostart=${expected} was not stored in ${dir} within ${deadlineMs} ms`);
+    }
+    await new Promise((r) => setTimeout(r, 10));
+  }
+}
+
 test("a fresh install starts with Live, as every install did before", async () => {
   mod.resetAutostartForTests();
   assert.equal(mod.isAutostartEnabled(), true);
@@ -28,8 +56,9 @@ test("the choice survives a restart", async () => {
   mod.resetAutostartForTests();
   await mod.configureAutostartStorage(dir);
   mod.setAutostartEnabled(false);
-  // Give the best-effort write a turn to land.
-  await new Promise((r) => setTimeout(r, 50));
+  // The write is best-effort and asynchronous, so wait for the stored
+  // setting to actually show up instead of guessing a delay.
+  await waitForStoredAutostart(dir, false);
 
   mod.resetAutostartForTests();
   assert.equal(mod.isAutostartEnabled(), true, "reset must forget it");
