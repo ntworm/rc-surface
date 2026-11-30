@@ -187,7 +187,8 @@
       if (!row) {
         // The cache is bounded even when every row is busy: a row that does
         // not fit is refused, never admitted above the cap.
-        if (this.rows.size >= MAX_ROWS && !this.evictable()) return null;        row = {
+        if (this.rows.size >= MAX_ROWS && !this.evictable()) return null;
+        row = {
           key, world: this.world, track: copyRef(ref), identity,
           generation: 0, pendingToken: 0,
           status: 'idle', error: null, clips: [], page: null,
@@ -455,7 +456,8 @@
         if (entry.clipIndex !== current.index || entry.clipId !== String(current.id)) return;
         // The peaks belong to the clip as it is now: a renamed or moved clip
         // never revives the peaks of its former self.
-        if (entry.clipIdentity !== clipIdentity(current)) return;        found.push(intervalOf(entry));
+        if (entry.clipIdentity !== clipIdentity(current)) return;
+        found.push(intervalOf(entry));
       });
       return found;
     }

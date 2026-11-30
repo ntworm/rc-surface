@@ -438,7 +438,8 @@
     const config = options && typeof options === 'object' ? options : { active: Boolean(options) };
     // The focus owns the surface while it is open: the automatic row reads
     // pause, so no hidden row is read; a changed world still retires its rows.
-    context.paused = Boolean(config.paused);context.active = Boolean(config.active);
+    context.paused = Boolean(config.paused);
+    context.active = Boolean(config.active);
     const list = context.paused ? [] : visibleEntries(context);
     context.model.update(view, list.map((entry) => entry.track), config.paused ? false : Boolean(config.active));
     resetWorld(context, worldKey(view));
