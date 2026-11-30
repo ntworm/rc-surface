@@ -130,8 +130,10 @@ export default [
     },
   },
   {
-    // Structure ratchet: complexity 10, 500 lines per file and 60 lines per
-    // function, counting every line. Today's debt lives in
+    // Structure ratchet: complexity 10 and 60 lines per function, counting
+    // every line. File length follows the Hub gate since 30/11/2026: ESLint
+    // fails above 1000 lines and scripts/file-size-warn.mjs (run by npm run
+    // lint) lists files above 500 as warnings without failing. Today's debt lives in
     // eslint-suppressions.json, which only shrinks: after an improvement run
     // `npx eslint src static tests docs scripts build.ts --prune-suppressions`;
     // never suppress again.
@@ -147,7 +149,7 @@ export default [
     ],
     rules: {
       complexity: ["error", { max: 10 }],
-      "max-lines": ["error", { max: 500, skipBlankLines: false, skipComments: false }],
+      "max-lines": ["error", { max: 1000, skipBlankLines: false, skipComments: false }],
       "max-lines-per-function": ["error", { max: 60, skipBlankLines: false, skipComments: false }],
     },
   },

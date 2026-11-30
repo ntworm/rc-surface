@@ -13,7 +13,7 @@
     "build:site": "node scripts/build-site.mjs",
     "bench:pose": "node scripts/pose-benchmark.mjs",
     "build:prod-ablx": "npm run build:prod && node -e \"const fs=require('fs');const v=JSON.parse(fs.readFileSync('package.json')).version;require('child_process').execSync('npx extensions-cli package -i dist/static -o RC-Surface-'+v+'.ablx',{stdio:'inherit'})\"",
-    "lint": "npx eslint src static tests docs scripts build.ts && tsc --noEmit",
+    "lint": "npx eslint src static tests docs scripts build.ts && tsc --noEmit && node scripts/file-size-warn.mjs",
     "check:vendor": "node scripts/check-vendor-sdk.mjs",
     "ci": "npm run test:static && npm run coverage:check && npm run lint && npm run build:prod && npm run test:ui",
     "watch": "tsx build.ts --watch",
