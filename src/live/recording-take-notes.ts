@@ -23,6 +23,7 @@
 // this process only and is shared with the marking service.
 
 import { TakeNotesIdentity } from './recording-take-identity.js';
+import { exactKeys, isPlainObject } from '../util/helpers.js';
 
 /** The opaque SDK handle. Its id is a host number, never a durable Set id. */
 export interface TakeNotesHandle {
@@ -139,16 +140,6 @@ interface PageSnapshot {
 
 function fail(code: string): never {
   throw Error('REC:' + code);
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-/** The request carries exactly these keys: no more, no less. */
-function exactKeys(value: Record<string, unknown>, keys: readonly string[]): boolean {
-  const own = Object.keys(value);
-  return own.length === keys.length && keys.every(key => Object.hasOwn(value, key));
 }
 
 /** A usable handle id: a plain string of the host's own, never empty. */

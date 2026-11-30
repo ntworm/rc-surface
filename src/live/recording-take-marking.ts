@@ -23,6 +23,7 @@ import { RECORDING_CONFIRM_MS } from './recording-transport.js';
 import { TAKE_GOOD_PREFIX, TAKE_REVIEW_PREFIX, takeMarkFor, type TakeMark } from './recording-take-notes.js';
 import type { TakeNotesIdentity } from './recording-take-identity.js';
 import type { CommandExecutionContext } from './catalog/types.js';
+import { exactKeys, isPlainObject } from '../util/helpers.js';
 
 /** The parts of one take-lane clip this service reads and writes. */
 export interface MarkClip {
@@ -98,13 +99,6 @@ const NAME_MAX = 1024;
 const CONTROL = /[\u0000-\u001f\u007f-\u009f]/;
 
 function fail(code: string): never { throw Error('REC:' + code); }
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-function exactKeys(value: Record<string, unknown>, keys: readonly string[]): boolean {
-  const own = Object.keys(value);
-  return own.length === keys.length && keys.every(key => Object.hasOwn(value, key));
-}
 /** The mark is the one exact value the command accepts. */
 function isMark(value: unknown): value is TakeMark {
   return value === null || value === 'good' || value === 'review';

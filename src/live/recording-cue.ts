@@ -2,6 +2,8 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Source: https://github.com/ntworm/rc-surface
 
+import { exactKeys, isPlainObject } from '../util/helpers.js';
+
 export const CUE_PAGE_SIZE = 16;
 export const CUE_MAX_RETURNS = 64;
 export const CUE_READ_TIMEOUT_MS = 2000;
@@ -116,15 +118,6 @@ interface ReadOutcome {
 
 function fail(code: string): never {
   throw Error('REC:' + code);
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-function exactKeys(value: Record<string, unknown>, keys: readonly string[]): boolean {
-  const own = Object.keys(value);
-  return own.length === keys.length && keys.every(key => Object.hasOwn(value, key));
 }
 
 /** Only a non-empty string, a finite number or a bigint identifies an object.

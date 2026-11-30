@@ -12,6 +12,8 @@
 // One page holds at most 64 clips. Every clip carries its index, its handle
 // id and its name, so a later write can name exactly one clip. The service
 // writes nothing and never touches a transport.
+import { exactKeys, isPlainObject } from '../util/helpers.js';
+
 export interface ArrangementHandle { readonly id: string | number | bigint }
 
 export interface ArrangementClip {
@@ -61,16 +63,6 @@ const ARRANGEMENT_MAX_NAME = 256;
 
 function fail(code: string): never {
   throw Error('REC:' + code);
-}
-
-function isPlainObject(value: unknown): value is Record<string, unknown> {
-  return typeof value === 'object' && value !== null && !Array.isArray(value);
-}
-
-/** The request carries exactly these keys: no more, no less. */
-function exactKeys(value: Record<string, unknown>, keys: readonly string[]): boolean {
-  const own = Object.keys(value);
-  return own.length === keys.length && keys.every(key => Object.hasOwn(value, key));
 }
 
 /** A usable handle id: a plain string of the host's own, never empty. */

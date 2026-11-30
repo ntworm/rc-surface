@@ -37,6 +37,17 @@ export function sanitizeFilenameComponent(name: string): string {
   return name.replace(/[^a-zA-Z0-9_\-]/g, "_");
 }
 
+/** A plain object: an object, never null and never an array. */
+export function isPlainObject(value: unknown): value is Record<string, unknown> {
+  return typeof value === 'object' && value !== null && !Array.isArray(value);
+}
+
+/** The value carries exactly these keys: no more, no less. */
+export function exactKeys(value: Record<string, unknown>, keys: readonly string[]): boolean {
+  const own = Object.keys(value);
+  return own.length === keys.length && keys.every(key => Object.hasOwn(value, key));
+}
+
 export function clamp01(v: number): number {
   if (!Number.isFinite(v)) return 0;
   if (v <= 0) return 0;
