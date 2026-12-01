@@ -15,7 +15,7 @@
   // "pinned" and "proven" are states of the row rather than reasons: they
   // are drawn elsewhere.
   const REASON_CODES = ['gateway', 'no-gateway', 'route-unchecked', 'default-route',
-    'virtual', 'vpn', 'hotspot', 'link-local', 'public'];
+    'virtual', 'vpn', 'hotspot', 'phone-hotspot', 'link-local', 'public'];
 
   // The shape every state answers with: a state fills what it knows and
   // leaves the rest at its default.

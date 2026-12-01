@@ -43,7 +43,7 @@ export interface NetworkCheckOptions {
   address: string;
   httpsPort: number | null;
   execPath: string;
-  run?: CommandRunner | null;
+  run?: CommandRunner | null | undefined;
   readCertificate?: (address: string, port: number) => Promise<string>;
 }
 
@@ -54,6 +54,12 @@ const MAC_OPTIONS = { timeout: TIMEOUT_MS, windowsHide: true, encoding: "utf8" }
 
 /** The escape character of PowerShell, for the command the panel offers. */
 const ESCAPE = "`";
+
+/** The profiles a Windows firewall rule can carry. */
+const FIREWALL_PROFILES = ["Public", "Private", "Domain"];
+
+/** How long the elevated rule installation may take. */
+const INSTALL_TIMEOUT_MS = 120000;
 
 /** A firewall that cannot be read is not checked, never OK. */
 const NOT_CHECKED: NetworkCheckItem = { id: "firewall", status: "unknown", reason: "not-checked" };
@@ -124,6 +130,50 @@ export function evaluateWindowsFirewall(json: string, exe: string): NetworkCheck
   const products = thirdPartyProducts(parsed);
   if (products.length > 0) items.push({ id: "third-party-firewall", status: "warn", products });
   return items;
+}
+
+/** The rule the panel offers to install, as PowerShell text. The path is a
+ *  single-quoted literal, so a quote inside it is doubled and nothing else
+ *  can escape the string. */
+export function buildFirewallInstallScript(exe: string, profile: string): string {
+  if (!FIREWALL_PROFILES.includes(profile)) {
+    throw new Error("[ableton-rc-surface] the firewall profile is not Public, Private or Domain");
+  }
+  const path = exe.replace(/'/g, "''");
+  return `New-NetFirewallRule -DisplayName 'RC Surface' -Direction Inbound -Action Allow -Protocol TCP -Program '${path}' -Profile ${profile} -ErrorAction Stop`;
+}
+
+/** The outer command that asks Windows for the administrator prompt. */
+function firewallInstallCommand(base64: string): string {
+  return `$p = Start-Process powershell -Verb RunAs -Wait -PassThru -WindowStyle Hidden -ArgumentList '-NoProfile','-NonInteractive','-EncodedCommand','${base64}'; exit $p.ExitCode`;
+}
+
+/** What came of the attempt to install the rule. */
+export type FirewallInstallOutcome = "installed" | "cancelled" | "unavailable";
+
+export interface FirewallInstallOptions {
+  exe: string;
+  profile: string;
+  run?: CommandRunner | null | undefined;
+}
+
+/** Installs the inbound rule, with the Windows prompt in front of it. The
+ *  script travels as base64, so nothing in the path can reach the shell. */
+export async function installWindowsFirewallRule(options: FirewallInstallOptions): Promise<FirewallInstallOutcome> {
+  const runner = options.run === undefined ? await loadCommandRunner() : options.run;
+  if (!runner) return "unavailable";
+  const script = buildFirewallInstallScript(options.exe, options.profile);
+  const base64 = Buffer.from(script, "utf16le").toString("base64");
+  try {
+    await runner("powershell", ["-NoProfile", "-NonInteractive", "-Command", firewallInstallCommand(base64)], {
+      timeout: INSTALL_TIMEOUT_MS,
+      windowsHide: true,
+      encoding: "utf8",
+    });
+    return "installed";
+  } catch {
+    return "cancelled";
+  }
 }
 
 /** Reads the three answers of the macOS firewall. */

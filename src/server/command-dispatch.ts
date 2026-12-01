@@ -114,6 +114,7 @@ export const COMMAND_SIDE_EFFECTS: Record<string, SideEffect> = {
   getNetworkInfo: "server-admin",
   setNetworkChoice: "server-admin",
   runNetworkCheck: "server-admin",
+  installFirewallRule: "server-admin",
   startNetworkSearch: "server-admin",
   stopNetworkSearch: "server-admin",
   nextNetworkAddress: "server-admin",

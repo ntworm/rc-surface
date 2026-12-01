@@ -5,10 +5,12 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { COMMAND_SIDE_EFFECTS, isRoleAuthorized } from '../src/server/command-dispatch.ts';
 import { buildNetworkInfo, networkCommands } from '../src/live/network-commands.ts';
+import { buildSnapshot, setNetworkSnapshot } from '../src/server/lan-candidates.ts';
+import { checkNetwork, setLanCheckDeps } from '../src/server/lan-runtime.ts';
 
-const NAMES = ['getNetworkInfo', 'setNetworkChoice', 'runNetworkCheck', 'startNetworkSearch', 'stopNetworkSearch', 'nextNetworkAddress'];
+const NAMES = ['getNetworkInfo', 'setNetworkChoice', 'runNetworkCheck', 'installFirewallRule', 'startNetworkSearch', 'stopNetworkSearch', 'nextNetworkAddress'];
 
-test('the six network commands exist and only an admin may call them', () => {
+test('the seven network commands exist and only an admin may call them', () => {
   assert.deepEqual(Object.keys(networkCommands).sort(), [...NAMES].sort());
   for (const name of NAMES) {
     assert.equal(COMMAND_SIDE_EFFECTS[name], 'server-admin', name);
@@ -71,4 +73,16 @@ test('the choice command refuses an unknown candidate', async () => {
 
 test('next is refused when nothing is being searched', async () => {
   await assert.rejects(networkCommands.nextNetworkAddress.handler({}, {}));
+});
+
+test('the firewall rule command installs the rule and returns the info', async t => {
+  const nic = { address: '192.168.100.200', netmask: '255.255.255.0', mac: '08:bf:b8:13:fa:7d', family: 'IPv4', internal: false };
+  setNetworkSnapshot(buildSnapshot({ Ethernet: [nic] },
+    { defaultRouteIp: '192.168.100.200', gateways: ['192.168.100.1'], routeChecked: true }));
+  setLanCheckDeps({ platform: 'win32', run: async () => JSON.stringify({ profile: 'Private', rules: [], products: [] }) });
+  t.after(() => { setLanCheckDeps({}); setNetworkSnapshot(null); });
+  await checkNetwork(null);
+  const result = await networkCommands.installFirewallRule.handler({}, {});
+  assert.equal(result.check.install, 'installed');
+  assert.equal(result.primaryIp, '192.168.100.200');
 });

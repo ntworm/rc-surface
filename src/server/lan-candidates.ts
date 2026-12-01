@@ -88,6 +88,11 @@ const ETHERNET_NAMES = /^ethernet(\s+\d+)?$|^en\d+$|^eth\d+$/i;
 const WIFI_NAMES = /^wi-fi(\s+\d+)?$|^wlan\d+$|^wl[a-z0-9]+$/i;
 const VIRTUAL_MACS = ["00:15:5d", "00:50:56", "00:0c:29", "00:05:69", "08:00:27", "00:1c:42", "02:42"];
 const IPV4 = /^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/;
+/** The address ranges a phone hotspot hands out: iPhone and classic Android. */
+const PHONE_HOTSPOT_RANGES = [
+  { network: "172.20.10.0", prefix: 28, gateway: "172.20.10.1" },
+  { network: "192.168.43.0", prefix: 24, gateway: "192.168.43.1" },
+];
 const KIND_REASONS: Partial<Record<LanKind, string>> = { virtual: "virtual", vpn: "vpn", hotspot: "hotspot" };
 
 interface LanProfile {
@@ -314,9 +319,31 @@ function reasonsFor(profile: LanProfile, marks: LanMarks): string[] {
   reasons.push(marks.gateway !== null ? "gateway" : marks.routeChecked ? "no-gateway" : "route-unchecked");
   const kind = KIND_REASONS[profile.kind];
   if (kind) reasons.push(kind);
+  if (isPhoneHotspot(profile, marks.gateway)) reasons.push("phone-hotspot");
   if (profile.linkLocal) reasons.push("link-local");
   if (profile.public) reasons.push("public");
   return reasons;
+}
+
+/** The address belongs to a phone hotspot: the range the phone hands out
+ *  and the gateway it hands out with it. */
+function isPhoneHotspot(profile: LanProfile, gateway: string | null): boolean {
+  if (profile.kind === "virtual" || profile.kind === "vpn" || profile.kind === "hotspot") return false;
+  const value = parseIp(profile.ip);
+  if (value === null) return false;
+  for (const range of PHONE_HOTSPOT_RANGES) {
+    if (!inRange(value, range.network, range.prefix)) continue;
+    if (gateway === null || gateway === range.gateway) return true;
+  }
+  return false;
+}
+
+/** The address is inside a network, counted by its prefix. */
+function inRange(value: number, network: string, prefix: number): boolean {
+  const base = parseIp(network);
+  if (base === null) return false;
+  const mask = prefix === 0 ? 0 : (0xffffffff << (32 - prefix)) >>> 0;
+  return ((value & mask) >>> 0) === ((base & mask) >>> 0);
 }
 
 function compareCandidates(left: LanCandidate, right: LanCandidate): number {

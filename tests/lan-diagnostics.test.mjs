@@ -3,7 +3,7 @@
 // Source: https://github.com/ntworm/rc-surface
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { evaluateWindowsFirewall, parseMacFirewall, runNetworkCheck, WINDOWS_FIREWALL_SCRIPT } from '../src/server/lan-diagnostics.ts';
+import { evaluateWindowsFirewall, parseMacFirewall, runNetworkCheck, WINDOWS_FIREWALL_SCRIPT, buildFirewallInstallScript, installWindowsFirewallRule } from '../src/server/lan-diagnostics.ts';
 
 const exe = 'C:\\ProgramData\\Ableton\\Live 12 Beta\\Program\\ExtensionHost\\node.exe';
 const report = overrides => JSON.stringify({ profile: 'Private', rules: [{ action: 'Allow', profiles: 'Private, Public' }], products: [], ...overrides });
@@ -121,4 +121,47 @@ test('a certificate that does not name the address warns; no address is not chec
     readCertificate: async () => '' });
   assert.equal(item(none, 'certificate').status, 'unknown');
   assert.equal(item(none, 'firewall').status, 'unknown');
+});
+
+test('the rule to install is fixed text with the path as a single-quoted literal', () => {
+  const script = buildFirewallInstallScript('C:\\Program Files\\Live\\node.exe', 'Private');
+  assert.equal(script, "New-NetFirewallRule -DisplayName 'RC Surface' -Direction Inbound -Action Allow -Protocol TCP -Program 'C:\\Program Files\\Live\\node.exe' -Profile Private -ErrorAction Stop");
+  const hostile = buildFirewallInstallScript("C:\\it's $HOME\\node.exe", 'Public');
+  assert.ok(hostile.includes("-Program 'C:\\it''s $HOME\\node.exe'"));
+  assert.ok(hostile.endsWith('-Profile Public -ErrorAction Stop'));
+});
+
+test('only Public, Private and Domain are accepted as a profile', () => {
+  for (const profile of ['Public', 'Private', 'Domain']) {
+    assert.ok(buildFirewallInstallScript(exe, profile).includes(`-Profile ${profile}`));
+  }
+  for (const profile of ['public', 'Private ', 'DomainAuthenticated', 'Any', '']) {
+    assert.throws(() => buildFirewallInstallScript(exe, profile), /profile/);
+  }
+});
+
+test('the rule travels as base64 and comes back as the same script', async () => {
+  const script = buildFirewallInstallScript("C:\\it's $HOME\\node.exe", 'Private');
+  const calls = [];
+  const outcome = await installWindowsFirewallRule({
+    exe: "C:\\it's $HOME\\node.exe", profile: 'Private',
+    run: async (file, args, options) => { calls.push({ file, args, options }); return ''; },
+  });
+  assert.equal(outcome, 'installed');
+  assert.equal(calls[0].file, 'powershell');
+  assert.deepEqual([...calls[0].args.slice(0, 3)], ['-NoProfile', '-NonInteractive', '-Command']);
+  const outer = calls[0].args[3];
+  const base64 = outer.match(/'-EncodedCommand','([A-Za-z0-9+/=]+)'/)[1];
+  assert.equal(Buffer.from(base64, 'base64').toString('utf16le'), script);
+  assert.equal(outer, `$p = Start-Process powershell -Verb RunAs -Wait -PassThru -WindowStyle Hidden -ArgumentList '-NoProfile','-NonInteractive','-EncodedCommand','${base64}'; exit $p.ExitCode`);
+  assert.equal(calls[0].options.timeout, 120000);
+  assert.equal(calls[0].options.windowsHide, true);
+  assert.equal(calls[0].options.encoding, 'utf8');
+});
+
+test('a refused prompt, a failure and a machine without PowerShell', async () => {
+  const refused = await installWindowsFirewallRule({ exe, profile: 'Private', run: async () => { throw new Error('denied'); } });
+  assert.equal(refused, 'cancelled');
+  const none = await installWindowsFirewallRule({ exe, profile: 'Private', run: null });
+  assert.equal(none, 'unavailable');
 });

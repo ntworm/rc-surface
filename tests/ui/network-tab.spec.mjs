@@ -213,7 +213,7 @@ test('the buttons stay the same elements while the tab reads, so no click is los
   await open(page, info({ search: search(), check }));
   await networkTab(page).click();
   const stop = page.locator('[data-net-action="stop"]');
-  const copy = page.locator('#net-diag .btn');
+  const copy = page.locator('#net-diag .btn').first();
   await stop.evaluate(node => { node.dataset.kept = '1'; });
   await copy.evaluate(node => { node.dataset.kept = '1'; });
   await page.waitForTimeout(2300);

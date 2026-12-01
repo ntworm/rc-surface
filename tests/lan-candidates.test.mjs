@@ -229,3 +229,35 @@ test('RFC 1918 ranges never decide the kind', () => {
   const phys = '08:bf:b8:13:fa:7d';
   for (const ip of ['192.168.56.1', '172.16.0.1', '10.0.2.2']) assert.equal(classifyInterface('Ethernet', phys, ip), 'ethernet');
 });
+
+test('an adapter on a phone hotspot is named as one and keeps its level', () => {
+  const iphone = buildSnapshot({ 'Wi-Fi': [nic('172.20.10.5')] }, signals('172.20.10.5', ['172.20.10.1']));
+  assert.ok(pick(iphone, '172.20.10.5').reasons.includes('phone-hotspot'));
+  assert.equal(pick(iphone, '172.20.10.5').level, 3);
+  assert.equal(iphone.primaryIp, '172.20.10.5');
+  const android = buildSnapshot({ Ethernet: [nic('192.168.43.7')] }, signals('192.168.43.7', ['192.168.43.1']));
+  assert.ok(pick(android, '192.168.43.7').reasons.includes('phone-hotspot'));
+  assert.equal(pick(android, '192.168.43.7').level, 3);
+  assert.equal(android.primaryIp, '192.168.43.7');
+});
+
+test('a phone hotspot without a gateway is still named as one', () => {
+  const snapshot = buildSnapshot({ 'Wi-Fi': [nic('172.20.10.5')] }, signals('172.20.10.5', []));
+  assert.ok(pick(snapshot, '172.20.10.5').reasons.includes('phone-hotspot'));
+  assert.ok(pick(snapshot, '172.20.10.5').reasons.includes('no-gateway'));
+});
+
+test('an address outside the hotspot ranges is not a phone hotspot', () => {
+  const snapshot = buildSnapshot({ Ethernet: [nic('172.20.10.17'), nic('192.168.44.5')] },
+    signals('172.20.10.17', ['172.20.10.1']));
+  assert.equal(pick(snapshot, '172.20.10.17').reasons.includes('phone-hotspot'), false);
+  assert.equal(pick(snapshot, '192.168.44.5').reasons.includes('phone-hotspot'), false);
+});
+
+test('a tunnel in a hotspot range is not a phone hotspot', () => {
+  const snapshot = buildSnapshot({ Tailscale: [nic('172.20.10.9', '255.255.255.0', '00:00:00:00:00:00')] },
+    signals('172.20.10.9', ['172.20.10.1']));
+  const row = pick(snapshot, '172.20.10.9');
+  assert.equal(row.kind, 'vpn');
+  assert.equal(row.reasons.includes('phone-hotspot'), false);
+});

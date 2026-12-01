@@ -5,8 +5,8 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
 
-function load(document) {
-  const context = document ? { document } : {};
+function load(document, extra = {}) {
+  const context = Object.assign({}, extra, document ? { document } : {});
   vm.runInNewContext(fs.readFileSync(new URL('./network-address.js', import.meta.url), 'utf8'), context);
   vm.runInNewContext(fs.readFileSync(new URL('./network-tab.js', import.meta.url), 'utf8'), context);
   return context.RcSurfaceNetworkTab;
@@ -220,4 +220,77 @@ test('the fingerprint of the authority is written under the address', () => {
   tab.setServerInfo({ isRunning: true, httpsPort: 8731, certUrl: null, caFingerprint: fingerprint });
   assert.equal(line.textContent, '', 'without a page there is nothing to write either');
   assert.equal(line.classes.has('hidden'), true, 'and the line stays away');
+});
+
+// The diagnosis of the network: the button that installs the firewall rule
+// the check asked for.
+function diagNode(tag) {
+  const listeners = new Map();
+  const classes = new Set();
+  return {
+    tagName: tag, textContent: '', className: '', dataset: {}, children: [], disabled: false,
+    classList: {
+      toggle: (name, on) => { if (on) classes.add(name); else classes.delete(name); },
+      add: name => classes.add(name),
+      remove: name => classes.delete(name),
+      contains: name => classes.has(name),
+    },
+    addEventListener: (name, fn) => { listeners.set(name, fn); },
+    dispatch: name => { const fn = listeners.get(name); if (fn) fn(); },
+    replaceChildren(...nodes) { this.children = nodes; },
+  };
+}
+
+function diagRig(check) {
+  const diag = diagNode('div');
+  const document = {
+    getElementById: id => (id === 'net-diag' ? diag : null),
+    createElement: tag => diagNode(tag),
+  };
+  const sent = [];
+  const tab = load(document, { setTimeout: () => 1, clearTimeout: () => {} });
+  tab.init({
+    send: (cmd, args, callback) => { sent.push(cmd); callback({ ok: true, result: { check } }); },
+    translate: key => key,
+    ensureQr: () => {},
+    clearQr: () => {},
+    bindCopy: () => {},
+    startServer: () => {},
+    refreshServer: () => {},
+  });
+  tab.setServerInfo({ isRunning: true, httpsPort: 8731 });
+  tab.setVisible(true);
+  return { diag, sent };
+}
+
+const firewallItem = (overrides = {}) => ({
+  id: 'firewall', status: 'warn', reason: 'no-rule', profile: 'Private',
+  command: 'New-NetFirewallRule -DisplayName "RC Surface"', ...overrides,
+});
+const buttons = diag => diag.children.filter(child => child.className === 'btn sm');
+const labels = diag => buttons(diag).map(child => child.textContent);
+const texts = diag => diag.children.map(child => child.textContent);
+
+test('the install button appears only for a firewall without a rule', () => {
+  const noRule = diagRig({ items: [firewallItem()] });
+  assert.ok(labels(noRule.diag).includes('panel.net.installRule'), 'the button is there');
+  const blocked = diagRig({ items: [firewallItem({ reason: 'blocked' })] });
+  assert.equal(labels(blocked.diag).includes('panel.net.installRule'), false, 'a blocked firewall is not ours to fix');
+  const ok = diagRig({ items: [firewallItem({ status: 'ok', reason: undefined, command: undefined })] });
+  assert.equal(labels(ok.diag).includes('panel.net.installRule'), false, 'a firewall that lets Live in needs nothing');
+});
+
+test('the install button asks the server to install the rule', () => {
+  const { diag, sent } = diagRig({ items: [firewallItem()] });
+  const install = buttons(diag).find(child => child.textContent === 'panel.net.installRule');
+  install.dispatch('click');
+  assert.equal(sent.filter(cmd => cmd === 'installFirewallRule').length, 1);
+  assert.equal(install.disabled, false, 'the button is usable again once the server answered');
+});
+
+test('a refused prompt is shown under the button', () => {
+  const { diag } = diagRig({ items: [firewallItem()], install: 'cancelled' });
+  assert.ok(texts(diag).includes('panel.net.installRule.cancelled'), 'the panel says the prompt was refused');
+  const fresh = diagRig({ items: [firewallItem()], install: 'installed' });
+  assert.equal(texts(fresh.diag).includes('panel.net.installRule.cancelled'), false, 'nothing to say after a rule that works');
 });

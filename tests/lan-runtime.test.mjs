@@ -22,10 +22,13 @@ import {
 } from '../src/server/cert.ts';
 import {
   chooseNetwork,
+  checkNetwork,
   getPublishedLan,
+  installFirewallRule,
   lanRuntimeIdle,
   noteControllerConnection,
   refreshLanRuntime,
+  setLanCheckDeps,
   startLanRuntime,
   stopLanRuntime,
 } from '../src/server/lan-runtime.ts';
@@ -254,4 +257,36 @@ test('a public IP on a VPN adapter is still never automatic', () => {
 
 test('buildSubjectAltNames stays the source of the SAN list', () => {
   assert.equal(buildSubjectAltNames(['10.0.0.1']).length, 3);
+});
+
+const firewallReport = () => JSON.stringify({ profile: 'Private', rules: [], products: [] });
+
+test('the firewall rule is installed only when the check asked for it', async t => {
+  await fresh(t);
+  setLanCheckDeps({ platform: 'win32', run: async () => firewallReport() });
+  t.after(() => setLanCheckDeps({}));
+  await assert.rejects(() => installFirewallRule(null), /no firewall rule to install/);
+  const report = await checkNetwork(null);
+  const firewall = report.items.find(item => item.id === 'firewall');
+  assert.equal(firewall.reason, 'no-rule');
+  assert.equal(firewall.profile, 'Private');
+  const after = await installFirewallRule(null);
+  assert.equal(after.install, 'installed');
+  assert.ok(after.items.some(item => item.id === 'firewall'));
+});
+
+test('a refused prompt is reported as cancelled, and the check is read again', async t => {
+  await fresh(t);
+  setLanCheckDeps({
+    platform: 'win32',
+    run: async (file, args) => {
+      if (args.join(' ').includes('-EncodedCommand')) throw new Error('denied');
+      return firewallReport();
+    },
+  });
+  t.after(() => setLanCheckDeps({}));
+  await checkNetwork(null);
+  const after = await installFirewallRule(null);
+  assert.equal(after.install, 'cancelled');
+  assert.ok(after.items.some(item => item.id === 'firewall'));
 });

@@ -174,6 +174,11 @@ test('a row reads as interface, route and reach', () => {
   assert.equal(plain(network.describeRows(base(), t)[0]).kindKey, 'panel.net.kind.ethernet');
 });
 
+test('a row on a phone hotspot says so', () => {
+  const hotspot = row('172.20.10.5', { gateway: '172.20.10.1', reasons: ['gateway', 'phone-hotspot'] });
+  assert.equal(network.rowDetail(hotspot, t), 'Ethernet · panel.net.reason.gateway{"ip":"172.20.10.1"} · panel.net.reason.phone-hotspot');
+});
+
 test('the Main selector offers Automatic plus every candidate, and only with two addresses', () => {
   const options = network.selectorOptions(base());
   assert.deepEqual(plain(options.map(option => option.value)), ['auto', wired.id, lumikit.id, hyperV.id]);
@@ -265,7 +270,7 @@ test('every text the panel asks for exists in the catalog in both languages', ()
     const line = catalog.split('\n').find(text => text.includes(`'${key}':`));
     assert.ok(line, `missing ${key}`);
   }
-  for (const reason of ['default-route', 'gateway', 'no-gateway', 'route-unchecked', 'virtual', 'vpn', 'hotspot', 'link-local', 'public']) {
+  for (const reason of ['default-route', 'gateway', 'no-gateway', 'route-unchecked', 'virtual', 'vpn', 'hotspot', 'phone-hotspot', 'link-local', 'public']) {
     assert.ok(catalog.includes(`'panel.net.reason.${reason}':`), reason);
   }
   for (const kind of ['ethernet', 'wifi', 'virtual', 'vpn', 'hotspot', 'other']) {

@@ -23,9 +23,9 @@ import {
   type LanSignals,
   type LanSnapshot,
 } from "./lan-candidates.js";
-import { createLanWatcher, type LanWatcher, type LanWatcherDeps } from "./lan-probe.js";
+import { createLanWatcher, type LanWatcher, type LanWatcherDeps, type CommandRunner } from "./lan-probe.js";
 import { createLanSearch, type LanSearch, type LanSearchView } from "./lan-search.js";
-import { runNetworkCheck, type NetworkCheckItem } from "./lan-diagnostics.js";
+import { installWindowsFirewallRule, runNetworkCheck, type NetworkCheckItem } from "./lan-diagnostics.js";
 import { getNetworkChoice, getNetworkProofs, recordNetworkProof, setNetworkChoice } from "./lan-settings.js";
 import { certificateCovers, ensureCertificateCovers, httpsOptions, requiredCertAddresses } from "./cert.js";
 
@@ -74,6 +74,14 @@ export interface NetworkCheckReport {
   at: number;
   address: string;
   items: NetworkCheckItem[];
+  /** What came of the last attempt to install the firewall rule. */
+  install?: "installed" | "cancelled" | "unavailable";
+}
+
+/** The machine the check reads, when it is not this one. */
+export interface LanCheckDeps {
+  platform?: string;
+  run?: CommandRunner | null;
 }
 
 type Reading = { interfaces: LanInterfaceMap; signals: LanSignals };
@@ -89,6 +97,12 @@ let search: LanSearch | null = null;
 let searchTurn = 0;
 let heldDuringSearch = false;
 let lastCheck: NetworkCheckReport | null = null;
+let checkDeps: LanCheckDeps = {};
+
+/** Points the check at another machine, so a test can stand in for it. */
+export function setLanCheckDeps(deps: LanCheckDeps): void {
+  checkDeps = deps;
+}
 
 /** What the panel is told about the network right now. */
 export function getPublishedLan(): PublishedLan {
@@ -249,9 +263,27 @@ export async function checkNetwork(httpsPort: number | null): Promise<NetworkChe
   const running = search;
   const view = running?.active() ? running.view() : null;
   const address = view?.ip ?? getPublishedLan().primaryIp;
-  const items = await runNetworkCheck({ platform: process.platform, address, httpsPort, execPath: process.execPath });
+  const items = await runNetworkCheck({ platform: platform(), address, httpsPort, execPath: process.execPath, run: checkDeps.run });
   lastCheck = { at: Date.now(), address, items };
   return lastCheck;
+}
+
+/** Installs the firewall rule the last check asked for. Windows asks the
+ *  user first, and the check is read again afterwards. */
+export async function installFirewallRule(httpsPort: number | null): Promise<NetworkCheckReport> {
+  if (platform() !== "win32") throw new Error("[ableton-rc-surface] no firewall rule to install");
+  const asked = lastCheck?.items.find(item => item.id === "firewall" && item.reason === "no-rule");
+  const profile = asked?.profile;
+  if (!profile) throw new Error("[ableton-rc-surface] no firewall rule to install");
+  const outcome = await installWindowsFirewallRule({ exe: process.execPath, profile, run: checkDeps.run });
+  const report = await checkNetwork(httpsPort);
+  report.install = outcome;
+  return report;
+}
+
+/** The platform the check reads, or this machine's. */
+function platform(): string {
+  return checkDeps.platform ?? process.platform;
 }
 
 /** Resolves when no certificate work is running. */

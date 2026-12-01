@@ -300,45 +300,82 @@
     if (!el) return;
     const check = info.check;
     if (!check) {
-      const waiting = translate('panel.net.checking');
-      const signature = JSON.stringify([null, waiting]);
-      if (el.dataset.diag === signature) return;
-      el.dataset.diag = signature;
-      el.replaceChildren(
-        create('span', 's wait', '…'),
-        create('span', '', waiting),
-      );
+      drawWaiting(el);
       return;
     }
     const nodes = [];
     const texts = [];
     for (const item of check.items ?? []) {
-      const text = diagText(info, check, item);
-      if (!text) continue;
-      const statusText = translate('panel.net.status.' + item.status);
-      texts.push(statusText, text);
-      nodes.push(create('span', `s ${statusClass(item.status)}`, statusText));
-      nodes.push(create('span', '', text));
-      if (item.command) {
-        const copyText = translate('panel.net.copy');
-        texts.push(copyText);
-        nodes.push(create('code', '', item.command));
-        const copy = create('button', 'btn sm', copyText);
-        copy.dataset.url = item.command;
-        deps.bindCopy(copy);
-        nodes.push(copy);
-      }
+      nodes.push(...diagItemNodes(info, check, item, texts));
     }
-    const signature = JSON.stringify([check.items ?? [], texts]);
+    const signature = JSON.stringify([check.items ?? [], texts, check.install ?? null]);
     if (el.dataset.diag === signature) return;
     el.dataset.diag = signature;
     el.replaceChildren(...nodes);
+  }
+
+  // The check has not answered yet.
+  function drawWaiting(el) {
+    const waiting = translate('panel.net.checking');
+    const signature = JSON.stringify([null, waiting]);
+    if (el.dataset.diag === signature) return;
+    el.dataset.diag = signature;
+    el.replaceChildren(
+      create('span', 's wait', '…'),
+      create('span', '', waiting),
+    );
+  }
+
+  // One item of the check: what it says, and what can be done about it.
+  function diagItemNodes(info, check, item, texts) {
+    const text = diagText(info, check, item);
+    if (!text) return [];
+    const statusText = translate('panel.net.status.' + item.status);
+    texts.push(statusText, text);
+    const nodes = [
+      create('span', `s ${statusClass(item.status)}`, statusText),
+      create('span', '', text),
+    ];
+    if (!item.command) return nodes;
+    const copyText = translate('panel.net.copy');
+    texts.push(copyText);
+    nodes.push(create('code', '', item.command));
+    const copy = create('button', 'btn sm', copyText);
+    copy.dataset.url = item.command;
+    deps.bindCopy(copy);
+    nodes.push(copy);
+    if (!canInstallRule(item)) return nodes;
+    nodes.push(installButton(texts));
+    if (check.install === 'cancelled') {
+      const note = translate('panel.net.installRule.cancelled');
+      texts.push(note);
+      nodes.push(create('span', '', note));
+    }
+    return nodes;
+  }
+
+  // The button that asks the server to install the rule, behind the prompt.
+  function installButton(texts) {
+    const label = translate('panel.net.installRule');
+    texts.push(label);
+    const button = create('button', 'btn sm', label);
+    button.addEventListener('click', () => {
+      button.disabled = true;
+      poller.run('installFirewallRule', {}, () => { button.disabled = false; });
+    });
+    return button;
   }
 
   function statusClass(status) {
     if (status === 'ok') return 'ok';
     if (status === 'warn') return 'warn';
     return 'wait';
+  }
+
+  // The rule can be installed only when the check says there is none and
+  // gives the command to run.
+  function canInstallRule(item) {
+    return item.id === 'firewall' && item.reason === 'no-rule';
   }
 
   function diagText(info, check, item) {
