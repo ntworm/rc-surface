@@ -75,7 +75,7 @@
   }
 
   // A preview belongs to the whole clip: a renamed or moved clip is another.
-  function clipIdentity(clip) {
+  function previewIdentity(clip) {
     return [clip.name, clip.startTime, clip.endTime].map((part) => String(part)).join('|');
   }
 
@@ -108,7 +108,7 @@
     if (!Number.isFinite(start) || !Number.isFinite(end)) return null;
     return {
       key, world: row.world, trackKey: row.key, clipIndex: clip.index,
-      clipId: String(clip.id), clipIdentity: clipIdentity(clip),
+      clipId: String(clip.id), previewIdentity: previewIdentity(clip),
       startTime: start, endTime: end,
       peaks: result.peaks.slice()
     };
@@ -425,7 +425,7 @@
       row.waveformBusy = false;
       // A clip that changed while the preview was in flight keeps no peaks.
       const current = currentClip(row, clip);
-      if (!current || clipIdentity(current) !== clipIdentity(clip)) return null;
+      if (!current || previewIdentity(current) !== previewIdentity(clip)) return null;
       const entry = waveformEntry(key, row, clip, result);
       if (entry) {
         this.waveforms.delete(key);
@@ -456,7 +456,7 @@
         if (entry.clipIndex !== current.index || entry.clipId !== String(current.id)) return;
         // The peaks belong to the clip as it is now: a renamed or moved clip
         // never revives the peaks of its former self.
-        if (entry.clipIdentity !== clipIdentity(current)) return;
+        if (entry.previewIdentity !== previewIdentity(current)) return;
         found.push(intervalOf(entry));
       });
       return found;

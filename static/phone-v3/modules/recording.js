@@ -5,6 +5,9 @@
   'use strict';
   const WRITES = new Set(['recordingReturnToArrangement','recordingSessionRecord','recordingSessionStop','recordingSelectTrack','recordingSetPoint','recordingLocator','recordingArm','recordingArmTracks','recordingTrackControl','recordingRenameTrack','recordingTrackVolume','recordingPrepare','recordingStart','recordingRecord','recordingSeekMarker','recordingStop','recordingAudition','recordingClick','recordingMark','recordingCreateMarker','recordingMarkTake']);
   const t = (key, params) => root.RcSurfaceI18n?.t('rec.' + key, params) || key;
+  /** The failure text belongs to the take list: one helper, one wording.
+   * The page keeps working without it: an honest Live text is the floor. */
+  const failureText = error => root.RcRecordingTakes?.failureText?.(error) || t('checkLive');
   function formatVolumeDb(v) {
     // SDK exposes internal values, not Live's formatted dB scale.
     return typeof v==='number' && Number.isFinite(v) && v>=0 && v<=1 ? Math.round(v*100)+'%' : '?';
@@ -1012,11 +1015,6 @@
         return line;
       }));
     }
-    function reason(error) {
-      const code=String(error).match(/REC:([A-Z_]+)/)?.[1];
-      const translated=code?t('reason.'+code):'';
-      return translated && translated!=='rec.reason.'+code?translated:t('checkLive');
-    }
     function option(select,value,label) {
       const item=doc.createElement('option');item.value=value;item.textContent=label;select.appendChild(item);return item;
     }
@@ -1313,7 +1311,7 @@
       applyEditorChrome();
       renderSession(view);
       const activeTake = known && transport.recordMode.value === true;
-      el('status').textContent=view.error && !activeTake?reason(view.error):state?.preRoll?.phase==='running'?t('preRolling'):working?t('working'):t(!known?'unknown':transport.recordMode.value?'recordObserved':transport.isPlaying.value?'playing':'stopped');
+      el('status').textContent=view.error && !activeTake?failureText(view.error):state?.preRoll?.phase==='running'?t('preRolling'):working?t('working'):t(!known?'unknown':transport.recordMode.value?'recordObserved':transport.isPlaying.value?'playing':'stopped');
       el('status').dataset.recording=String(known && transport.recordMode.value===true);
       el('stop').disabled=!view.writable;
       for(const id of ['start-marker','end-marker']) el(id).disabled=!editable;
@@ -1445,7 +1443,7 @@
       el('passages').disabled=!editable||!bounded()||!current.valid;
       el('start').disabled=!editable || !armed.length || Boolean(state.trackPending) || !current.valid;
       if(!view.error && !working && stopped) el('status').textContent=t(!armed.length?'armTracks':!current.valid?statusKey(current.reason):state.capture?.phase==='complete'?'completed':bounded()?'ready':'freeReady');
-      if(!view.error&&state.capture?.phase==='unconfirmed')el('status').textContent=reason(state.capture.error);
+      if(!view.error&&state.capture?.phase==='unconfirmed')el('status').textContent=failureText(state.capture.error);
       else if(!view.error&&known&&transport.recordMode.value&&state.capture)el('status').textContent=t('recordObserved')+' · '+state.capture.pass+'/'+(state.capture.total??'∞');
       for(const marker of el('markers').children) marker.disabled=!editable;
       drawGrid();drawCursor();

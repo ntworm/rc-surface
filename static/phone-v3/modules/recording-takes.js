@@ -44,7 +44,7 @@
   }
 
   /** An honest failure text: the reason when it is known, Live otherwise. */
-  function reason(error) {
+  function failureText(error) {
     const code = String((error && error.message) || error || '').match(/REC:([A-Z_]+)/)?.[1];
     const translated = code ? t('reason.' + code) : '';
     return translated && translated !== 'rec.reason.' + code ? translated : t('checkLive');
@@ -209,7 +209,7 @@
     failed(token, error) {
       if (token !== this.token) return;
       this.pending = false;
-      this.clearList(reason(error));
+      this.clearList(failureText(error));
     }
 
     sameTrack(track) {
@@ -448,7 +448,7 @@
       if (token !== this.markToken) return;
       if (!this.sameTarget(target)) return;
       const unknown = root.RcRecordingData?.isUnknownOutcome?.(error);
-      this.status = { text: unknown ? t('unknownOutcome') : reason(error) };
+      this.status = { text: unknown ? t('unknownOutcome') : failureText(error) };
       if (this.clip && this.clip.clip.reference === target.reference) this.clip = null;
       this.render();
     }
@@ -495,5 +495,5 @@
     return list;
   }
 
-  root.RcRecordingTakes = Object.freeze({ setup, positionLabel });
+  root.RcRecordingTakes = Object.freeze({ setup, positionLabel, failureText });
 })(typeof window !== 'undefined' ? window : globalThis);
