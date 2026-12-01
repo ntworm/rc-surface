@@ -1634,3 +1634,28 @@ test('a Launch Clip target shows as its own chip and survives removing a sibling
   assert.equal(calls.at(-1).cmd, 'setMapping');
   assert.deepEqual(calls.at(-1).args.targets, [launch]);
 });
+
+// ───────────────────────────────────────────────────────────────────────────
+// Jump Cue targets: shown in the panel, edited on the phone, never rewritten
+// ───────────────────────────────────────────────────────────────────────────
+
+test('a Jump to Cue target shows as its own chip and is not edited in the panel', () => {
+  const { context, document } = loadMappingsModule();
+  const calls = [];
+  const jump = { type: 'cue_jump', cue: { name: 'Chorus', time: 32, cueSessionId: '102' } };
+  context.window.selectedControl = 'pad-1';
+  context.window.currentMappings = { 'pad-1': [{ type: 'mixer_volume', trackIndex: 0, label: 'Vol' }, jump] };
+  context.window.sendWS = (cmd, args, cb) => {
+    calls.push({ cmd, args: JSON.parse(JSON.stringify(args)) });
+    if (cb) cb({ ok: true, result: {} });
+  };
+
+  context.window.renderMappingDetail();
+  const targets = document.getElementById('map-detail-targets');
+  assert.match(collectText(targets), /Jump to Cue · Chorus/);
+  assert.equal(targets.querySelectorAll('select.target-curve').length, 1, 'no curve editor for a jump');
+
+  context.window.removeBoundTarget(0);
+  assert.equal(calls.at(-1).cmd, 'setMapping');
+  assert.deepEqual(calls.at(-1).args.targets, [jump]);
+});

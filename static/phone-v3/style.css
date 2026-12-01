@@ -3085,7 +3085,9 @@ body.mapping-mode [data-name].selected-control {
   top: 0;
   z-index: 2;
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  /* Four ways to add a mapping on the first row, the three maintenance
+     actions on the second: 12 columns hold both. */
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 4px;
   padding: 0 0 8px;
   margin: 0 0 10px;
@@ -3097,7 +3099,9 @@ body.mapping-mode [data-name].selected-control {
   min-height: 44px;
   padding: 4px;
   font-size: 9px;
+  grid-column: span 3;
 }
+.map-detail-actions button.map-action-danger { grid-column: span 4; }
 .map-detail-actions button.active { background: var(--accent); color: var(--bg2); border-color: var(--accent); }
 .map-detail-actions button:disabled { opacity: 0.4; }
 .map-control-mappings {
@@ -3162,6 +3166,8 @@ body.mapping-mode [data-name].selected-control {
 .map-icon-toggle::before { inset: 3px 0; background: transparent; border: 1px solid currentColor; }
 .map-icon-toggle::after { content: ""; position: absolute; left: 3px; top: 6px; width: 6px; height: 6px; background: currentColor; }
 .map-icon-note::before { clip-path: polygon(0 100%, 0 75%, 45% 75%, 45% 0, 100% 0, 100% 35%, 60% 35%, 60% 100%); }
+/* A locator: the flag Live draws above the timeline, on its line. */
+.map-icon-cue::before { clip-path: polygon(0 0, 100% 0, 56% 44%, 56% 100%, 44% 100%, 44% 44%); }
 .map-icon-linear::before { clip-path: polygon(0 90%, 90% 0, 100% 0, 0 100%); }
 .map-icon-exponential::before { clip-path: polygon(0 90%, 35% 80%, 65% 55%, 85% 20%, 90% 0, 100% 0, 95% 25%, 75% 65%, 40% 90%, 0 100%); }
 .map-icon-logarithmic::before { clip-path: polygon(0 90%, 15% 45%, 40% 15%, 70% 0, 100% 0, 100% 10%, 75% 10%, 45% 25%, 25% 50%, 10% 100%); }

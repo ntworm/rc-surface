@@ -157,11 +157,11 @@ const VIRADA_TARGET = {
   launchMode: 'clip', clip: { slotIndex: 2, clipName: 'Virada', clipSessionId: '24' },
 };
 
-test('unmapped MAP offers Launch Clip beside Bind and Trigger Note only through the entry cards', async () => {
+test('unmapped MAP offers Launch Clip and Jump to Cue beside Bind and Trigger Note only through the entry cards', async () => {
   const { context, detail } = load();
   await select(context, 'sensor.vision.gesture.1');
   const entries = byClass(detail, 'map-entry-choice').map((n) => n.dataset.kind);
-  assert.deepEqual(entries, ['bind', 'note', 'clip']);
+  assert.deepEqual(entries, ['bind', 'note', 'clip', 'cue']);
   const actions = byClass(detail, 'map-detail-actions')[0];
   assert.deepEqual(actions.children.map((n) => n._textContent), ['Unbind Target', 'Clear Control', 'Clear All Mappings']);
 });

@@ -34,6 +34,9 @@
     clipTargets: null,
     clipPickerTrack: null,
     clipPickerPurpose: null,
+    cueTargets: null,
+    cueTargetsError: '',
+    cuePickerPurpose: null,
   };
 
   let triggerFeedbackState = {
@@ -209,6 +212,10 @@
     if (target.type === 'clip_launch') {
       return includeMode ? `${clipLaunchSummary(target)} · ${T('mm.launchClip', 'Launch Clip')}` : clipLaunchSummary(target);
     }
+    if (target.type === 'cue_jump') {
+      const cueName = target.cue?.name || '';
+      return includeMode ? `${cueName} · ${T('mm.jumpCue', 'Jump to Cue')}` : cueName;
+    }
     const targetKind = target.trackKind || 'track';
     const track = state.allTargets.find((item) => item.trackIndex === target.trackIndex && (item.trackKind || 'track') === targetKind);
     const trackName = track ? track.name : `Track ${(target.trackIndex ?? 0) + 1}`;
@@ -233,6 +240,10 @@
       const slots = (t) => JSON.stringify([t.launchMode, t.track?.trackName, t.clip?.slotIndex, (t.clips || []).map((c) => c.slotIndex)]);
       return slots(a) === slots(b);
     }
+    if (a.type === 'cue_jump') {
+      // The jump travels by name, so the name is what identifies it.
+      return (a.cue?.name || '') === (b.cue?.name || '');
+    }
     const aKind = a.trackKind || 'track';
     const bKind = b.trackKind || 'track';
     if (aKind !== bKind) return false;
@@ -249,9 +260,13 @@
       && (a.sendIndex ?? 0) === (b.sendIndex ?? 0);
   }
 
+  // Targets two controls may share without either replacing the other.
+  const SHARED_TARGET_TYPES = new Set(['clip_launch', 'cue_jump']);
+
   function findConflict(target) {
-    // Two controls may well ask for the same clip (a pad and a pose).
-    if (target?.type === 'clip_launch') return null;
+    // Two controls may well ask for the same clip (a pad and a pose), or for
+    // the same locator: the jump is not exclusive.
+    if (SHARED_TARGET_TYPES.has(target?.type)) return null;
     const selectedKey = mappingKey(state.selectedControl);
     const legacySelectedKey = state.selectedClient ? `${state.selectedClient}::${state.selectedControl}` : null;
     for (const [control, targets] of Object.entries(state.currentMappings)) {
@@ -284,6 +299,10 @@
       }
       if (state.pickerMode === 'clip' || state.pickerMode === 'clipTrack') {
         setStatus(T('lc.saveFailed', 'Could not save Launch Clip: {reason}', {
+          reason: response?.error || 'Failed to save mapping target.',
+        }), 'error');
+      } else if (state.pickerMode === 'cue') {
+        setStatus(T('cj.saveFailed', 'Could not save Jump to Cue: {reason}', {
           reason: response?.error || 'Failed to save mapping target.',
         }), 'error');
       } else {
@@ -491,6 +510,7 @@
     state.pickerMode = null;
     state.clipPickerTrack = null;
     state.clipPickerPurpose = null;
+    state.cuePickerPurpose = null;
     state.midiTargetMode = 'trigger_note';
     state.pendingConflict = null;
     state.changeTargetIndex = null;
@@ -930,6 +950,10 @@
       renderClipPicker(el);
       return;
     }
+    if (state.pickerMode === 'cue') {
+      renderCuePicker(el);
+      return;
+    }
     if (!state.selectedControl) {
       el.textContent = T('mm.selectControl', 'Select a control');
       return;
@@ -1139,7 +1163,9 @@
       type.className = 'map-bound-type';
       type.textContent = targets[i].type === 'clip_launch'
         ? T('mm.launchClip', 'Launch Clip')
-        : targets[i].mode === 'trigger_note' ? T('mm.triggerNote', 'Trigger Note') : T('mm.bind', 'Bind');
+        : targets[i].type === 'cue_jump'
+          ? T('mm.jumpCue', 'Jump to Cue')
+          : targets[i].mode === 'trigger_note' ? T('mm.triggerNote', 'Trigger Note') : T('mm.bind', 'Bind');
       const destination = document.createElement('span');
       destination.className = 'map-bound-destination';
       destination.textContent = targetLabel(targets[i], false);
@@ -1189,10 +1215,17 @@
       launch.textContent = T('mm.launchClip', 'Launch Clip');
       launch.addEventListener('click', () => openClipTrackPicker('new'));
       actions.appendChild(launch);
+      const jump = document.createElement('button');
+      jump.type = 'button';
+      jump.textContent = T('mm.jumpCue', 'Jump to Cue');
+      jump.addEventListener('click', () => openCuePicker('new'));
+      actions.appendChild(jump);
       const isClipEditor = targets[state.selectedTargetIndex]?.type === 'clip_launch';
-      bind.classList.toggle('active', !isNoteEditor && !isClipEditor);
+      const isCueEditor = targets[state.selectedTargetIndex]?.type === 'cue_jump';
+      bind.classList.toggle('active', !isNoteEditor && !isClipEditor && !isCueEditor);
       trigger.classList.toggle('active', isNoteEditor);
       launch.classList.toggle('active', isClipEditor);
+      jump.classList.toggle('active', isCueEditor);
     }
 
     const unbind = document.createElement('button');
@@ -1237,6 +1270,7 @@
         ['bind', T('mm.bind', 'Bind'), T('mm.bindDescription', 'Control a Live parameter, continuously or as a toggle.'), openTargetPicker],
         ['note', T('mm.triggerNote', 'Trigger Note'), T('mm.noteDescription', 'Play a MIDI note when this control activates.'), () => openMidiTrackPicker('trigger_note')],
         ['clip', T('mm.launchClip', 'Launch Clip'), T('mm.launchClipDescription', 'Ask Live for a Session clip when this control activates.'), () => openClipTrackPicker('new')],
+        ['cue', T('mm.jumpCue', 'Jump to Cue'), T('mm.jumpCueDescription', 'Move the playhead to a locator when this control activates.'), () => openCuePicker('new')],
       ]) {
         const choice = document.createElement('button');
         choice.type = 'button';
@@ -2305,7 +2339,7 @@
     head.appendChild(button);
   }
 
-  function pickerHead(container, title, onBack) {
+  function pickerHead(container, title, onBack, withRefresh = appendPickerRefresh) {
     const head = document.createElement('div');
     head.className = 'map-picker-head';
     const back = document.createElement('button');
@@ -2316,8 +2350,19 @@
     const strong = document.createElement('strong');
     strong.textContent = title;
     head.appendChild(strong);
-    appendPickerRefresh(head);
+    withRefresh(head);
     container.appendChild(head);
+  }
+
+  // The same warning everywhere a picker needs AbletonOSC: without it the
+  // request would leave the phone and never reach Live.
+  function appendOscWarning(container, list, text) {
+    const warning = document.createElement('div');
+    warning.className = 'map-clip-warning';
+    warning.textContent = text;
+    if (typeof container.insertBefore === 'function') container.insertBefore(warning, list);
+    else container.appendChild(warning);
+    return warning;
   }
 
   function appendClipPickerStatus(container) {
@@ -2344,10 +2389,7 @@
       return;
     }
     if (data.osc && data.osc.connected === false) {
-      const warning = document.createElement('div');
-      warning.className = 'map-clip-warning';
-      warning.textContent = T('lc.oscMissing', 'Launch Clip needs AbletonOSC connected (see INSTALL).');
-      container.insertBefore ? container.insertBefore(warning, list) : container.appendChild(warning);
+      appendOscWarning(container, list, T('lc.oscMissing', 'Launch Clip needs AbletonOSC connected (see INSTALL).'));
     }
     const tracks = data.tracks || [];
     if (!tracks.length) {
@@ -2587,21 +2629,25 @@
             : label;
   }
 
+  // One titled block of an editor. The heading names the section and the
+  // data-section key keeps the block addressable.
+  function editorSection(wrap, key, title) {
+    const block = document.createElement('section');
+    block.className = 'map-note-section';
+    block.dataset.section = key;
+    const heading = document.createElement('h3');
+    heading.className = 'map-note-section-title';
+    heading.textContent = title;
+    block.appendChild(heading);
+    wrap.appendChild(block);
+    return block;
+  }
+
   function renderClipLaunchEditor(container, target) {
     const wrap = document.createElement('div');
     wrap.className = 'map-trigger-editor map-clip-editor';
     clipEditorRefs = { status: null, quantization: null, rule: null, warnings: null };
-    const section = (key, title) => {
-      const block = document.createElement('section');
-      block.className = 'map-note-section';
-      block.dataset.section = key;
-      const heading = document.createElement('h3');
-      heading.className = 'map-note-section-title';
-      heading.textContent = title;
-      block.appendChild(heading);
-      wrap.appendChild(block);
-      return block;
-    };
+    const section = (key, title) => editorSection(wrap, key, title);
     const track = clipTrackFor(target);
 
     // 1. Destination
@@ -2839,6 +2885,193 @@
   window.openClipTrackPicker = openClipTrackPicker;
   window.mobileClipLaunchStatus = clipLaunchStatus;
 
+  // ── Jump Cue ────────────────────────────────────────────────────────────
+  //
+  // Flow: control → Jump to Cue → locator → editor. The editor names the
+  // locator the control asks for and repeats what Live says about it. The
+  // jump itself travels through AbletonOSC by name, like Launch Clip.
+
+  const cueJumpStatus = new Map();
+  // Elements of the editor on screen, so a state message can update them
+  // without redrawing the whole picker.
+  let cueEditorRefs = null;
+
+  window.handleCueJumpState = function (msg) {
+    if (!msg || msg.type !== 'cue_jump_state' || typeof msg.control !== 'string') return;
+    const { type: _type, ...status } = msg;
+    // The same key shape the Launch Clip states use: control and index.
+    cueJumpStatus.set(clipStatusKey(status.control, Number(status.targetIndex) || 0), status);
+    if (status.control === mappingKey(state.selectedControl) && Number(status.targetIndex) === state.selectedTargetIndex) {
+      renderCueJumpStatus();
+    }
+  };
+
+  // A locator sits at a beat in the Set; 4/4 turns it into bar and beat.
+  function cueBarBeat(time) {
+    const beats = Number.isFinite(time) ? time : 0;
+    return `${Math.floor(beats / 4) + 1}.${Math.floor(beats % 4) + 1}`;
+  }
+
+  async function ensureCueTargets(force = false) {
+    if (state.cueTargets && !force) return state.cueTargets;
+    const response = await command('getCueTargets');
+    if (!response || !response.ok) {
+      state.cueTargetsError = response?.error || T('map.cueTargetsFailed', 'getCueTargets failed');
+      setStatus(state.cueTargetsError, 'error');
+      state.cueTargets = null;
+      return null;
+    }
+    state.cueTargetsError = '';
+    state.cueTargets = response.result || { cues: [], osc: {} };
+    return state.cueTargets;
+  }
+
+  function openCuePicker(purpose = 'new') {
+    state.pickerMode = 'cue';
+    state.cuePickerPurpose = purpose;
+    state.cueTargets = null;
+    state.cueTargetsError = '';
+    renderDetail();
+    void ensureCueTargets(true).then(() => { if (state.pickerMode === 'cue') renderDetail(); });
+  }
+
+  function appendCuePickerRefresh(head) {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'map-picker-refresh';
+    button.textContent = T('mm.refresh', 'Refresh');
+    button.addEventListener('click', async () => {
+      state.cueTargets = null;
+      state.cueTargetsError = '';
+      renderDetail();
+      await ensureCueTargets(true);
+      if (state.pickerMode === 'cue') renderDetail();
+    });
+    head.appendChild(button);
+  }
+
+  function renderCuePicker(container) {
+    container.innerHTML = '';
+    pickerHead(container, `${T('mm.jumpCue', 'Jump to Cue')} · ${T('cj.pickCue', 'Choose a locator')}`, closePicker, appendCuePickerRefresh);
+    appendClipPickerStatus(container);
+    const list = document.createElement('div');
+    list.className = 'map-picker-list';
+    container.appendChild(list);
+    const data = state.cueTargets;
+    if (!data) {
+      list.textContent = state.cueTargetsError || T('cj.loading', 'Loading…');
+      return;
+    }
+    if (data.osc && data.osc.connected === false) {
+      appendOscWarning(container, list, T('cj.oscMissing', 'Jump to Cue needs AbletonOSC connected (see INSTALL).'));
+    }
+    const cues = [...(data.cues || [])].sort((a, b) => (a.time || 0) - (b.time || 0));
+    if (!cues.length) {
+      list.textContent = T('cj.noCues', 'This Set has no locators. Add one in Live (Create > Add Locator) and refresh.');
+      return;
+    }
+    for (const cue of cues) {
+      const row = document.createElement('button');
+      row.type = 'button';
+      row.className = 'map-picker-row';
+      row.dataset.cueName = cue.name || '';
+      row.textContent = `${cue.name || ''} · ${cueBarBeat(cue.time)}`;
+      row.addEventListener('click', () => { void createCueJumpTarget(cue); });
+      list.appendChild(row);
+    }
+  }
+
+  async function createCueJumpTarget(cue) {
+    if (!state.selectedControl || !cue) return false;
+    const target = {
+      type: 'cue_jump',
+      cue: {
+        name: cue.name,
+        time: cue.time,
+        ...(cue.sessionId ? { cueSessionId: cue.sessionId } : {}),
+      },
+    };
+    const targets = targetsForControl(state.selectedControl).slice();
+    if (state.cuePickerPurpose === 'change' && targets[state.selectedTargetIndex]?.type === 'cue_jump') {
+      targets[state.selectedTargetIndex] = target;
+    } else {
+      targets.push(target);
+      state.selectedTargetIndex = targets.length - 1;
+    }
+    const response = await saveTargetsForSelected(targets);
+    if (response && response.ok !== false) {
+      closePicker();
+      return true;
+    }
+    return false;
+  }
+
+  function cueJumpStateText(status) {
+    const kind = status?.state || 'idle';
+    if (kind === 'missing') return T('cj.state.missing', 'Locator missing — choose it again');
+    if (kind === 'ambiguous') return T('cj.state.ambiguous', 'Two locators share this name — rename one in Live or choose again');
+    if (kind === 'unavailable') {
+      return status?.reason === 'no_set'
+        ? T('cj.state.noSet', 'No Set open')
+        : T('cj.oscMissing', 'Jump to Cue needs AbletonOSC connected (see INSTALL).');
+    }
+    return T('cj.state.ok', 'Ready');
+  }
+
+  function renderCueJumpStatus() {
+    const line = cueEditorRefs?.status;
+    if (!line) return;
+    const target = targetsForControl(state.selectedControl)[state.selectedTargetIndex];
+    if (!target || target.type !== 'cue_jump') return;
+    const status = cueJumpStatus.get(clipStatusKey(mappingKey(state.selectedControl), state.selectedTargetIndex));
+    line.textContent = cueJumpStateText(status);
+    line.dataset.state = status?.state || 'idle';
+  }
+
+  function renderCueJumpEditor(container, target) {
+    const wrap = document.createElement('div');
+    wrap.className = 'map-trigger-editor map-clip-editor';
+    cueEditorRefs = { status: null };
+    const destination = editorSection(wrap, 'destination', T('cj.destination', 'Destination'));
+    const header = document.createElement('div');
+    header.className = 'map-trigger-header';
+    const label = document.createElement('div');
+    label.className = 'map-trigger-track-label';
+    label.textContent = `${target.cue?.name || ''} · ${cueBarBeat(target.cue?.time)}`;
+    header.appendChild(label);
+    const change = document.createElement('button');
+    change.type = 'button';
+    change.className = 'map-btn-change-target';
+    change.textContent = T('cj.choose', 'Choose another');
+    change.addEventListener('click', () => openCuePicker('change'));
+    header.appendChild(change);
+    destination.appendChild(header);
+    const statusRow = document.createElement('div');
+    statusRow.className = 'map-clip-status-row';
+    const statusLine = document.createElement('div');
+    statusLine.id = 'map-cue-status';
+    statusLine.className = 'map-clip-status';
+    statusLine.setAttribute('role', 'status');
+    statusRow.appendChild(statusLine);
+    cueEditorRefs.status = statusLine;
+    const testBtn = document.createElement('button');
+    testBtn.type = 'button';
+    testBtn.className = 'map-mini-btn map-clip-test';
+    testBtn.textContent = T('cj.test', 'Test');
+    testBtn.addEventListener('click', async () => {
+      const response = await command('testCueJump', { control: mappingKey(state.selectedControl), targetIndex: state.selectedTargetIndex });
+      if (!response || !response.ok) setStatus(response?.error || T('map.cueTestFailed', 'testCueJump failed'), 'error');
+      else if (response.result) window.handleCueJumpState({ type: 'cue_jump_state', ...response.result });
+    });
+    statusRow.appendChild(testBtn);
+    destination.appendChild(statusRow);
+    container.appendChild(wrap);
+    renderCueJumpStatus();
+  }
+
+  window.openCuePicker = openCuePicker;
+  window.mobileCueJumpStatus = cueJumpStatus;
+
   function renderTargetEditor(container, target) {
     if (!target) return;
 
@@ -2847,6 +3080,12 @@
 
     if (target.type === 'clip_launch') {
       renderClipLaunchEditor(editor, target);
+      container.appendChild(editor);
+      return;
+    }
+
+    if (target.type === 'cue_jump') {
+      renderCueJumpEditor(editor, target);
       container.appendChild(editor);
       return;
     }

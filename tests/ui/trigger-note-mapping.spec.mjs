@@ -170,7 +170,7 @@ test.describe('Trigger Note Mapping Editor UI', () => {
     await expect(detail.locator('.map-detail-title + .map-detail-actions')).toHaveCount(1);
     // An empty control uses the entry cards; only maintenance stays in the top row.
     await expect(detail.locator('.map-detail-actions button')).toHaveCount(3);
-    await expect(detail.locator('.map-entry-choice')).toHaveCount(3);
+    await expect(detail.locator('.map-entry-choice')).toHaveCount(4);
   });
   for (const vp of [
     { name: 'mobile-portrait', width: 360, height: 740 },
@@ -326,7 +326,7 @@ test.describe('Trigger Note Mapping Editor UI', () => {
     await expect(detail.locator('.map-note-mode-select')).toHaveCount(0);
     await expect(detail.locator('.map-note-management')).not.toHaveAttribute('open', '');
     const actions = detail.locator('.map-detail-actions');
-    await expect(actions.locator('button')).toHaveCount(6);
+    await expect(actions.locator('button')).toHaveCount(7);
     for (const button of await actions.locator('button').all()) await expect(button).toBeInViewport();
     const hiddenButtons = detail.locator('.map-note-management .map-detail-actions');
     await expect(hiddenButtons).toHaveCount(0);
@@ -399,7 +399,7 @@ test.describe('Trigger Note Mapping Editor UI', () => {
       window.renderDetail();
     });
     await detail.evaluate((element) => { element.scrollTop = 0; });
-    await expect(detail.locator('.map-entry-choice')).toHaveCount(3);
+    await expect(detail.locator('.map-entry-choice')).toHaveCount(4);
     if (testInfo.project.name === 'Desktop Chrome') await detail.screenshot({ path: 'test-results/mapping-entry.png' });
     await detail.locator('.map-entry-choice[data-kind="bind"]').click();
     await expect(detail.locator('.map-picker-tree')).toBeVisible();

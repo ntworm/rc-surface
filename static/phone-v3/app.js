@@ -3300,6 +3300,11 @@
         if (typeof window.handleClipLaunchState === 'function') {
           window.handleClipLaunchState(msg);
         }
+      } else if (msg.type === 'cue_jump_state') {
+        // Jump Cue state as Live reports it; MAP draws it.
+        if (typeof window.handleCueJumpState === 'function') {
+          window.handleCueJumpState(msg);
+        }
       } else if (msg.type === 'tempo') {
         if (typeof msg.tempo === 'number') {
           window.lastSessionBpm = msg.tempo;

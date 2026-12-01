@@ -380,9 +380,47 @@ function renderClipLaunchChip(targetContainer, t, idx) {
   targetContainer.appendChild(chip);
 }
 
+/**
+ * Jump Cue targets are edited on the phone's MAP, like Launch Clip. The
+ * panel shows which locator the control asks for and never rewrites it.
+ */
+function renderCueJumpChip(targetContainer, t, idx) {
+  const tr = (key, fallback) => window.RcSurfaceI18n?.t?.(key) || fallback;
+  const chip = document.createElement("div");
+  chip.className = "bound-chip bound-chip-cue";
+  chip.dataset.targetIdx = String(idx);
+  chip.style.cssText = "position:relative; display:flex; flex-direction:column; gap:6px; width:100%; box-sizing:border-box;";
+  const removeBtn = document.createElement("span");
+  removeBtn.className = "remove";
+  removeBtn.title = "Remove mapping";
+  removeBtn.style.cssText = "position:absolute; top:8px; right:8px; cursor:pointer; color:#888; font-size:12px; padding:2px; line-height:1; z-index:10;";
+  removeBtn.textContent = "✕";
+  removeBtn.addEventListener("click", () => window.removeBoundTarget(idx));
+  chip.appendChild(removeBtn);
+  const title = document.createElement("span");
+  title.style.cssText = "font-size:11px; font-weight:600; color:#fff; padding-right:15px;";
+  title.textContent = `${tr("mm.jumpCue", "Jump to Cue")} · ${t.cue?.name || ""}`;
+  chip.appendChild(title);
+  if (t.relinkStatus && t.relinkStatus !== "loaded") {
+    const relinkBadge = document.createElement("span");
+    relinkBadge.className = `relink-status relink-${t.relinkStatus}`;
+    relinkBadge.textContent = t.relinkStatus;
+    chip.appendChild(relinkBadge);
+  }
+  const hint = document.createElement("span");
+  hint.style.cssText = "font-size:10px; color:var(--text3);";
+  hint.textContent = tr("cj.editOnPhone", "Jump to Cue is edited from MAP on the phone.");
+  chip.appendChild(hint);
+  targetContainer.appendChild(chip);
+}
+
 function renderTargetChip(targetContainer, t, idx) {
   if (t && t.type === "clip_launch") {
     renderClipLaunchChip(targetContainer, t, idx);
+    return;
+  }
+  if (t && t.type === "cue_jump") {
+    renderCueJumpChip(targetContainer, t, idx);
     return;
   }
   const chip = document.createElement("div");

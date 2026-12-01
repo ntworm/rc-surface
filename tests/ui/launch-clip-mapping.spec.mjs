@@ -128,7 +128,7 @@ for (const lang of ['en', 'pt-BR']) {
     await expect(detail.locator('.map-detail-actions button')).toHaveText(lang === 'en'
       ? ['Unbind Target', 'Clear Control', 'Clear All Mappings']
       : ['Desfazer o bind', 'Limpar o controle', 'Limpar todos os mapeamentos']);
-    await expect(detail.locator('.map-entry-choice')).toHaveCount(3);
+    await expect(detail.locator('.map-entry-choice')).toHaveCount(4);
     await expectCompactMaintenance(detail);
     if (lang === 'en' && testInfo.project.name === 'Desktop Chrome') {
       await detail.screenshot({ path: 'test-results/map-empty-compact.png' });
@@ -138,7 +138,7 @@ for (const lang of ['en', 'pt-BR']) {
       await detail.locator(`.map-entry-choice[data-kind="${kind}"]`).click();
       await expect(detail.locator(picker)).toBeVisible();
       await detail.locator('.map-picker-head button').first().click();
-      await expect(detail.locator('.map-entry-choice')).toHaveCount(3);
+      await expect(detail.locator('.map-entry-choice')).toHaveCount(4);
     }
   });
 
@@ -152,7 +152,7 @@ for (const lang of ['en', 'pt-BR']) {
     await detail.locator('.map-picker-row', { hasText: 'Base' }).click();
     const original = await page.evaluate(() => structuredClone(window.mobileMappingState.currentMappings['sensor.vision.gesture.2'][0]));
     const actions = detail.locator('.map-detail-actions');
-    await expect(actions.locator('button')).toHaveCount(6);
+    await expect(actions.locator('button')).toHaveCount(7);
     await expect(detail.locator('.map-entry-choice')).toHaveCount(0);
     await expectCompactMaintenance(detail);
     if (lang === 'en' && testInfo.project.name === 'Desktop Chrome') {
@@ -170,7 +170,7 @@ for (const lang of ['en', 'pt-BR']) {
     expect(targets[0]).toEqual(original);
     expect(targets[1].type).toBe('tempo');
     await expect(detail.locator('.map-bound-target')).toHaveCount(2);
-    await expect(actions.locator('button')).toHaveCount(6);
+    await expect(actions.locator('button')).toHaveCount(7);
     await expectCompactMaintenance(detail);
   });
 }
