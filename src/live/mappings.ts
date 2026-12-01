@@ -9,7 +9,7 @@ import * as fs from "node:fs/promises";
 import { existsSync as fsExistsSync } from "node:fs";
 import * as path from "node:path";
 import { getExtensionContext, requireCtx, requireTrack } from "../context.js";
-import { trackedClients, broadcastTriggerNoteState, broadcastClipLaunchState } from "../server/ws.js";
+import { trackedClients, broadcastTriggerNoteState, broadcastClipLaunchState, broadcastCueJumpState } from "../server/ws.js";
 import { playheadActive, playheadStartTime, playheadBaseTimeMs, setPlayheadActive, setPlayheadStartTime, setPlayheadBaseTimeMs, broadcastPlayheadState } from "./state.js";
 import { stripWslDrivePrefix, sanitizeFilenameComponent } from "../util/helpers.js";
 import { getPublishedLan } from "../server/lan-runtime.js";
@@ -38,6 +38,15 @@ import {
   type ClipTrackRef,
   type LaunchMode,
 } from "./clip-launch.js";
+import {
+  cueJumpEngine,
+  isCueJumpTarget,
+  listCueTargets,
+  relinkCueJumpTarget,
+  validateCueJumpTarget,
+  type CueJumpTarget,
+  type CueRef,
+} from "./cue-jump.js";
 import type { CommandExecutionContext } from "./catalog/types.js";
 import { recordingCommands } from './recording-commands.js';
 import { networkCommands } from './network-commands.js';
@@ -60,7 +69,7 @@ import {
 
 export interface MappingTarget {
   type: 'device_param' | 'mixer_volume' | 'mixer_pan' | 'mixer_send'
-      | 'tempo' | 'track_mute' | 'track_solo' | 'track_arm' | 'clip_launch';
+      | 'tempo' | 'track_mute' | 'track_solo' | 'track_arm' | 'clip_launch' | 'cue_jump';
   trackIndex?: number;
   trackKind?: 'track' | 'return' | 'main';
   deviceIndex?: number;
@@ -115,6 +124,8 @@ export interface MappingTarget {
   clip?: ClipSlotRef;
   clips?: ClipSlotRef[];
   then?: ClipThen;
+  /** Jump Cue (type 'cue_jump'); validated by validateCueJumpTarget. */
+  cue?: CueRef;
 }
 
 export const controlMappings = new Map<string, MappingTarget[]>();
@@ -130,6 +141,13 @@ export function migrateVisionSafeLossTarget<T extends Pick<MappingTarget, 'neutr
     neutralPolicy: !target.neutralPolicy || target.neutralPolicy === 'release' ? 'hold' : target.neutralPolicy,
     visionSafeLossVersion: 2,
   };
+}
+
+/** The open Set, when the host has one. */
+function currentSong(): any {
+  const context = getExtensionContext();
+  const application = context ? context.application : null;
+  return application ? application.song : null;
 }
 
 /**
@@ -160,8 +178,42 @@ function prepareClipLaunchTargets(control: string, targets: MappingTarget[]): Ma
   return prepared;
 }
 
+/**
+ * Stored Jump Cue targets (profile, mappings file, preset) pass the same
+ * validation as new ones and are re-pointed at the open Set by name. A
+ * malformed one is dropped and reported, never dispatched.
+ */
+function prepareCueJumpTargets(control: string, targets: MappingTarget[]): MappingTarget[] {
+  const song = currentSong();
+  const prepared: MappingTarget[] = [];
+  for (const target of targets) {
+    if ((target as any)?.type !== 'cue_jump') {
+      prepared.push(target);
+      continue;
+    }
+    try {
+      const valid = validateCueJumpTarget(target);
+      const relinked = song ? relinkCueJumpTarget(song, valid) : valid;
+      // A profile import has just relinked it: keep saying it moved.
+      if (valid.relinkStatus === 'relinked' && relinked.relinkStatus === 'loaded') relinked.relinkStatus = 'relinked';
+      prepared.push(relinked as unknown as MappingTarget);
+    } catch (error) {
+      currentProjectReport.compatibility.push(
+        `Removed an invalid Jump Cue mapping from "${control}": ${error instanceof Error ? error.message : String(error)}`,
+      );
+    }
+  }
+  return prepared;
+}
+
+/** Every stored target of a control, checked and re-pointed at the open Set. */
+function prepareStoredTargets(control: string, targets: MappingTarget[]): MappingTarget[] {
+  return prepareCueJumpTargets(control, prepareClipLaunchTargets(control, targets));
+}
+
 function migrateVisionTargets(control: string, targets: MappingTarget[]): MappingTarget[] {
-  return prepareClipLaunchTargets(control, targets).map((target) => target.type === 'clip_launch'
+  return prepareStoredTargets(control, targets).map((target) => target.type === 'clip_launch'
+    || target.type === 'cue_jump'
     ? target
     : migrateVisionSafeLossTarget(control, target));
 }
@@ -239,6 +291,7 @@ export function runMappingMutation<T>(mutation: () => Promise<T> | T): Promise<T
     finally {
       await releaseRetiredMappingWork();
       clipLaunchEngine.refresh();
+      cueJumpEngine.refresh();
     }
   };
   const result = mappingMutationTail.then(run, run);
@@ -325,6 +378,8 @@ export function getTargetKey(target: MappingTarget): string {
         : (target.clips ?? []).map((clip) => clip.slotIndex).join(',');
       return `clip_launch::${target.trackIndex ?? 0}::${target.launchMode ?? 'clip'}::${slots}`;
     }
+    case 'cue_jump':
+      return `cue_jump::${target.cue?.name ?? ''}::${target.cue?.time ?? 0}`;
     case 'mixer_send':
       return `mixer_send${kindPart}::${target.trackIndex ?? 0}::${target.sendIndex ?? 0}`;
     case 'device_param':
@@ -468,6 +523,7 @@ async function loadBestProjectProfile(song: any, isCurrent: () => boolean): Prom
   console.log(`[ableton-rc-surface] loaded ${controlMappings.size} mappings from project profile ${best.file}`);
   await releaseRetiredMappingWork();
   clipLaunchEngine.refresh();
+  cueJumpEngine.refresh();
   return true;
 }
 
@@ -539,6 +595,7 @@ export async function loadMappings(isCurrent: () => boolean = () => true): Promi
     console.log(`[ableton-rc-surface] loaded ${controlMappings.size} mappings from ${mappingsFilePath}`);
     await releaseRetiredMappingWork();
     clipLaunchEngine.refresh();
+    cueJumpEngine.refresh();
   } catch {
     console.log("[ableton-rc-surface] no mappings file found, starting fresh");
   }
@@ -730,6 +787,12 @@ clipLaunchEngine.configure({
   log: (message) => console.log(`[ableton-rc-surface] ${message}`),
 });
 
+cueJumpEngine.configure({
+  mappings: () => controlMappings,
+  broadcast: (status) => broadcastCueJumpState(status),
+  log: (message) => console.log(`[ableton-rc-surface] ${message}`),
+});
+
 // Duration is independent of onset quantization. A stopped but freshly
 // observed OSC clock still supplies real BPM/meter; it never permits Beat/Bar.
 function immediatePulseDuration(durationMs: number, durationBars?: number): number | null {
@@ -891,6 +954,9 @@ async function readTargetNormalizedValue(song: any, target: MappingTarget): Prom
       case 'clip_launch':
         // A launch has no value to read back from Live.
         return null;
+      case 'cue_jump':
+        // A jump has no value to read back from Live.
+        return null;
       case 'tempo':
         return Math.max(0, Math.min(1, (song.tempo - 20) / 280));
       case 'track_mute':
@@ -969,6 +1035,7 @@ const DISCRETE_CONTROL_RE = /^(?:pad|toggle|button)-|^sensor\.vision\.gesture\.|
 export function shouldUseTakeover(controlName: string, target: MappingTarget): boolean {
   if (target.mode === 'toggle' || target.mode === 'trigger_note') return false;
   if (target.type === 'clip_launch') return false;
+  if (target.type === 'cue_jump') return false;
   if (target.type === 'track_mute' || target.type === 'track_solo' || target.type === 'track_arm') return false;
   return !DISCRETE_CONTROL_RE.test(controlName);
 }
@@ -1071,6 +1138,33 @@ export async function applyMapping(clientId: string, controlName: string, value:
     }
     // Other targets on the same control do not wait for a launch.
     void launching;
+  }
+  // Jump Cue asks Live for one cue point; like Launch Clip it is not a
+  // continuous write, and none of the curve, takeover or safe-loss machinery
+  // below applies to it. Detection loss reaches it as a no-op.
+  if (targets.some((target) => target.type === 'cue_jump')) {
+    const jumps: Promise<void>[] = [];
+    binding.forEach((target, targetIndex) => {
+      if (!isCueJumpTarget(target)) return;
+      jumps.push(cueJumpEngine.handleInput({
+        clientId,
+        control: controlName,
+        targetIndex,
+        target,
+        value,
+        isDeactivated: Boolean(isDeactivated),
+      }));
+    });
+    const jumping = Promise.all(jumps).then(() => undefined, (error) => {
+      console.error("[ableton-rc-surface] Jump Cue dispatch failed:", error);
+    });
+    targets = targets.filter((target) => target.type !== 'cue_jump');
+    if (targets.length === 0) {
+      await jumping;
+      return;
+    }
+    // Other targets on the same control do not wait for a jump.
+    void jumping;
   }
   const generation = mappingDispatchGeneration;
   let clientSession = mappingClientSessions.get(clientId);
@@ -1602,6 +1696,7 @@ export async function getControlValues(_clientId: string): Promise<Record<string
     const target = targets.find((candidate) => isRelinkDispatchable(candidate)
       && candidate.mode !== 'trigger_note'
       && candidate.type !== 'clip_launch'
+      && candidate.type !== 'cue_jump'
       && isSupportedMappingMode(candidate));
     if (!target) return;
     try {
@@ -2455,7 +2550,9 @@ export const commands: Record<string, CommandSpec> = {
       }
       finalTargets = finalTargets.map((candidate) => (candidate as any)?.type === 'clip_launch'
         ? validateClipLaunchTarget(candidate) as unknown as MappingTarget
-        : candidate);
+        : (candidate as any)?.type === 'cue_jump'
+          ? validateCueJumpTarget(candidate) as unknown as MappingTarget
+          : candidate);
       for (const candidate of finalTargets) {
         if (!isSupportedMappingMode(candidate)) {
           throw new Error('Unsupported or retired mapping mode');
@@ -2646,6 +2743,17 @@ export const commands: Record<string, CommandSpec> = {
     },
   },
 
+  getCueTargets: {
+    description: "List the Set's cue points, with their names, times and ids, for Jump Cue.",
+    handler: async () => {
+      const { song } = requireCtx();
+      return {
+        cues: listCueTargets(song),
+        osc: { available: oscTransport.state.available, connected: oscTransport.state.connected },
+      };
+    },
+  },
+
   testClipLaunch: {
     description: "Run one activation of a saved Launch Clip target, with the same rules as a gesture. Args: {control: string, targetIndex?: number}",
     handler: async (args) => {
@@ -2656,6 +2764,19 @@ export const commands: Record<string, CommandSpec> = {
       const target = controlMappings.get(control)?.[targetIndex];
       if (!isClipLaunchTarget(target)) throw new Error(`Target at index ${targetIndex} is not a Launch Clip mapping`);
       return clipLaunchEngine.test({ control, targetIndex }, target as ClipLaunchTarget);
+    },
+  },
+
+  testCueJump: {
+    description: "Run one activation of a saved Jump Cue target, with the same rules as a gesture. Args: {control: string, targetIndex?: number}",
+    handler: async (args) => {
+      const control = args["control"];
+      if (typeof control !== "string" || !control || control.length > 256) throw new Error("control must be a non-empty string");
+      const targetIndex = args["targetIndex"] ?? 0;
+      if (!Number.isInteger(targetIndex) || targetIndex < 0 || targetIndex > 63) throw new Error("targetIndex must be an integer from 0 to 63");
+      const target = controlMappings.get(control)?.[targetIndex];
+      if (!isCueJumpTarget(target)) throw new Error(`Target at index ${targetIndex} is not a Jump Cue mapping`);
+      return cueJumpEngine.test({ control, targetIndex }, target as CueJumpTarget);
     },
   },
 
@@ -2897,7 +3018,7 @@ export const commands: Record<string, CommandSpec> = {
       const obj = parsed.mappings;
       const nextMappings = new Map<string, MappingTarget[]>();
       for (const [k, v] of Object.entries(migrateLegacyClientMappings(obj).mappings)) {
-        nextMappings.set(k, prepareClipLaunchTargets(k, Array.isArray(v) ? v : [v]));
+        nextMappings.set(k, prepareStoredTargets(k, Array.isArray(v) ? v : [v]));
       }
       const previousPreferences = currentProjectPreferences;
       if (performance) currentProjectPreferences = { ...currentProjectPreferences, performance };

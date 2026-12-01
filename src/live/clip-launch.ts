@@ -100,11 +100,11 @@ const SLOT_KEYS = new Set(["slotIndex", "clipName", "clipSessionId"]);
 const THEN_KEYS = new Set(["action", "passes", "clip"]);
 const SESSION_ID = /^\d{1,64}$/;
 
-function isRecord(value: unknown): value is Record<string, any> {
+export function isRecord(value: unknown): value is Record<string, any> {
   return !!value && typeof value === "object" && !Array.isArray(value);
 }
 
-function onlyKeys(value: Record<string, unknown>, allowed: Set<string>, where: string): void {
+export function onlyKeys(value: Record<string, unknown>, allowed: Set<string>, where: string): void {
   for (const key of Object.keys(value)) {
     if (!allowed.has(key)) throw new Error(`${where}: unexpected field ${key}`);
   }
@@ -117,14 +117,14 @@ function boundedIndex(value: unknown, where: string): number {
   return value as number;
 }
 
-function boundedName(value: unknown, where: string): string {
+export function boundedName(value: unknown, where: string): string {
   if (typeof value !== "string" || value.length > CLIP_NAME_MAX) {
     throw new Error(`${where} must be a string of at most ${CLIP_NAME_MAX} characters`);
   }
   return value;
 }
 
-function sessionId(value: unknown, where: string): string | undefined {
+export function sessionId(value: unknown, where: string): string | undefined {
   if (value === undefined || value === null) return undefined;
   if (typeof value !== "string" || !SESSION_ID.test(value)) throw new Error(`${where} must be a numeric string`);
   return value;
@@ -1376,7 +1376,7 @@ export class ClipLaunchEngine {
 }
 
 /** 0/1 controls: pads, buttons, learned poses and detector edges. */
-function isBinaryControl(control: string): boolean {
+export function isBinaryControl(control: string): boolean {
   return /^(?:pad|toggle|button)-|^sensor\.vision\.gesture\.|^sensor\.audio\.(?:transient|kick|snare)$|\.(?:active|fist|pinch|victory|open|gate|transient)$/.test(control);
 }
 

@@ -7,6 +7,7 @@ import * as path from "node:path";
 import { resolveTriggerNoteOptions } from "./trigger-note-clock.js";
 
 import { relinkClipLaunchTarget, validateClipLaunchTarget } from "./clip-launch.js";
+import { relinkCueJumpTarget, validateCueJumpTarget } from "./cue-jump.js";
 import { visionLossPolicy } from './vision-loss.js';
 
 export const PROJECT_CONFIG_FORMAT = "ableton-rc-surface-project";
@@ -204,6 +205,8 @@ export function captureTargetSignature(song: any, target: Record<string, any>): 
   if (isMidiNoteTarget(target)) return captureTrackTargetSignature(song, target);
   // Launch Clip keeps its identity in its own track/clip references.
   if (target.type === "clip_launch") return { targetType: "clip_launch" };
+  // Jump Cue keeps its identity in its own cue reference.
+  if (target.type === "cue_jump") return { targetType: "cue_jump" };
   if (target.type === "tempo") return { targetType: "tempo" };
   const track = getTrack(song, target);
   const mixerTarget = target.type === "mixer_volume" || target.type === "mixer_pan" || target.type === "mixer_send";
@@ -389,12 +392,22 @@ export function validateProjectConfig(value: unknown): ProjectConfig {
       throw new Error('Invalid .rcsurface note duration grid');
     }
     for (const target of targets) {
-      if (target.type !== "clip_launch") continue;
-      const { signature: _signature, ...rest } = target;
-      try {
-        validateClipLaunchTarget(rest);
-      } catch (error) {
-        throw new Error(`Invalid .rcsurface Launch Clip mapping: ${error instanceof Error ? error.message : String(error)}`);
+      if (target.type === "clip_launch") {
+        const { signature: _signature, ...rest } = target;
+        try {
+          validateClipLaunchTarget(rest);
+        } catch (error) {
+          throw new Error(`Invalid .rcsurface Launch Clip mapping: ${error instanceof Error ? error.message : String(error)}`);
+        }
+        continue;
+      }
+      if (target.type === "cue_jump") {
+        const { signature: _cueSignature, ...cueRest } = target;
+        try {
+          validateCueJumpTarget(cueRest);
+        } catch (error) {
+          throw new Error(`Invalid .rcsurface Jump Cue mapping: ${error instanceof Error ? error.message : String(error)}`);
+        }
       }
     }
   }
@@ -506,6 +519,18 @@ export function relinkProjectConfig(configValue: ProjectConfig, song: any): {
       if (original.type === "clip_launch") {
         const { signature: _signature, ...stored } = originalWithoutCandidates;
         const relinked = relinkClipLaunchTarget(song, validateClipLaunchTarget(stored));
+        const status = relinked.relinkStatus ?? "missing";
+        if (status === "loaded") report.loaded++;
+        else if (status === "relinked") report.relinked++;
+        else if (status === "ambiguous") report.ambiguous++;
+        else if (status === "review") report.review++;
+        else report.missing++;
+        resolved.push(relinked as unknown as ProjectMappingTarget);
+        continue;
+      }
+      if (original.type === "cue_jump") {
+        const { signature: _cueSignature, ...cueStored } = originalWithoutCandidates;
+        const relinked = relinkCueJumpTarget(song, validateCueJumpTarget(cueStored));
         const status = relinked.relinkStatus ?? "missing";
         if (status === "loaded") report.loaded++;
         else if (status === "relinked") report.relinked++;
