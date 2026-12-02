@@ -8,7 +8,11 @@
 
 [Live landing page](https://ntworm.github.io/rc-surface/): interactive surface map, install walkthrough and workflow reference.
 
-RC Surface is an extension for Ableton Live 12 that serves a control surface in the browser of a phone or tablet: pads, knobs, faders, XY pads, mixer, transport and track recording. Each control can move a Live parameter, play a MIDI note or launch a Session clip. The phone motion sensors, microphone and camera can be mapped the same way. Nothing is installed on the phone. The extension runs inside Live on the official Extensions SDK and serves the surface over local HTTPS.
+Moving a knob in Live away from the laptop usually means a MIDI controller on the desk, cabled to the computer and mapped by hand.
+
+RC Surface is an extension for Ableton Live 12 that turns the phone or tablet you already have into a control surface: pads, knobs, faders, XY pads, mixer, transport and track recording, in the browser. Each control can move a Live parameter, play a MIDI note or launch a clip. The phone's motion sensors, microphone and camera can be mapped the same way. Nothing is installed on the phone: the extension runs inside Live and serves the surface over your local network.
+
+**Who it is for:** musicians and performers who use Live and want hands-on control without extra hardware.
 
 ## Requirements
 
