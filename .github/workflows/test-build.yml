@@ -5,8 +5,6 @@ name: Test build
 # workflow artifact (downloaded as a .zip holding the .ablx), kept 14 days.
 
 on:
-  push:
-    branches-ignore: [ main ]
   workflow_dispatch:
 
 permissions:
