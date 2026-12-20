@@ -623,6 +623,13 @@ h1 .rc{display:inline-block;width:1.55em;height:1.24em;overflow:hidden;vertical-
 @media (min-width:701px){dl.split2.hero-tabs{grid-template-columns:minmax(0,160px) minmax(0,1fr)}}
 .hero-tabs dd b{color:var(--ink)}
 .hero-tabs + .lede{margin-top:22px}
+.hero-body{display:grid;grid-template-columns:minmax(0,1fr);gap:22px 28px;margin-top:22px;align-items:start}
+.hero-body .hero-tabs{margin-top:0}
+.hero-shot{margin:0;border:1px solid var(--rule2);background:var(--black)}
+.hero-shot img{display:block;width:100%;height:auto}
+@media (min-width:1001px){.hero-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.hero-shot{order:2}}
+.acts a.primary{background:var(--amber);border-color:var(--amber);color:var(--black)}
+.acts a.primary:hover{color:var(--black);filter:brightness(1.1)}
 
 table.spec{border-collapse:collapse;width:100%;font-size:11px;line-height:16px}
 table.spec th{
@@ -1103,6 +1110,13 @@ ul.req li::before{content:"\2014";color:var(--clay);flex:0 0 auto}
           <h1><span class="rc">RC</span> Surface for LUNA</h1>
           <p class="lede">Controle o LUNA pelo celular com um complemento do LUNA. Teste por 30 dias.</p>
           <p class="lede">LUNA 3.1.3+ · Fones de ouvido exigem 3.1.4+ · US$ 19,90 · Um computador por chave · Três reativações pelo suporte</p>
+          <div class="acts" style="margin-top:20px">
+            <a class="primary" href="https://gabworm.gumroad.com/l/rc-surface-luna-trial">Teste por 30 dias</a>
+            <a href="https://gabworm.gumroad.com/l/rc-surface-luna">Comprar · US$ 19,90</a>
+            <a href="FAQ.pt-BR.md">Perguntas sobre a licença</a>
+          </div>
+          <div class="hero-body">
+            <figure class="hero-shot"><img src="assets/phone-mix.png" alt="Página MIX do RC Surface no celular: oito knobs e oito faders" width="1664" height="768"></figure>
           <dl class="split2 tight hero-tabs">
             <dt>PERF</dt><dd>Página de performance: pads, XY e moduladores LFO/Square.</dd>
             <dt>MIX</dt><dd>Página do mixer: oito knobs e oito faders.</dd>
@@ -1111,9 +1125,6 @@ ul.req li::before{content:"\2014";color:var(--clay);flex:0 0 auto}
             <dt>REC</dt><dd>Página de gravação: arma tracks, grava takes e define um intervalo entre dois markers.</dd>
             <dt>MAP</dt><dd>Use BIND para controlar um parâmetro do LUNA.</dd>
           </dl>
-          <div class="acts" style="margin-top:20px">
-            <a href="https://gabworm.gumroad.com/l/rc-surface-luna-trial">Teste por 30 dias</a>
-            <a href="FAQ.pt-BR.md">Perguntas sobre a licença</a>
           </div>
         </div>
       </div>
