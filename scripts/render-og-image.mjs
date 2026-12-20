@@ -83,8 +83,10 @@ try {
   const screen = await page.screenshot({ animations: 'disabled', caret: 'hide' });
   await phone.close();
 
+  const icon = await fs.readFile(path.join(root, 'docs', 'rc-mark.svg'));
   const font = await fs.readFile(fontPath);
   const html = (await fs.readFile(templatePath, 'utf8'))
+    .replaceAll('{{ICON_DATA_URI}}', `data:image/svg+xml;base64,${icon.toString('base64')}`)
     .replaceAll('{{VERSION}}', version)
     .replaceAll('{{FONT_DATA_URI}}', `data:font/otf;base64,${font.toString('base64')}`)
     .replaceAll('{{SCREEN_DATA_URI}}', `data:image/png;base64,${screen.toString('base64')}`);

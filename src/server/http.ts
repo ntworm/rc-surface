@@ -25,6 +25,7 @@ const MIME_TYPES: Record<string, string> = {
   ".mjs": "application/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".wasm": "application/wasm",
+  ".webmanifest": "application/manifest+json",
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
   ".map": "application/json; charset=utf-8",

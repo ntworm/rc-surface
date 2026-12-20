@@ -11,6 +11,7 @@ const mimeTypes = {
   ".js": "application/javascript",
   ".mjs": "application/javascript",
   ".css": "text/css",
+  ".webmanifest": "application/manifest+json",
   ".json": "application/json",
   ".png": "image/png",
   ".svg": "image/svg+xml",
