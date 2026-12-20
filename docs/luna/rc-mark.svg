@@ -1,0 +1,13 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="32" viewBox="5.75 7.8 20.5 16.4" role="img">
+<title>RC Surface | Campo ativo</title>
+<desc>Departure Mono Regular, adapted on a 32-unit grid.</desc>
+
+<path fill="#a0a0a0" d="M6 13V8.25H11V10H7.75V13Z"/>
+<path fill="#a0a0a0" d="M6 19H7.75V22H11V23.75H6Z"/>
+<path fill="#a0a0a0" d="M21 8.25H26V13H24.25V10H21Z"/>
+<path fill="#f2f2f2" stroke="#f2f2f2" stroke-width="0.5" d="M9.25 11.400000000000002V20.6H10.399999999999999V17.150000000000002H12.7V18.3H13.85V16.0H10.399999999999999V12.55H13.85V11.400000000000002ZM13.85 12.55V16.0H15.0V12.55ZM13.85 18.3V20.6H15.0V18.3Z"/>
+<path fill="#f2f2f2" stroke="#f2f2f2" stroke-width="0.5" d="M17.0 12.55V19.450000000000003H18.15V12.55ZM18.15 19.450000000000003V20.6H21.6V19.450000000000003ZM21.6 18.3V19.450000000000003H22.75V18.3ZM18.15 11.400000000000002V12.55H21.6V11.400000000000002ZM21.6 12.55V13.700000000000003H22.75V12.55Z"/>
+<rect x="24" y="14.5" width="1.5" height="3.5" fill="#636363"/>
+<rect x="16" y="22" width="4" height="1.5" fill="#636363"/>
+<rect x="22.75" y="20.5" width="3.25" height="3.25" fill="#ffa133"/>
+</svg>
