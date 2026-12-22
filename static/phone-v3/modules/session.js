@@ -23,6 +23,9 @@
   let clientRole = 'viewer';
   let reconnectDelay = 1000;
   let reconnectTimer = null;
+  let connectStarted = 0;
+  let wakeTimer = null;
+  let replaced = false;
   let lastPongAt = 0;
   let mappingModeActive = false;
   let telemetryThrottleUntil = 0;
@@ -114,7 +117,37 @@
       .then(() => { failureProbeInFlight = false; });
   }
 
+  // Native close may hang. Use the same cleanup even without a close event.
+  function retire(socket) {
+    socket.close();
+    if (ws === socket) socket.onclose({ code: 1006 });
+  }
+
+  function wake() {
+    if (replaced) return;
+    const socket = ws;
+    if (socket?.readyState === WebSocket.OPEN) {
+      if (wakeTimer !== null) return;
+      wakeTimer = setTimeout(() => {
+        wakeTimer = null;
+        if (ws !== socket) return;
+        retire(socket);
+        reconnectDelay = 1000;
+        connect();
+      }, 4000);
+      socket.send(JSON.stringify({ type: 'ping', ts: Date.now() }));
+      return;
+    }
+    if (socket?.readyState === WebSocket.CONNECTING) {
+      if (Date.now() - connectStarted < 15000) return;
+      retire(socket);
+    }
+    reconnectDelay = 1000;
+    connect();
+  }
+
   function connect() {
+    if (replaced) return;
     if (reconnectTimer) { clearTimeout(reconnectTimer); reconnectTimer = null; }
     // `navigator.onLine` only reports general internet connectivity.  RC
     // Surface intentionally runs on a local LAN, so a Wi-Fi network without
@@ -149,6 +182,10 @@
       return;
     }
     ws = socket;
+    connectStarted = Date.now();
+    const watchdog = socket.readyState === WebSocket.CONNECTING ? setTimeout(() => {
+      if (ws === socket && socket.readyState === WebSocket.CONNECTING) retire(socket);
+    }, 15000) : null;
     window.phoneWs = socket;
     setStatus('\u26A1 ...', '');
 
@@ -157,6 +194,7 @@
       // events. The current session owns the page: an event of a retired
       // socket is ignored before it can send, persist or notify.
       if (ws !== socket) return;
+      clearTimeout(watchdog);
       const storedId = window.PhoneIdentity?.load() || null;
       const displayName = localStorage.getItem('ableton-rc:display_name') || '';
       socket.send(JSON.stringify({ type: 'resume', client_id: storedId || null, display_name: displayName || undefined, ts: Date.now() }));
@@ -175,6 +213,8 @@
         if (handlePhoneCommandResponse(msg)) return;
 
         if (msg.type === 'pong') {
+          clearTimeout(wakeTimer);
+          wakeTimer = null;
           const rtt = Date.now() - msg.ts;
           lastPongAt = Date.now();
           if (window.state && window.state.sensors) window.state.sensors.network.rtt = rtt;
@@ -216,6 +256,9 @@
 
     socket.onclose = (event) => {
       if (ws !== socket) return;
+      clearTimeout(watchdog);
+      clearTimeout(wakeTimer);
+      wakeTimer = null;
       const neverHandshook = clientId === null;
       ws = null;
       window.phoneWs = null;
@@ -226,6 +269,7 @@
       // back, trading the session once a second for as long as both stay open.
       // Stop, and say so, instead of retrying into a tug of war.
       if (event && event.code === SESSION_REPLACED_CODE) {
+        replaced = true;
         clientId = null;
         failPendingPhoneCommands('Session moved to another tab or device');
         if (typeof window.resetTransientControls === 'function') window.resetTransientControls();
@@ -264,7 +308,7 @@
       if (ws && ws.readyState === WebSocket.OPEN && clientId) {
         if (!late && lastPongAt && now - lastPongAt > HEARTBEAT_TIMEOUT_MS) {
           setStatus('\u25cf CONNECTION LOST', 'disconnected');
-          ws.close();
+          retire(ws);
           return;
         }
         ws.send(JSON.stringify({ type: 'ping', ts: now }));
@@ -324,13 +368,20 @@
     connect();
     startHeartbeat();
 
+    document.addEventListener?.('visibilitychange', () => {
+      if (document.visibilityState === 'visible') wake();
+    });
+    window.addEventListener('pageshow', wake);
+    window.addEventListener('focus', wake);
     window.addEventListener('online', () => {
       if (window.state) window.state.sensors.network.online = true;
+      if (replaced || ws?.readyState === WebSocket.OPEN) return;
       setStatus('\u21bb RECONNECTING', 'disconnected');
       if (!ws || ws.readyState === WebSocket.CLOSED) connect();
     });
     window.addEventListener('offline', () => {
       if (window.state) window.state.sensors.network.online = false;
+      if (replaced) return;
       // Keep an already-open LAN socket alive.  If it is not open, retry
       // immediately; the browser's offline event is not authoritative for a
       // peer on the same local network.
