@@ -47,8 +47,15 @@ function build({ local, host, answers = true, connected = true, physics = [] }) 
     },
     RcControlConfig: { get: (name, key, fallback) => (key === 'behavior' && physics.includes(name) ? 'physics' : fallback) },
   };
+  // setupSnapshots() wires the real Clear Slots handler to this element.
+  const elements = {};
+  const document = {
+    getElementById: (id) => elements[id] ?? null,
+    querySelectorAll: () => [],
+    querySelector: () => null,
+  };
   vm.runInNewContext(source, {
-    window,
+    window, document,
     Date: { now: () => now },
     setTimeout(callback, ms) { timers.push({ callback, ms }); return timers.length; },
     clearTimeout(id) { if (timers[id - 1]) timers[id - 1].callback = null; },
@@ -63,6 +70,7 @@ function build({ local, host, answers = true, connected = true, physics = [] }) 
     async recall(slot = 0) { api.handleSnapshotSlot(slot); await settle(); },
     finishMorph() { now += 1000; frame?.(); },
     fireTimers() { for (const timer of timers.splice(0)) timer.callback?.(); },
+    wireClear(button) { elements['btn-snapshot-clear'] = button; api.setupSnapshots(); },
   };
 }
 
@@ -141,4 +149,57 @@ test('a host that does not answer delays a recall by 200 ms at most, then the re
   page.fireTimers();
   page.finishMorph();
   assert.deepEqual(page.written.at(-1), ['fader-2', 0.85]);
+});
+
+// Found by the independent review of 493cd14: the wait for the host opened a
+// window that the instant capture never had.
+
+test('one tap captures one slot: a second tap while the host is silent is a recall, not another capture', async () => {
+  const page = build({ local: { 'fader-2': 0.3 }, host: { 'fader-2': 0.3 }, answers: false });
+  page.api.setSnapshotCaptureMode(true);
+  page.api.handleSnapshotSlot(0);
+  assert.equal(page.api.isCaptureMode(), false, 'capture is disarmed by the tap itself');
+  page.api.handleSnapshotSlot(1);
+  page.fireTimers();
+  assert.ok(page.api.getSnapshots()[0], 'slot 1 was captured');
+  assert.equal(page.api.getSnapshots()[1], null, 'slot 2 was not');
+});
+
+test('Clear Slots is final: a capture or a recall that was waiting for the host does not write afterwards', async () => {
+  const clear = { listeners: {}, addEventListener(type, cb) { this.listeners[type] = cb; } };
+  const page = build({ local: { 'fader-2': 0.3 }, host: { 'fader-2': 0.3 }, answers: false });
+  page.api.setSnapshotCaptureMode(true);
+  page.api.handleSnapshotSlot(0);
+  page.fireTimers();
+  page.wireClear(clear);
+  page.written.length = 0;
+  page.api.handleSnapshotSlot(0); // a recall, waiting
+  page.api.setSnapshotCaptureMode(true);
+  page.api.handleSnapshotSlot(1); // a capture, waiting
+  clear.listeners.click();
+  page.fireTimers();
+  assert.equal(page.api.getSnapshots().filter(Boolean).length, 0);
+  assert.equal(page.written.length, 0);
+});
+
+test('of two recalls waiting for the host only the newer one runs', async () => {
+  const page = build({ local: { 'fader-2': 0.1 }, host: { 'fader-2': 0.1 }, answers: false });
+  page.api.setSnapshotCaptureMode(true); page.api.handleSnapshotSlot(0); page.fireTimers();
+  page.window.currentControlStates['fader-2'] = 0.9;
+  page.api.setSnapshotCaptureMode(true); page.api.handleSnapshotSlot(1); page.fireTimers();
+  page.written.length = 0;
+  page.api.handleSnapshotSlot(0);
+  page.api.handleSnapshotSlot(1);
+  page.fireTimers();
+  page.finishMorph();
+  assert.deepEqual(page.written.at(-1), ['fader-2', 0.9]);
+});
+
+test('a fader moved while the host answer travels keeps the position of the hand', async () => {
+  const page = build({ local: { 'fader-2': 0.2 }, host: { 'fader-2': 0.2 } });
+  page.api.setSnapshotCaptureMode(true);
+  page.api.handleSnapshotSlot(0);
+  page.window.currentControlStates['fader-2'] = 0.8; // dragged before the answer
+  await page.settle();
+  assert.equal(page.api.getSnapshots()[0]['fader-2'], 0.8);
 });

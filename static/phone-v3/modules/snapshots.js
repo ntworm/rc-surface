@@ -121,12 +121,16 @@
     const apply = window.applyRemoteControlValues;
     if (typeof send !== 'function' || typeof apply !== 'function') { finish(); return; }
     const timer = setTimeout(finish, timeoutMs);
+    // A control moved while the answer travels is in a hand: its position on
+    // the phone is the newer one, and the host is already being told.
+    const asked = { ...(window.currentControlStates || {}) };
     const sent = send('getControlValues', {}, (response) => {
       clearTimeout(timer);
       const values = response && response.ok ? response.result?.values : null;
       if (!finished && values && typeof values === 'object') {
+        const now = window.currentControlStates || {};
         const positions = Object.fromEntries(Object.entries(values)
-          .filter(([name, value]) => holdsPosition(name) && Number.isFinite(value)));
+          .filter(([name, value]) => holdsPosition(name) && Number.isFinite(value) && now[name] === asked[name]));
         try { apply(positions); } catch {}
       }
       finish();
@@ -330,16 +334,30 @@
     step();
   }
 
+  // Clear Slots empties the bank for good: nothing that was waiting for the
+  // host may write into it afterwards. A recall is retired by a newer one.
+  let clearEpoch = 0;
+  let recallSeq = 0;
+
   function handleSnapshotSlot(idx, btn) {
     if (idx < 0 || idx >= snapshots.length) return;
+    const epoch = clearEpoch;
     if (snapshotCaptureMode) {
-      syncMappedControls(HOST_SYNC_CAPTURE_MS, () => captureSnapshotSlot(idx));
+      // One tap, one capture: the next tap is a recall again, even while the
+      // host has not answered yet.
+      setSnapshotCaptureMode(false);
+      syncMappedControls(HOST_SYNC_CAPTURE_MS, () => {
+        if (epoch === clearEpoch) captureSnapshotSlot(idx);
+      });
       return;
     }
 
     const snap = snapshots[idx];
     if (!snap) return;
+    const recall = ++recallSeq;
     syncMappedControls(HOST_SYNC_RECALL_MS, () => {
+      // Clear Slots and a newer recall both retire a recall that was waiting.
+      if (epoch !== clearEpoch || recall !== recallSeq) return;
       startLinearMorph(snap, resolveMorphDurationSec(), () => {
         if (btn) btn.classList.remove('morphing');
       });
@@ -534,6 +552,7 @@
     const btn = document.getElementById('btn-snapshot-clear');
     if (!btn) return;
     btn.addEventListener('click', () => {
+      clearEpoch += 1;
       cancelMorph();
       snapshots = emptySnapshots();
       saveSnapshots();

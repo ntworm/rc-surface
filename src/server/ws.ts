@@ -514,7 +514,8 @@ export function broadcastClipLaunchState(status: object): void {
 export function broadcastControlRoles(roles: object): void {
   const payload = JSON.stringify({ type: "control_roles", ...roles });
   for (const c of trackedClients.values()) {
-    if (c.isAdmin || c.ws.readyState !== WebSocket.OPEN) continue;
+    // Every role: a phone opened with the admin token plays the pads too.
+    if (c.ws.readyState !== WebSocket.OPEN) continue;
     sendWithBackpressure(c.ws, payload, "critical");
   }
 }

@@ -54,6 +54,13 @@ test("mapping a pad to Jump to Cue tells every open phone, without a reconnect",
   assert.deepEqual(getControlRoles().actionControls, { "pad-1": "shot" });
   const roles = received.filter((message) => message.type === "control_roles").at(-1);
   assert.deepEqual(roles?.actionControls, { "pad-1": "shot" });
+  // Found by the independent review of 682dc4a: a phone opened with the admin token plays the pads too.
+  const admin = { id: "phone-admin", isAdmin: true, got: [], ws: { readyState: 1, bufferedAmount: 0, send(text) { admin.got.push(JSON.parse(text)); } } };
+  trackedClients.set(admin.id, admin);
+  t.after(() => trackedClients.delete(admin.id));
+  await commands.setMapping.handler({ control: "pad-2", targets: [cue] });
+  assert.deepEqual(admin.got.filter((message) => message.type === "control_roles").at(-1)?.actionControls, { "pad-1": "shot", "pad-2": "shot" });
+  await commands.removeMapping.handler({ control: "pad-2" });
   await commands.removeMapping.handler({ control: "pad-1" });
   assert.deepEqual(received.filter((message) => message.type === "control_roles").at(-1)?.actionControls, {});
 });

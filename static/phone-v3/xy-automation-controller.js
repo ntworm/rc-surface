@@ -92,6 +92,8 @@
         let any=false;
         for(const [name,item]of items) {
           if(item.auto.saved.points || item.auto.saved.timing===timing) continue;
+          // A take being counted in or recorded keeps the timing it was armed with.
+          if(item.auto.stage!=='stopped') continue;
           stop(name);item.auto.saved={...item.auto.saved,timing};render(item);any=true;
         }
         if(any) persist();

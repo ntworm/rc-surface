@@ -81,3 +81,17 @@ test('a timing chosen in the XY menu after the header key is kept until the key 
   assert.equal(page.api.get('xy-1').saved.timing, 'sync');
   assert.throws(() => page.api.arm('xy-1'), /clock/);
 });
+
+// Found by the independent review of c8ef0bf.
+test('the header key leaves a take in progress alone', () => {
+  const page = load();
+  page.pressHeaderKey(); // FREE
+  page.api.arm('xy-1');
+  page.run(5000, 'xy-1'); // counted in, recording
+  assert.equal(page.api.get('xy-1').stage, 'recording');
+  page.pressHeaderKey(); // back to SYNC, for the modulators
+  assert.equal(page.api.get('xy-1').stage, 'recording');
+  page.run(9000, 'xy-1');
+  assert.equal(page.api.get('xy-1').stage, 'playing');
+  assert.equal(page.api.get('xy-1').saved.timing, 'free');
+});
