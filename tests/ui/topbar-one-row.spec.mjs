@@ -43,7 +43,7 @@ for (const locale of ['en', 'pt-BR']) for (const viewport of [{ width: 780, heig
     for (const stage of [false, true]) {
       if (stage) await page.locator('#btn-stage-mode').click();
       for (const name of PAGES) {
-        await page.locator(`.tab[data-page="${name}"]`).click();
+        await page.evaluate((p) => window.showPhonePage(p), name);
         const { bar, keys } = await measure(page);
         const where = `${name}${stage ? ' stage' : ''}`;
         expect(bar.height, `${where}: bar height`).toBeLessThanOrEqual(46);
@@ -70,7 +70,7 @@ for (const locale of ['en', 'pt-BR']) for (const viewport of [{ width: 780, heig
 test('a small phone keeps the two rows it had, and no key answers to less than before', async ({ page }) => {
   await open(page, { width: 568, height: 320 }, 'en');
   for (const name of PAGES) {
-    await page.locator(`.tab[data-page="${name}"]`).click();
+    await page.evaluate((p) => window.showPhonePage(p), name);
     const { bar, keys } = await measure(page);
     expect(bar.height, `${name}: bar height`).toBeLessThanOrEqual(58.5);
     for (const key of keys) {
