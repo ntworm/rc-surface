@@ -574,6 +574,8 @@
     'aud.brightnessHint': { en: 'Dark → bright', 'pt-BR': 'Escuro → brilhante' },
     'aud.graphMode': { en: 'Audio graph mode', 'pt-BR': 'Modo do gráfico de áudio' },
     'aud.off': { en: 'AUDIO OFF', 'pt-BR': 'ÁUDIO DESLIGADO' },
+    'aud.waiting': { en: 'WAITING FOR SIGNAL', 'pt-BR': 'AGUARDANDO SINAL' },
+    'aud.live': { en: 'LIVE', 'pt-BR': 'AO VIVO' },
     'aud.rmsLevel': { en: 'RMS level', 'pt-BR': 'Nível de RMS' },
     'aud.history': {
       en: 'Live 2.5 second audio history with selectable curves',

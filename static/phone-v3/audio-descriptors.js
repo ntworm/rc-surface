@@ -23,6 +23,10 @@
   // A band sitting more than 30 dB under the whole frame is masked: without
   // this floor, leakage into a nearly empty band reads as a huge relative rise.
   const MASKED_FRACTION = 1e-3;
+  // A new processor has heard nothing yet. Room noise (about -40 dBFS and
+  // under) is taken as having been there all along; anything louder is an
+  // attack out of that quiet. After a reset the past is unknown at any level.
+  const QUIET_ROOM_POWER = 5e-5;
   const ZERO = Object.freeze({ transient: 0, kick: 0, snare: 0, brightness: 0 });
   const BANDS = Object.freeze({
     kick: Object.freeze([35, 100]),
@@ -154,6 +158,7 @@
       this.previousBandPowers = null;
       this.previousFrameTimeMs = null;
       this.reference = { total: 0, shaped: 0, kick: 0, snare: 0 };
+      this.unheardPower = QUIET_ROOM_POWER;
       this.output = { ...ZERO };
       this.settings = { ...DEFAULT_SETTINGS };
       this.setSettings(settings);
@@ -170,6 +175,7 @@
       this.previousBandPowers?.fill(0);
       this.previousFrameTimeMs = null;
       this.reference = { total: 0, shaped: 0, kick: 0, snare: 0 };
+      this.unheardPower = Infinity;
       this.output = { ...ZERO };
     }
 
@@ -270,8 +276,11 @@
         }
         if (tail.transient === 0 && tail.kick === 0 && tail.snare === 0) {
           this.reset();
+          // Heard silence is a known past: the next sound is an attack.
+          this.unheardPower = 0;
           return { ...ZERO };
         }
+        this.unheardPower = 0;
         this.previousPowers = powers;
         this.previousFrameTimeMs = Number.isFinite(frameTimeMs) ? frameTimeMs : null;
         this.output = tail;
@@ -294,6 +303,21 @@
       const trackNewEnergy = elapsedMs > 0 ? 1 - Math.exp(-elapsedMs / ENERGY_TAU_MS) : 0;
       // Brightness is deliberately unsmoothed: the current FFT owns it.
       const next = { transient: 0, kick: 0, snare: 0, brightness: clamp01(brightness) };
+      if (this.unheardPower > 0) {
+        // First frame after a start or reset: nothing to compare with, so it
+        // becomes the reference. Without this, steady room noise divided by an
+        // empty reference read as a full hit on all three attacks.
+        const carried = Math.min(1, this.unheardPower / totalPower);
+        this.unheardPower = 0;
+        this.reference.total = totalPower * carried;
+        this.reference.shaped = shapedTotal * carried;
+        totalRise *= 1 - carried;
+        shapedRise *= 1 - carried;
+        for (const name of BANDED_NAMES) {
+          this.reference[name] = bandPower[name] * carried;
+          bandRise[name] *= 1 - carried;
+        }
+      }
       // Transient answers "did something happen": the frame's whole rise
       // against the energy the frame has been carrying.
       const wideReference = Math.max(this.reference.total, REFERENCE_FLOOR);

@@ -20,6 +20,14 @@
     waiting: 'WAITING FOR SIGNAL',
     active: 'LIVE',
   });
+  // The status carries data-i18n="aud.off", so it follows the interface
+  // language; English stays as the text when the catalog has no entry.
+  const STATE_KEYS = Object.freeze({ off: 'aud.off', waiting: 'aud.waiting', active: 'aud.live' });
+  const stateLabel = (state) => {
+    const key = STATE_KEYS[state];
+    const text = global.RcSurfaceI18n?.t?.(key);
+    return !text || text === key ? STATE_LABELS[state] : text;
+  };
 
   const clampUnit = (value) => Math.max(0, Math.min(1, value));
 
@@ -39,6 +47,11 @@
       this.frameId = null;
       this.destroyed = false;
       if (this.root?.dataset) this.root.dataset.mode = this.mode;
+      // A language change repaints every data-i18n element with the "off"
+      // wording; put the current state back in the new language.
+      this.unsubscribeLanguage = global.RcSurfaceI18n?.subscribe?.(() => {
+        if (this.status && !this.destroyed) this.status.textContent = stateLabel(this.state);
+      });
       this.setState('off');
     }
 
@@ -48,7 +61,7 @@
       const unchanged = this.state === state;
       this.state = state;
       if (this.root?.dataset) this.root.dataset.state = state;
-      if (this.status) this.status.textContent = STATE_LABELS[state];
+      if (this.status) this.status.textContent = stateLabel(state);
       if (state === 'off') {
         this.history.length = 0;
         this.descriptorHistory.length = 0;
@@ -122,7 +135,7 @@
         if (this.root?.dataset) {
           this.root.dataset.state = 'active';
         }
-        if (this.status) this.status.textContent = STATE_LABELS.active;
+        if (this.status) this.status.textContent = stateLabel('active');
       }
       this._schedulePaint();
     }
@@ -130,6 +143,7 @@
     destroy() {
       if (this.frameId !== null) global.cancelAnimationFrame?.(this.frameId);
       this.frameId = null;
+      this.unsubscribeLanguage?.();
       this.destroyed = true;
       this.history.length = 0;
       this.descriptorHistory.length = 0;

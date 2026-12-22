@@ -175,6 +175,8 @@
         this.descriptorAnalyser = this.audioContext.createAnalyser();
         this.descriptorAnalyser.smoothingTimeConstant = 0;
         this.descriptorProcessor = global.AudioDescriptors?.createProcessor?.(this.descriptorSettings) ?? null;
+        // Same as the worklet: the first frame of a capture is the reference.
+        this.descriptorProcessor?.reset?.();
         source.connect(this.descriptorAnalyser);
         this.spectralAnalyser = this.audioContext.createAnalyser();
         this.spectralAnalyser.smoothingTimeConstant = 0;

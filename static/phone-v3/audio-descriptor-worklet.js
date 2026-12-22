@@ -9,6 +9,9 @@ class AudioDescriptorWorklet extends globalThis.AudioWorkletProcessor {
     super();
     this.settings = options?.processorOptions?.settings;
     this.stream = globalThis.AudioDescriptorStream.create(globalThis.sampleRate, this.settings);
+    // The room was already sounding before the capture: its first frame is
+    // the reference, at any level, not an attack.
+    this.stream.reset();
     this.awaitingAck = false;
     this.epoch = 0;
     this.stopped = false;
@@ -20,6 +23,7 @@ class AudioDescriptorWorklet extends globalThis.AudioWorkletProcessor {
         const wanted = globalThis.AudioDescriptors.normalizeSettings(data.settings, this.stream.settings);
         if (wanted.window !== this.stream.window) {
           this.stream = globalThis.AudioDescriptorStream.create(globalThis.sampleRate, wanted);
+          this.stream.reset();
         } else {
           this.stream.setSettings(wanted);
         }
