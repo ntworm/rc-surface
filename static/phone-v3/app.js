@@ -240,7 +240,8 @@
       motionTracker?.suspend();
       orientationTracker?.suspend();
       syncSensorTrackers();
-      window.PageCalibration?.invalidate('sensors');
+      // A finished calibration stays: the neutral posture is the same after
+      // the phone was locked. calibration.js cancels one still collecting.
     } else {
       motionTracker?.resume();
       orientationTracker?.resume();
@@ -783,6 +784,10 @@
       phaseOffsetBeats: typeof modulator.phaseOffsetBeats === 'number' ? modulator.phaseOffsetBeats : undefined,
       shape: allowedLfoShapes.has(modulator.shape) ? modulator.shape : undefined,
       swing: modulator.kind === 'pulse' && typeof modulator.swing === 'number' ? modulator.swing : undefined,
+      // The mode D burst window: without it the host runs the burst at full
+      // depth from the first value instead of opening it over the attack.
+      burstDurationMs: Number.isFinite(modulator.burstDurationMs) ? modulator.burstDurationMs : undefined,
+      burstAttackMs: Number.isFinite(modulator.burstAttackMs) ? modulator.burstAttackMs : undefined,
     };
     _ws.send(JSON.stringify({
       type: 'modulator',
@@ -922,6 +927,19 @@
     } finally { applyingRemoteControls = wasApplying; }
   }
   window.applyRemoteControlValues = applyRemoteControlValues;
+
+  /**
+   * The values of a hello are read from the mapped parameters. For a toggle
+   * that is where its LFO left the parameter, not whether the LFO runs: taken
+   * as a gate it switches off an LFO this phone has just re-announced, or
+   * lights one nobody started. A toggle keeps its own gate across a hello.
+   */
+  function applyHostControlValues(values) {
+    if (!values || typeof values !== 'object') return;
+    applyRemoteControlValues(Object.fromEntries(
+      Object.entries(values).filter(([name]) => !/^toggle-\d+$/.test(name))));
+  }
+  window.applyHostControlValues = applyHostControlValues;
 
   // Snapshot throttle state (was previously in the WS block, now local to this module)
   let lastSnapshotSentAt = 0;
@@ -1806,6 +1824,11 @@
       } catch (err) {
         if (audioProcessor !== startingProcessor || !chk.checked) return;
         console.error('Failed to start audio processor:', err);
+        // A capture that never started is off, not stalled: left in place, the
+        // watchdog below would report a lost signal for ever and the next tap
+        // would reuse a dead processor instead of asking again.
+        try { startingProcessor.stop(); } catch { /* nothing was running */ }
+        audioProcessor = null;
         state.sensors.audio = 'error';
         chk.checked = false;
         audioTimeline?.setState('off');
@@ -3288,7 +3311,7 @@
         }
         applyIncomingPlayheadState(msg);
         if (msg.values && typeof msg.values === 'object') {
-          applyRemoteControlValues(msg.values);
+          applyHostControlValues(msg.values);
         }
         applyControlRoles(msg);
         if (msg.projectConfig?.clientState && typeof window.applyProjectClientState === 'function') {

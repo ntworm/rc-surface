@@ -14,6 +14,10 @@
 
   const PING_MS = 5000;
   const HEARTBEAT_TIMEOUT_MS = 12000;
+  // The hello travels once and the LUNA add-on sends it on a channel that does
+  // not retransmit. An open socket that stays without it is retired by the
+  // heartbeat tick, so the deadline is met within one PING_MS.
+  const HELLO_TIMEOUT_MS = 8000;
   // Mirrors SESSION_REPLACED_CODE in src/server/ws.ts.
   const SESSION_REPLACED_CODE = 4009;
 
@@ -27,6 +31,7 @@
   let wakeTimer = null;
   let replaced = false;
   let lastPongAt = 0;
+  let openedAt = 0;
   let mappingModeActive = false;
   let telemetryThrottleUntil = 0;
 
@@ -195,6 +200,7 @@
       // socket is ignored before it can send, persist or notify.
       if (ws !== socket) return;
       clearTimeout(watchdog);
+      openedAt = Date.now();
       const storedId = window.PhoneIdentity?.load() || null;
       const displayName = localStorage.getItem('ableton-rc:display_name') || '';
       socket.send(JSON.stringify({ type: 'resume', client_id: storedId || null, display_name: displayName || undefined, ts: Date.now() }));
@@ -305,6 +311,13 @@
       const now = Date.now();
       const late = now - lastTickAt > 2 * PING_MS;
       lastTickAt = now;
+      // Open is not connected yet: without a hello there is no client id, no
+      // ping below, and nothing else would ever close this socket. Retiring
+      // it goes through the same close and back-off as any dropped session.
+      if (ws && ws.readyState === WebSocket.OPEN && !clientId && now - openedAt > HELLO_TIMEOUT_MS) {
+        retire(ws);
+        return;
+      }
       if (ws && ws.readyState === WebSocket.OPEN && clientId) {
         if (!late && lastPongAt && now - lastPongAt > HEARTBEAT_TIMEOUT_MS) {
           setStatus('\u25cf CONNECTION LOST', 'disconnected');

@@ -69,6 +69,28 @@
     target.addEventListener('pointercancel', e => finish(e,true));
   }
 
+  // A double tap is two short touches that both end where they began. A drag
+  // is never a tap: two quick swipes must move the control twice, not reset it.
+  const TAP_WINDOW_MS = 300;
+  const TAP_SLOP_PX = 5;
+  function makeDoubleTap() {
+    let lastTapAt = null;
+    let downAt = 0;
+    let downY = 0;
+    let dragged = false;
+    return {
+      down(e) { downAt = Date.now(); downY = e.clientY; dragged = false; },
+      move(e) { if (Math.abs(e.clientY - downY) > TAP_SLOP_PX) dragged = true; },
+      // True when this touch completes a double tap.
+      up(cancelled) {
+        const tap = !cancelled && !dragged && Date.now() - downAt < TAP_WINDOW_MS;
+        const second = tap && lastTapAt !== null && downAt - lastTapAt < TAP_WINDOW_MS;
+        lastTapAt = tap && !second ? downAt : null;
+        return second;
+      },
+    };
+  }
+
   // Global tempo/meter state shared with app.js
   window.currentBpm = 120;
   window.currentNumerator = 4;
@@ -1132,21 +1154,23 @@
       if (activeId === null || pointerId !== activeId) return;
       activeId = null;
     }
-    let lastTap = 0;
+    const taps = makeDoubleTap();
     bindPointerGesture(el, () => activeId, {
       start(e) {
-        const now = Date.now();
-        if (now - lastTap < 300) {
-          value = 0.5;
-          update();
-          window.onControl && window.onControl({ name, value });
-          return;
-        }
-        lastTap = now;
+        taps.down(e);
         start(e);
       },
-      move,
-      end,
+      move(e) {
+        taps.move(e);
+        move(e);
+      },
+      end(pointerId, cancelled) {
+        end(pointerId);
+        if (!taps.up(cancelled)) return;
+        value = 0.5;
+        update();
+        window.onControl && window.onControl({ name, value });
+      },
     });
     el.addEventListener('dblclick', (e) => {
       e.preventDefault();
@@ -1236,21 +1260,23 @@
       if (activeId === null || pointerId !== activeId) return;
       activeId = null;
     }
-    let lastTap = 0;
+    const taps = makeDoubleTap();
     bindPointerGesture(el, () => activeId, {
       start(e) {
-        const now = Date.now();
-        if (now - lastTap < 300) {
-          value = window.RcControlConfig ? window.RcControlConfig.get(name, 'resetValue', isBipolar() ? 0.5 : 0.85) : (isBipolar() ? 0.5 : 0.85);
-          update();
-          window.onControl && window.onControl({ name, value });
-          return;
-        }
-        lastTap = now;
+        taps.down(e);
         start(e);
       },
-      move,
-      end,
+      move(e) {
+        taps.move(e);
+        move(e);
+      },
+      end(pointerId, cancelled) {
+        end(pointerId);
+        if (!taps.up(cancelled)) return;
+        value = window.RcControlConfig ? window.RcControlConfig.get(name, 'resetValue', isBipolar() ? 0.5 : 0.85) : (isBipolar() ? 0.5 : 0.85);
+        update();
+        window.onControl && window.onControl({ name, value });
+      },
     });
     el.addEventListener('dblclick', (e) => {
       e.preventDefault();
@@ -1760,6 +1786,8 @@
       
       withModulatorEmitBatch(() => {
         for (const key of keys) {
+          // A momentary pad is a gesture: a morph never presses it.
+          if (window.RCSurface?.snapshots?.isHeldPad?.(key)) continue;
           const v = w1 * getVal(currentSnaps[0], key) +
                     w2 * getVal(currentSnaps[1], key) +
                     w3 * getVal(currentSnaps[2], key) +

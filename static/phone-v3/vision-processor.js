@@ -889,6 +889,18 @@
       this.stageBeforePause = stage;
       this.pausedByVisibility = true;
       this.camera?.pauseFrames?.();
+      // No frame arrives while hidden, so no frame will ever say the hand is
+      // gone. Say it once here, the way a failed pipeline does: otherwise the
+      // host keeps the last reading and a held pose for as long as the phone
+      // stays locked.
+      this.wasHandPresent = false;
+      const activeName = this.gestures?.activeName ?? null;
+      this.clearGestureHistory();
+      if (activeName !== null) {
+        try { this.onGestureRelease?.(activeName); } catch { /* UI callback */ }
+      }
+      this.processMissing();
+      try { this.onHandUpdate?.(null); } catch { /* UI must never break the pipeline */ }
       this.setVisionStatus({ stage: 'paused-hidden' });
     }
 

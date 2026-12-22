@@ -232,7 +232,17 @@
     clearMorphingSlots();
   }
 
+  // A pad in mode A or D is only above zero under a finger or inside its own
+  // burst. A recall or a vector morph that wrote a stored value into it would
+  // press it with nobody there to release it. A latched pad (B/C) is restored.
+  function isHeldPad(key) {
+    if (!/^pad-\d+$/.test(key)) return false;
+    const mode = window.getControlMode?.(key) || document.body?.dataset?.padMode || 'A';
+    return mode === 'A' || mode === 'D';
+  }
+
   function applyControlValue(key, value) {
+    if (isHeldPad(key)) return;
     if (window.controlSetters && Object.keys(window.controlSetters).length > 0) {
       if (typeof window.controlSetters[key] === 'function') {
         try {
@@ -565,6 +575,7 @@
     loadSnapshots,
     saveSnapshots,
     getSnapshots: () => snapshots,
+    isHeldPad,
     setSnapshotCaptureMode,
     isCaptureMode: () => snapshotCaptureMode,
     handleSnapshotSlot,

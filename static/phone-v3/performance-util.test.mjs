@@ -205,6 +205,8 @@ function loadControls({ snapshots = null } = {}) {
 
 test('PERF capture stores slot 1 and recall applies it through control setters', () => {
   const app = loadControls();
+  // A latched pad: a recall restores positions, and a momentary pad (mode A) is a gesture it must not press.
+  app.context.window.setPadMode('C');
 
   app.context.window.currentControlStates = { 'pad-1': 0.8, 'xy-1.x': 0.2, 'xy-1.y': 0.7 };
   app.click(app.captureButton);
@@ -241,6 +243,8 @@ test('old snapshot keys without setters are skipped during recall', () => {
   const app = loadControls({
     snapshots: [{ [oldKey]: 0.9, 'pad-1': 0.4 }, null, null, null, null, null, null, null],
   });
+  // A latched pad: a recall restores positions, and a momentary pad (mode A) is a gesture it must not press.
+  app.context.window.setPadMode('C');
 
   app.click(app.perfSlots[0]);
   app.tick(1000);
