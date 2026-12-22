@@ -113,18 +113,18 @@ The PERF tab has twelve pads on the left, two XY pads in the middle and eight LF
 
 The mode selector sits in the middle of the tab, with four buttons: A, B, C and D. The chosen mode applies to the pads and the LFOs, except the ones with a mode of their own in **CFG**.
 
-- Mode A, momentary: the value starts at zero, rises as you drag up and returns to zero when you release.
-- Mode B, hold: drag and release, and the value stays where you left it. To make a tap reset the pad, choose **Reset to zero** in **Tap without drag**, in **CFG**.
+- Mode A, momentary: the value starts at zero, rises as you drag up and returns to zero when you release. A note pad fires on touch, and an LFO stays on while you hold it.
+- Mode B, hold: drag and release, and the value stays where you left it. On an LFO, a tap without dragging turns it off. To make the tap reset a pad too, choose **Reset to zero** in **Tap without drag**, in **CFG**.
 - Mode C, toggle: one tap turns it on and another tap turns it off. A vertical drag remodulates the value without turning it off.
 - Mode D, burst: the tap fires a one-shot envelope, with peak at 1. Drag vertically to change the peak between 0.15 and 1.
 
-Each LFO has a wave, a mode and a tempo. In the **CFG**, choose **Sine**, **Triangle**, **Square** or a ramp up and a ramp down. Each slot shows the short wave name and the effective mode. Drag horizontally to change the speed and vertically to change the depth.
+Each LFO has a wave, a mode and a timing. In **CFG**, choose **Sine**, **Triangle**, **Ramp Up**, **Ramp Dn** or **Square**. Each slot shows the short wave name and the effective mode. Drag horizontally to change the speed and vertically to change the depth.
 
 ![Settings of one control, opened by the CFG button](img/cfg.png)
 
 The two XY pads, **XY 1** and **XY 2**, stay where you release them or keep moving, depending on the **CFG**: **Static** or **Physics**. In Physics you adjust the speed, the friction and the bounce. Each axis is mapped separately, as X and Y.
 
-The **UTIL** block, in the right corner, is the snapshot shortcut: tap **CAP** and a slot from 1 to 4 to store the current state, and tap only the slot to go back to it. **OFF** turns off pads and LFOs and returns the XY pads to the center. In LUNA it also stops the AUT loops. In Live, stop each loop first, in the XY menu.
+The **UTIL** block, in the right corner, is the snapshot shortcut: tap **CAP** and a slot from 1 to 4 to store the current state, and tap only the slot to go back to it. **OFF** turns off pads and LFOs, stops the AUT loops and returns the XY pads to the center. The recorded loops stay saved.
 
 ![PERF tab with pads, XY pads and LFOs](img/perf.png)
 
@@ -153,7 +153,7 @@ To play a MIDI note instead of moving a parameter:
 4. If the `RC-Midi-Receiver.amxd` is not on the track, put the copy from your User Library on that MIDI track and try again. Live cannot add that device on its own.
 5. Choose the **Note** and the **Octave**, set the **Velocity** and leave MAP mode.
 
-In **Trigger**, **When** sets the moment: **Now**, **Next Beat** or **Bar**. The duration is **Short**, in a fraction of a bar or in milliseconds, or **While Held**, which only works with **Now**. **Advanced** holds the **Trigger threshold**.
+In **Trigger**, **When** sets the moment: **Now**, **Next Beat** or **Bar**. The duration is **Short**, in bars, from 1/16 to 4, or in milliseconds, or **While Held**, which only works with **Now**. **Advanced** holds the **Trigger threshold**.
 
 **Next Beat**, **Bar** and a duration in bars use the tempo from AbletonOSC. The first two also need Live playing. Without it, use **Now** and a duration in milliseconds.
 
@@ -168,7 +168,7 @@ The editor is the same, and you do not need to install anything on the track.
 3. Pick the MIDI track, the note and the velocity.
 4. Leave **MAP** and test at low volume. For the note to stop when you release, use a pad in mode A, with **Now** and **While Held**.
 
-Moment, duration and **Trigger threshold** work as in Live. **Launch Clip** does not work in LUNA, which has no Session.
+The moment, the duration and the **Trigger threshold** work as in Live. **Launch Clip** does not work in LUNA, which has no Session.
 
 ## Snapshots {#snapshots}
 
@@ -178,7 +178,7 @@ The SNP tab stores the state of all the performance controls at one instant and 
 2. Press **CAPTURE**.
 3. Tap an empty slot. The slot now holds the current state.
 
-There are eight slots, from 1 to 8. **Clear Slots** erases all eight.
+There are eight slots, from 1 to 8, and the first four are the same as in the **UTIL** block. **Clear Slots** erases all eight right away, with no confirmation and no way back.
 
 In **Grid (1-8)**, tapping a slot moves the controls from the current state to its state. **Transition Time** sets how long that takes: in **Free**, from 0.1 s to 5.0 s; in **Sync**, a musical length.
 
@@ -196,7 +196,7 @@ The SNS tab shows the readings of the device. Each reading can be bound to a DAW
 
 **MOTION** brings six axes: **GX**, **GY** and **GZ** from the gyroscope, and **AX**, **AY** and **AZ** from the accelerometer. **ORIENTATION** brings three angles: **YAW**, **PITCH** and **ROLL**. The two switches of **LOCAL VIEW** show and hide the panels; they do not cut the sensor transmission.
 
-If the browser asks for permission, open the gear of the SNS tab and tap **Enable sensors**.
+If the readings do not move, open the gear of the SNS tab, tap **Enable sensors** and accept the browser prompt.
 
 ![SNS tab with the motion and orientation readings](img/sns.png)
 
@@ -206,7 +206,7 @@ The AUD tab opens the microphone. Turn on **Audio input**; the selector starts a
 
 Twelve readings form four groups: **Attacks**, with **Transient**, **Kick** and **Snare**; **Tone**, with **Brightness**, **Centroid** and **Rolloff 95%**; **Texture**, with **Flux**, **Flatness** and **Spread**; and **Bands**, with **Low**, **Mid** and **High**.
 
-Below the graph are the knobs of the chosen group, such as **SENS**, **RELEASE**, **CURVE**, **SMOOTH** and **GAIN**.
+The tab opens on **Amplitude**. Tap a group, in the graph bar, to see its knobs, such as **SENS**, **RELEASE**, **CURVE**, **SMOOTH** and **GAIN**.
 
 To modulate by audio, enter **MAP**, pick a reading and use **Bind** on a parameter. Start with a small output range.
 
@@ -343,11 +343,11 @@ Yes, with Safari 15.4 or newer on Live. On iOS 14.5 and older the phone does not
 
 ### Do I need internet? {#duvidas-internet}
 
-On Live, no. The panel and the phone only need to be on the same local network, and the data of your Set does not leave it. On LUNA, yes, on both devices: the licence and the connection go through the RC Surface servers. Hand tracking and the audio detectors run in the phone browser, offline.
+On Live, no. The panel and the phone only need to be on the same local network, and the data of your Set does not leave it. On LUNA, yes, on both devices: the phone page, the start of the connection and the licence go through the RC Surface servers. After that, the controls go straight from one device to the other. Hand tracking and the audio detectors run in the phone browser, offline.
 
 ### How do I undo a change? {#duvidas-desfazer}
 
-The phone offers **Unbind Target**, which removes the destination from the chosen control, **Clear Control** and **Clear All Mappings**. Clearing all the mappings cannot be undone. What already changed in the DAW you undo in the DAW itself. Before changing the mappings, save a preset in **Presets**, in the MAP editor. To go back to the values of the controls, use a snapshot.
+In **MAP**, tap a control: **Unbind Target** removes the chosen target, **Clear Control** removes all its targets, and **Clear All Mappings** erases everything. None of the three can be undone in the app. What already changed in the DAW you undo in the DAW itself. Before changing the mappings, save a preset in **Presets**, in the same editor. To go back to the values of the controls, use a snapshot.
 
 ### Do the audio and camera leave the phone? {#duvidas-privacidade}
 
@@ -355,7 +355,7 @@ No. The picture and the sound are analyzed in the phone browser, and only the nu
 
 ### Which edition of Ableton Live do I need? {#duvidas-edicao}
 
-Live 12 Suite, at beta version 12.4.5 or newer. That is the one that opens extensions. Live Standard, Intro and Lite do not work. For LUNA, the edition is another: the add-on.
+Live 12 Suite, at beta version 12.4.5 or newer. That is the one that opens extensions. Live Standard, Intro and Lite do not work. For LUNA, from 3.1.3 on, there is the add-on.
 
 ## Update and uninstall {#atualizar}
 
@@ -363,11 +363,11 @@ Live 12 Suite, at beta version 12.4.5 or newer. That is the one that opens exten
 
 To update, download the newest `RC-Surface-<version>.ablx` from the [latest release](https://github.com/ntworm/rc-surface/releases/latest) page, double-click it and let Live replace the installed extension. Restart Live if it was open and reload the phone page afterwards.
 
-To uninstall, in Live open Extensions, then Manage Extensions, and remove the entry. Delete the certificate folder in Preferences/Extensions if you want to start from zero.
+To uninstall, in Live, open Extensions, then Manage Extensions, and remove the entry. To start from zero, delete the data folder of the extension in Preferences/Extensions: it keeps the mappings, the presets and the certificates.
 
 ### In LUNA {#atualizar-luna}
 
-To update, download the newest `RC-Surface-LUNA-<version>.lunaaddon`, double-click it and let LUNA install over it. The licence and the computer identifier keep working, so you do not need to ask for the key again. Reload the phone page afterwards.
+When a new version comes out, the add-on window shows the **Update** link, with its number. Download the new file from your [Gumroad library](https://app.gumroad.com/library) or, on the trial, from the [trial page](https://gabworm.gumroad.com/l/rc-surface-luna-trial), double-click it and let LUNA install over it. The licence stays, and you do not need to activate again. Reload the phone page afterwards.
 
 To uninstall, remove the add-on through the Add Ons menu of LUNA. The licence stays registered on the server; if you install again, paste the key again and press **Activate**.
 
@@ -375,4 +375,4 @@ To uninstall, remove the add-on through the Add Ons menu of LUNA. The licence st
 
 Questions and licence problems: write to gabwormtrad@gmail.com. Include the error message from the program and the version name, but not the licence key.
 
-The Live extension and the release notes are at [github.com/ntworm/rc-surface](https://github.com/ntworm/rc-surface). The LUNA store and the trial are at [gabworm.gumroad.com/l/rc-surface-luna](https://gabworm.gumroad.com/l/rc-surface-luna).
+The Live extension and the release notes are at [github.com/ntworm/rc-surface](https://github.com/ntworm/rc-surface). The LUNA edition is in the [store](https://gabworm.gumroad.com/l/rc-surface-luna), and the trial is on the [trial page](https://gabworm.gumroad.com/l/rc-surface-luna-trial).

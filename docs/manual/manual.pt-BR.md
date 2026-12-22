@@ -113,18 +113,18 @@ A aba PERF tem doze pads à esquerda, dois pads XY no meio e oito LFOs, de T1 a 
 
 O seletor de modo fica no meio da aba, com quatro botões: A, B, C e D. O modo escolhido vale para os pads e os LFOs, menos os que tiverem um modo próprio no **CFG**.
 
-- Modo A, momentâneo: o valor começa em zero, sobe conforme você arrasta para cima e volta a zero quando você solta.
-- Modo B, hold: arraste e solte, e o valor fica onde você deixou. Para um toque zerar o pad, escolha **Zerar** em **Toque sem arrasto**, no **CFG**.
+- Modo A, momentâneo: o valor começa em zero, sobe conforme você arrasta para cima e volta a zero quando você solta. Um pad de nota dispara no toque, e um LFO fica ligado enquanto você segura.
+- Modo B, hold: arraste e solte, e o valor fica onde você deixou. Num LFO, um toque sem arrastar desliga. Para o toque também zerar um pad, escolha **Zerar** em **Toque sem arrasto**, no **CFG**.
 - Modo C, toggle: um toque liga e outro toque desliga. Arrastar na vertical remodula o valor sem desligar.
 - Modo D, burst: o toque dispara um envelope de uma vez só, com pico em 1. Arraste na vertical para mudar o pico entre 0,15 e 1.
 
-Cada LFO tem onda, modo e tempo. No **CFG**, escolha **Senoide**, **Triangular**, **Quadrada** ou uma rampa para cima e para baixo. Cada slot mostra o nome curto da onda e o modo efetivo. Arraste na horizontal para mudar a velocidade e na vertical para mudar a profundidade.
+Cada LFO tem onda, modo e tempo. No **CFG**, escolha **Senoide**, **Triangular**, **Rampa ↑**, **Rampa ↓** ou **Quadrada**. Cada slot mostra o nome curto da onda e o modo efetivo. Arraste na horizontal para mudar a velocidade e na vertical para mudar a profundidade.
 
 ![Ajustes de um controle, abertos pelo botão CFG](img/cfg.png)
 
 Os dois pads XY, **XY 1** e **XY 2**, ficam parados onde você solta ou continuam em movimento, conforme o **CFG**: **Estático** ou **Física**. Em Física você ajusta a velocidade, o atrito e o quique. Cada eixo é mapeado separado, como X e Y.
 
-O bloco **UTIL**, no canto direito, é o atalho dos snapshots: toque em **CAP** e num slot de 1 a 4 para guardar o estado atual, e toque só no slot para voltar a ele. **OFF** desliga pads e LFOs e devolve os XY ao centro. No LUNA, ele também para os loops de AUT. No Live, pare cada loop antes, no menu do XY.
+O bloco **UTIL**, no canto direito, é o atalho dos snapshots: toque em **CAP** e num slot de 1 a 4 para guardar o estado atual, e toque só no slot para voltar a ele. **OFF** desliga pads e LFOs, para os loops de AUT e devolve os XY ao centro. Os loops gravados continuam guardados.
 
 ![Aba PERF com pads, pads XY e LFOs](img/perf.png)
 
@@ -153,9 +153,9 @@ Para tocar uma nota MIDI em vez de mexer num parâmetro:
 4. Se o `RC-Midi-Receiver.amxd` não estiver na track, coloque a cópia da sua User Library nessa track MIDI e tente de novo. O Live não consegue inserir esse device sozinho.
 5. Escolha a **Nota** e a **Oitava**, ajuste a **Velocity** e saia do modo MAP.
 
-Em **Disparo**, **Quando** define o momento: **Agora**, **Próx. Tempo** ou **Compasso**. A duração é **Curta**, em fração de compasso ou em milissegundos, ou **Enquanto Pressionado**, que só funciona com **Agora**. **Avançado** guarda o **Limiar de disparo**.
+Em **Disparo**, **Quando** define o momento: **Agora**, **Próx. Tempo** ou **Compasso**. A duração é **Curta**, em compassos, de 1/16 a 4, ou em milissegundos, ou **Enquanto Pressionado**, que só funciona com **Agora**. **Avançado** guarda o **Limiar de disparo**.
 
-**Próx. Tempo**, **Compasso** e a duração em fração de compasso usam o tempo do AbletonOSC. Os dois primeiros também pedem o Live tocando. Sem ele, use **Agora** e a duração em milissegundos.
+**Próx. Tempo**, **Compasso** e a duração em compassos usam o tempo do AbletonOSC. Os dois primeiros também pedem o Live tocando. Sem ele, use **Agora** e a duração em milissegundos.
 
 O mesmo editor oferece mais dois destinos no Live: **Launch Clip**, que dispara um clip da Session, e **Ir para marcador**, que leva a agulha a um marcador.
 
@@ -178,7 +178,7 @@ A aba SNP guarda o estado de todos os controles de performance num instante e de
 2. Aperte **CAPTURAR**.
 3. Toque num slot vazio. O slot passa a guardar o estado atual.
 
-São oito slots, de 1 a 8. **Limpar slots** apaga os oito.
+São oito slots, de 1 a 8, e os quatro primeiros são os mesmos do bloco **UTIL**. **Limpar slots** apaga os oito na hora, sem confirmar e sem volta.
 
 Em **Grade (1-8)**, tocar num slot leva os controles do estado atual até o dele. O **Tempo de transição** define quanto isso demora: em **Free**, de 0,1 s a 5,0 s; em **Sync**, uma duração musical.
 
@@ -196,7 +196,7 @@ A aba SNS mostra as leituras do aparelho. Cada leitura pode ser ligada a um par�
 
 **MOVIMENTO** traz seis eixos: **GX**, **GY** e **GZ** do giroscópio, e **AX**, **AY** e **AZ** do acelerômetro. **ORIENTAÇÃO** traz três ângulos: **YAW**, **PITCH** e **ROLL**. As duas chaves de **VISÃO LOCAL** mostram e escondem os painéis; elas não cortam a transmissão do sensor.
 
-Se o navegador pedir permissão, abra a engrenagem da aba SNS e toque em **Ativar sensores**.
+Se as leituras não se mexerem, abra a engrenagem da aba SNS, toque em **Ativar sensores** e aceite o pedido do navegador.
 
 ![Aba SNS com as leituras de movimento e orientação](img/sns.png)
 
@@ -206,7 +206,7 @@ A aba AUD abre o microfone. Ligue **Entrada de áudio**; o seletor começa em **
 
 Doze leituras formam quatro grupos: **Ataques**, com **Transiente**, **Kick** e **Snare**; **Timbre**, com **Brilho**, **Centroide** e **Rolloff 95%**; **Textura**, com **Fluxo**, **Flatness** e **Dispersão**; e **Bandas**, com **Graves**, **Médios** e **Agudos**.
 
-Embaixo do gráfico ficam os knobs do grupo escolhido, como **SENS**, **RELEASE**, **CURVA**, **SUAVE** e **GANHO**.
+A aba abre em **Amplitude**. Toque num grupo, na barra do gráfico, para ver os knobs dele, como **SENS**, **RELEASE**, **CURVA**, **SUAVE** e **GANHO**.
 
 Para modular por áudio, entre no **MAP**, escolha uma leitura e use **Bind** num parâmetro. Comece com uma faixa de saída pequena.
 
@@ -343,11 +343,11 @@ Sim, com Safari 15.4 ou mais novo no Live. Em iOS 14.5 e anteriores o celular n�
 
 ### Precisa de internet? {#duvidas-internet}
 
-No Live, não. O painel e o celular só precisam estar na mesma rede local, e os dados do Set não saem dela. No LUNA, sim, nos dois aparelhos: a licença e a conexão passam pelos servidores do RC Surface. O rastreio de mãos e os detectores de áudio rodam no navegador do celular, offline.
+No Live, não. O painel e o celular só precisam estar na mesma rede local, e os dados do Set não saem dela. No LUNA, sim, nos dois aparelhos: a página do celular, o começo da conexão e a licença passam pelos servidores do RC Surface. Depois disso, os controles vão direto de um aparelho ao outro. O rastreio de mãos e os detectores de áudio rodam no navegador do celular, offline.
 
 ### Como desfaço uma mudança? {#duvidas-desfazer}
 
-O celular oferece **Desfazer o bind**, que tira o destino do controle escolhido, **Limpar o controle** e **Limpar todos os mapeamentos**. Apagar todos os mapeamentos não pode ser desfeito. O que já mudou na DAW se desfaz na própria DAW. Antes de mudar os mapeamentos, salve um preset em **Presets**, no editor do MAP. Para voltar aos valores dos controles, use um snapshot.
+No **MAP**, toque num controle: **Desfazer o bind** tira o destino escolhido, **Limpar o controle** tira todos os destinos dele, e **Limpar todos os mapeamentos** apaga tudo. Nenhum dos três tem volta no app. O que já mudou na DAW se desfaz na própria DAW. Antes de mudar os mapeamentos, salve um preset em **Presets**, no mesmo editor. Para voltar aos valores dos controles, use um snapshot.
 
 ### O áudio e a câmera saem do celular? {#duvidas-privacidade}
 
@@ -355,7 +355,7 @@ Não. A imagem e o som são analisados no navegador do celular, e só os número
 
 ### Qual edição do Ableton Live eu preciso? {#duvidas-edicao}
 
-O Live 12 Suite, na versão beta 12.4.5 ou mais nova. É ela que abre extensões. O Live Standard, o Intro e o Lite não servem. Para o LUNA, a edição é outra: o add-on.
+O Live 12 Suite, na versão beta 12.4.5 ou mais nova. É ela que abre extensões. O Live Standard, o Intro e o Lite não servem. Para o LUNA, a partir do 3.1.3, existe o add-on.
 
 ## Atualizar e desinstalar {#atualizar}
 
@@ -363,11 +363,11 @@ O Live 12 Suite, na versão beta 12.4.5 ou mais nova. É ela que abre extensões
 
 Para atualizar, baixe o `RC-Surface-<versão>.ablx` mais recente na página da [versão mais recente](https://github.com/ntworm/rc-surface/releases/latest), dê dois cliques e deixe o Live substituir a extensão instalada. Reinicie o Live se ele estava aberto e recarregue a página do celular depois.
 
-Para desinstalar, no Live, abra Extensions, depois Manage Extensions, e remova a entrada. Apague a pasta de certificados em Preferences/Extensions se quiser começar do zero.
+Para desinstalar, no Live, abra Extensions, depois Manage Extensions, e remova a entrada. Para começar do zero, apague a pasta de dados da extensão em Preferences/Extensions: ela guarda os mapeamentos, os presets e os certificados.
 
 ### No LUNA {#atualizar-luna}
 
-Para atualizar, baixe o `RC-Surface-LUNA-<versão>.lunaaddon` mais recente, dê dois cliques e deixe o LUNA instalar por cima. A licença e o identificador do computador continuam valendo, então não é preciso pedir a chave de novo. Recarregue a página do celular depois.
+Quando sai uma versão nova, a janela do add-on mostra o link **Update**, com o número dela. Baixe o arquivo novo na sua [biblioteca do Gumroad](https://app.gumroad.com/library) ou, no teste, na [página do teste](https://gabworm.gumroad.com/l/rc-surface-luna-trial), dê dois cliques e deixe o LUNA instalar por cima. A licença continua, e você não precisa ativar de novo. Recarregue a página do celular depois.
 
 Para desinstalar, remova o add-on pelo menu de Add Ons do LUNA. A licença fica registrada no servidor; se você voltar a instalar, cole a chave de novo e aperte **Activate**.
 
@@ -375,4 +375,4 @@ Para desinstalar, remova o add-on pelo menu de Add Ons do LUNA. A licença fica 
 
 Dúvidas e problemas de licença: escreva para gabwormtrad@gmail.com. Inclua a mensagem de erro do programa e o nome da versão, mas não a chave de licença.
 
-A extensão do Live e as notas de versão ficam em [github.com/ntworm/rc-surface](https://github.com/ntworm/rc-surface). A loja e o teste do LUNA ficam em [gabworm.gumroad.com/l/rc-surface-luna](https://gabworm.gumroad.com/l/rc-surface-luna).
+A extensão do Live e as notas de versão ficam em [github.com/ntworm/rc-surface](https://github.com/ntworm/rc-surface). A edição do LUNA fica na [loja](https://gabworm.gumroad.com/l/rc-surface-luna), e o teste, na [página do teste](https://gabworm.gumroad.com/l/rc-surface-luna-trial).
