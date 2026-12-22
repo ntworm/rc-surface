@@ -93,15 +93,21 @@
     </div>
 
     <div class="sync-mode-block" style="gap: 6px;">
-      <button id="btn-sync-mode" class="sync-mode-btn sync" data-i18n="hdr.sync">SYNC</button>
-      <button id="btn-sync-settings" class="sync-mode-btn" style="min-width: 32px; padding: 0 4px;">⚙</button>
+      <!-- The contextual keys of the group come first: the calibration of the
+           sensor pages and the CLICK of the REC page. The group has no
+           reserved width any more, so its right edge is fixed and the keys
+           that live in the bar on every page never move. The whole status of
+           the metronome fits in the box of the CLICK, in every language. -->
       <button id="btn-calibrate-sensors-header" class="sync-mode-btn" style="min-width: 65px;" hidden aria-describedby="calibration-message">CALIBRATE</button>
-      <!-- The CLICK of the REC page lives in the header, in the reserved
-           gap of the calibration: the gear of the settings is hidden on the
-           REC page, so the block keeps its own width. The whole status of
-           the metronome fits in the box of the button, in every language. -->
       <button id="rec-click" type="button" class="sync-mode-btn rec-header-click" data-i18n="rec.click">CLICK</button>
-      <!-- Stage mode is an icon button: a fixed 24x24 box that draws the
+      <button id="btn-sync-mode" class="sync-mode-btn sync" data-i18n="hdr.sync">SYNC</button>
+      <!-- The gear of the settings keeps its place in the group on every
+           page: the room of the key is reserved even on a page that hides
+           it, so the keys of the group never move with the page. -->
+      <span class="sync-gear-slot">
+        <button id="btn-sync-settings" class="sync-mode-btn" style="min-width: 28px; padding: 0 4px;">⚙</button>
+      </span>
+      <!-- Stage mode is an icon button: a fixed 30x30 box that draws the
            corners opening (enter) or folding back (leave). The localized
            wording (FULLSCREEN / EXIT FULLSCREEN / TELA CHEIA / SAIR DA TELA
            CHEIA) lives in the accessible name and the tooltip, never as

@@ -382,8 +382,8 @@ test.describe('RC Surface UI & E2E Suite', () => {
     expect(await stage.textContent()).toBe('');
 
     const before = await stage.boundingBox();
-    expect(Math.abs(before.width - 24), 'the button is a fixed 24px square').toBeLessThanOrEqual(1);
-    expect(Math.abs(before.height - 24), 'the button is a fixed 24px square').toBeLessThanOrEqual(1);
+    expect(Math.abs(before.width - 30), 'the button is a fixed 30px square').toBeLessThanOrEqual(1);
+    expect(Math.abs(before.height - 30), 'the button is a fixed 30px square').toBeLessThanOrEqual(1);
 
     await stage.click();
     await expect(stage).toHaveAttribute('aria-pressed', 'true');

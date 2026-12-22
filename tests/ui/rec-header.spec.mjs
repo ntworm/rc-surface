@@ -40,12 +40,15 @@ const MODES = ['#rec-record-mode', '#rec-arrangement-mode', '#rec-clip-mode'];
 // The content of the REC page never gets smaller than the reviewed
 // candidate (owner, .hub-review/claude-arr-baseline.jsonl): the first
 // value is the fullscreen off, the second one the fullscreen on.
+// The top bar became one row of 44 (it was 32), so from 700px up the page
+// of the recorder is 12px shorter and the two wide viewports follow the
+// bar: their floor is the reviewed candidate minus those 12px.
 const CONTENT_MINIMUM = {
   '568x320': [50, 44],
   '667x375': [105, 99],
   '800x360': [90, 84],
-  '851x393': [197, 193],
-  '932x430': [234, 230],
+  '851x393': [184, 180],
+  '932x430': [221, 217],
 };
 
 /** The mock host answers the reads of the page and nothing else. */

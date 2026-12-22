@@ -834,7 +834,7 @@ test('the REC page keeps one instance of every capture control and a shared rang
   const english=cssBlock(header,'html[lang="en"] .rec-header-click');
   const portuguese=cssBlock(header,'html[lang="pt-BR"] .rec-header-click');
   assert.match(english,/width:\s*100px/);
-  assert.match(portuguese,/width:\s*140px/);
+  assert.match(portuguese,/width:\s*126px/);
   const click=cssBlock(header,'.rec-header-click');
   assert.match(click,/white-space:\s*nowrap/);
   assert.doesNotMatch(click,/text-overflow:\s*ellipsis/);

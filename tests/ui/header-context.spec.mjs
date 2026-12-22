@@ -46,8 +46,9 @@ for(const locale of ['en','pt-BR'])for(const viewport of [{width:568,height:320}
         const header=await page.locator('.topbar').boundingBox(),navigation=await page.locator('.tabs').boundingBox(),transport=await page.locator('.ableton-panel').boundingBox();
         if(viewport.width>800){
           // The REC page keeps this height: its thin line is a margin
-          // below the top bar and never a row of it.
-          expect(header.height,'preserve original single-row height').toBe(stage?30:32);
+          // below the top bar and never a row of it. From 700px up the bar
+          // is one row of 44, in the normal mode and on the stage.
+          expect(header.height,'preserve original single-row height').toBe(44);
           expect(Math.abs(navigation.y+navigation.height/2-transport.y-transport.height/2),'tabs and transport stay side by side').toBeLessThanOrEqual(1);
           expect(navigation.x+navigation.width).toBeLessThanOrEqual(transport.x);
         }else{

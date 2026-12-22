@@ -43,7 +43,7 @@ body { display: flex; flex-direction: column; touch-action: none; }
 #btn-calibrate-sensors-header[hidden] { display: none !important; }
 
 .calibration-strip {
-  position: fixed; z-index: 120; top: 36px; right: 8px;
+  position: fixed; z-index: 120; top: 48px; right: 8px;
   display: flex; align-items: center; gap: 8px;
   width: min(460px, calc(100vw - 16px)); padding: 8px;
   border: 1px solid var(--border);
@@ -66,12 +66,19 @@ body { display: flex; flex-direction: column; touch-action: none; }
        background: var(--surface-soft); color: var(--text2); font-size: 10px; font-weight: 800; letter-spacing: 0.04em;
        cursor: pointer;  }
 .tab.on { background: #0a84ff; border-color: #0a84ff; color: #fff; box-shadow: 0 0 8px rgba(10,132,255,0.4); }
-/* The keys of the top bar keep their drawing and answer to a taller touch: the
-   room of the bar above and under each one is theirs, so a finger that lands
-   on the edge of a 22px key still presses it. Nothing moves and nothing shows. */
-.topbar .tab, .topbar .ablt-map-btn, .topbar #btn-sync-settings, .topbar #btn-sync-mode { position: relative; }
-.topbar .tab::after, .topbar .ablt-map-btn::after, .topbar #btn-sync-settings::after, .topbar #btn-sync-mode::after {
-  content: ""; position: absolute; inset: -5px -1px; }
+/* The keys of the top bar keep their drawing and answer to a taller touch:
+   the room of the bar above and under each one is theirs, so a finger that
+   lands on the edge of a key still presses it. Nothing moves and nothing
+   shows. Every key of the bar answers, not only the first four: the touch
+   box of a key is 7px taller on each side, which is the whole row of the
+   bar above 700px and a thumb-sized target below it. */
+.topbar button { position: relative; }
+.topbar button::after { content: ""; position: absolute; left: 0; right: 0; top: -7px; bottom: -7px; }
+.topbar .status { position: relative; }
+.topbar .status::after { content: ""; position: absolute; left: 0; right: 0; top: -7px; bottom: -7px; }
+/* The destinations of the REC page live in the thin line under the bar: they
+   answer to their own line, never to the row of keys above them. */
+.rec-header-modes button::after { content: none; }
 
 /* ---- Ableton Live Info Panel ---- */
 .ableton-panel {
@@ -106,12 +113,14 @@ body { display: flex; flex-direction: column; touch-action: none; }
   margin-left: auto;
   display: flex;
   align-items: center;
-  /* Reserved width. The contextual calibration owns a slot in this group,
-     so the group keeps the same width whether that button is shown (SNS /
-     AUD / VID) or not: the always-on controls never move. It only grows
-     past the reservation if a label really needs the room. */
+  /* No reserved width: the group is as wide as the keys it really shows, so
+     the row of the bar fits on a phone with the tabs of the LUNA edition. The
+     contextual keys (the calibration and the CLICK) come first and grow the
+     group to the left, so the keys that follow them (the SYNC, the gear and
+     the stage) never move when the page changes. The right edge of the group
+     never moves either: the status sits after it and the whole group keeps
+     its place against the right edge of the bar. */
   width: max-content;
-  min-width: 248px;
   flex: 0 0 auto;
 }
 .sync-mode-btn {
@@ -143,7 +152,7 @@ body { display: flex; flex-direction: column; touch-action: none; }
 .sync-mode-btn.stage {
   border-color: #3a3a3a;
   color: #e5e5ea;
-  /* Stage mode is an icon, not a word. The button keeps a fixed 24x24
+  /* Stage mode is an icon, not a word. The button keeps a fixed 30x30
      square in every locale and in both states, so it never resizes the
      header. The localized wording (FULLSCREEN / EXIT FULLSCREEN / TELA
      CHEIA / SAIR DA TELA CHEIA) lives in the accessible name and the
@@ -158,7 +167,10 @@ body { display: flex; flex-direction: column; touch-action: none; }
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
+  /* The box of the key is never clipped: the touch box of a key is the room
+     of the bar above and under it (the ::after of the key), and a clip
+     would cut that room in half. The icon is 16x16 inside a 28x28 box, so
+     nothing of the drawing overflows. */
 }
 /* The icon itself: an inline SVG, hidden from the accessibility tree and
    transparent to the pointer, so the button keeps its native click box. */
@@ -192,10 +204,13 @@ body { display: flex; flex-direction: column; touch-action: none; }
   color: #ffffff;
   box-shadow: 0 0 10px rgba(191, 90, 242, 0.38);
 }
-/* The contextual calibration lives in the reserved slot of the sync group.
-   Its box is sized here, not by its label, so the slot is the same width on
-   every page. The button itself stays hidden (and unfocusable) until the
-   SNS / AUD / VID pages ask for it. */
+/* The room of the gear of the settings is reserved: the key keeps its place
+   in the group on every page, even on a page that hides it, so the keys
+   around it never move with the page. */
+.sync-gear-slot { display: inline-flex; flex: 0 0 28px; width: 28px; }
+/* The contextual calibration is the first key of the sync group: its box is
+   sized here, not by its label, and it takes no room at all on a page that
+   does not ask for it. The keys that follow it in the group never move. */
 .topbar #btn-calibrate-sensors-header {
   flex: 0 0 68px;
   width: 68px;
@@ -241,31 +256,35 @@ body.stage-mode .rec-header-modes {
   padding-right: calc(8px + env(safe-area-inset-right));
 }
 body.stage-mode .rec-header-mode { height: 21px; }
-/* The CLICK of the REC page lives in the header, in the reserved gap of
-   the calibration: the gear of the settings is hidden on the REC page, so
-   the block keeps the same width and the sync group never moves. The box
-   of the button is fixed per language: the whole status of the metronome
+/* The CLICK of the REC page lives in the header, in the contextual slot of
+   the group: it is the first key of the group, so the keys that follow it
+   (the SYNC, the gear and the stage) keep their place on every page. The
+   box of the key is fixed per language: the whole status of the metronome
    fits in English and in Portuguese and no ellipsis hides ON, OFF or the
-   unknown. */
-.rec-header-click { display: none; white-space: nowrap; overflow: hidden; }
+   unknown. The key is not clipped either: its touch box is the room of the
+   bar above and under it, like the touch box of every other key. */
+.rec-header-click { display: none; white-space: nowrap; }
 .rec-header-click:disabled { opacity: .45; cursor: default; }
 body[data-header-page="recording"] .rec-header-click { display: block; }
-html[lang="en"] .rec-header-click { width: 100px; }
-html[lang="pt-BR"] .rec-header-click { width: 140px; }
+/* The box of the key is fixed per language and the letter size follows the
+   text it has to hold: the whole status of the metronome fits in English
+   and in Portuguese, and no ellipsis hides ON, OFF or the unknown. */
+html[lang="en"] .rec-header-click { width: 100px; font-size: 10px; }
+html[lang="pt-BR"] .rec-header-click { width: 126px; font-size: 9px; }
 
 /* Keep contextual calibration reachable, including narrow landscape phones. */
 @media (max-width: 1000px) {
   /* Narrow landscape: one row has to hold seven tabs, the transport panel,
      the sync group and the status, so the gaps and the reserved button
      boxes shrink. No label is abbreviated, no control is dropped. */
-  .topbar { gap: 4px; }
-  .topbar .tab { min-width: 36px; padding: 0 4px; }
-  .topbar .ableton-panel { gap: 2px; padding: 1px 2px; }
+  .topbar { gap: 2px; }
+  .topbar .tab { min-width: 36px; padding: 0 3px; }
+  .topbar .ableton-panel { gap: 1px; padding: 1px 2px; }
   .topbar .ablt-map-btn:not(.transport-btn) { min-width: 28px; padding: 0 2px; }
-  .topbar .ablt-map-btn.transport-btn { min-width: 24px; }
+  .topbar .ablt-map-btn.transport-btn { min-width: 28px; }
   .topbar .ablt-val { padding: 0 2px; }
-  .topbar .sync-mode-block { gap: 3px !important; width: max-content; min-width: 244px; }
-  .topbar .status { width: 42px; max-width: 42px; }
+  .topbar .sync-mode-block { gap: 2px !important; width: max-content; }
+  .topbar .status { width: 38px; max-width: 38px; }
   body.stage-mode .topbar .tab { min-width: 36px; }
   .rec-header-mode { min-width: 36px; padding: 0 4px; }
   body.stage-mode .rec-header-modes {
@@ -273,7 +292,10 @@ html[lang="pt-BR"] .rec-header-click { width: 140px; }
     padding-right: calc(6px + env(safe-area-inset-right));
   }
 }
-@media (max-width: 800px) {
+/* Below 700px the bar keeps its two rows: the tabs and the status on the
+   first one, the transport and the sync group on the second one. From 700px
+   up the bar is a single row of 44 (see the end of this file). */
+@media (max-width: 699px) {
   .topbar, body.stage-mode .topbar {
     display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "tabs status" "transport sync";
     height: auto; min-height: 58px; gap: 3px 6px;
@@ -284,12 +306,17 @@ html[lang="pt-BR"] .rec-header-click { width: 140px; }
   .topbar .status-block { grid-area: status; justify-self: end; }
   /* Preserve the existing narrow-screen fallback and keep status reachable. */
   body.stage-mode .topbar { grid-template-areas: "tabs status" "transport sync"; }
+  /* Two rows share the bar here: each key keeps the touch room it had. */
+  .topbar button::after, .topbar .status::after { top: -5px; bottom: -5px; }
   .calibration-strip { top: 64px; }
 }
 
 .status-block { display: flex; align-items: center; gap: 6px; }
 .status {
   padding: 2px 6px;
+  /* The touch box of the status reaches 7px above and under it: a key of the
+     bar never answers to less than 34px of touch. */
+  min-height: 20px;
   background: var(--surface-soft);
   border: 1px solid var(--border);
   border-radius: 0;
@@ -370,7 +397,7 @@ body.stage-mode .tab {
   min-width: 46px;
   height: 21px;
 }
-/* Narrow landscape: the stage header keeps its 30px height, so the side
+/* Narrow landscape: the stage header keeps its own height, so the side
    padding gives the single row back a few pixels it needs. */
 @media (max-width: 1000px) {
   body.stage-mode .topbar {
@@ -3393,7 +3420,9 @@ body.mapping-mode [data-name].selected-control {
   border-radius: 0;
   text-transform: uppercase;
   letter-spacing: 0.5px;
-  margin-right: 6px;
+  /* The gap of the status block is the space of the indicator: the row of
+     the bar keeps its room and the indicator never steals it. */
+  margin-right: 0;
 }
 .osc-indicator[hidden] { display: none; }
 .osc-indicator-free { background: rgba(255, 69, 58, 0.18); color: #ff453a; }
@@ -5304,3 +5333,39 @@ body.automation-mode .xy-pad { cursor:crosshair; }
 .trn-setting-status[data-state="error"] { color: #ff8a8a; }
 .trn-setting-status:empty { display: none; }
 .trn-settings:not(:has(.trn-setting-status:not(:empty))) { display: none; }
+
+/* ---- The top bar: one row of 44 from 700px up ---------------------------
+   From 700px the bar is a single flex row of 44px: the tabs, the transport
+   panel, the sync group and the status share it, in that order, and no key
+   leaves the row. The drawn height of the keys goes from 22-24px to 30px
+   (the transport panel is 34px) and the room of the bar above and under
+   every key belongs to that key, so a finger that lands on the edge of a key
+   still presses it. Nothing moves, nothing is hidden, no label is shortened
+   and the reserved width of the sync group is gone: the row fits a phone with
+   the eight tabs of the LUNA edition. */
+@media (min-width: 700px) {
+  .topbar { height: 44px; flex-wrap: nowrap; }
+  body.stage-mode .topbar { height: 44px; }
+  .topbar .tabs { gap: 2px; }
+  /* The tab keeps its room: the label of the tab is four letters and the key
+     is 32px wide, so the row of the bar still fits a phone with the eight
+     tabs of the LUNA edition and no label is cut. */
+  .topbar .tab { min-width: 32px; height: 30px; padding: 0 2px; font-size: 10px; }
+  body.stage-mode .topbar .tab { min-width: 32px; height: 30px; }
+  .topbar .ablt-map-btn { min-width: 28px; height: 30px; padding: 0 4px; font-size: 10px; }
+  .topbar .ablt-map-btn.transport-btn { min-width: 28px; }
+  /* Every key of the bar writes with the same letter size, so the row reads
+     as one line and the row itself keeps the room it needs. */
+  .topbar .sync-mode-btn { min-width: 44px; height: 30px; font-size: 10px; }
+  .topbar .sync-mode-btn.stage { width: 30px; min-width: 30px; max-width: 30px; height: 30px; }
+  .topbar .ableton-panel { height: 34px; }
+  /* The reading of the tempo is a small print in the row: it never takes
+     the room of a key of the bar. */
+
+  .topbar #btn-calibrate-sensors-header { height: 30px; overflow: visible; }
+  .topbar .status { height: 30px; font-size: 10px; padding: 0 6px; line-height: 28px; }
+  /* Every key of the bar is 30px tall: with the 7px of room above and under
+     it, the touch box of each key covers the whole 44px row of the bar. */
+  /* The MAP strip waits under the bar, whose height is 44 from here up. */
+  .map-armed-strip { top: calc(51px + env(safe-area-inset-top)); }
+}
