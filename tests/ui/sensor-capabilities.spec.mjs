@@ -95,6 +95,9 @@ test('mobile-style valid zero readings reach the wire and loss emits one lost fr
 test('permission denied on one API stays independent of the other', async ({ page }) => {
   await page.setViewportSize({ width: 1024, height: 640 });
   await page.addInitScript(() => {
+    // iOS Safari has no sensor entry in the Permissions API; desktop Chrome
+    // reports sensors as granted, which would attach them before any gesture.
+    Object.defineProperty(navigator, 'permissions', { configurable: true, value: undefined });
     Object.defineProperty(DeviceMotionEvent, 'requestPermission', {
       configurable: true,
       value: () => Promise.resolve('denied'),

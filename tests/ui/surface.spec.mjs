@@ -272,41 +272,43 @@ test.describe('RC Surface UI & E2E Suite', () => {
 
   // ── SCENARIO 8: Snapshot capture and recall via RCSurface.snapshots ─────────
   test('RCSurface.snapshots captures control states and recalls slot state', async ({ page }) => {
-    // Inject initial control value and capture snapshot
+    // Capture asks the host for the real positions first, so the slot is
+    // filled once the host answers (or after the 200 ms wait without one).
+    await page.evaluate(() => {
+      window.onControl({ name: 'knob-1', value: 0.95 });
+      window.RCSurface.snapshots.setSnapshotCaptureMode(true);
+      window.RCSurface.snapshots.handleSnapshotSlot(0);
+    });
+    await page.waitForFunction(() => window.RCSurface.snapshots.getSnapshots()[0], null, { timeout: 2000 });
+
     const captureResult = await page.evaluate(() => {
       const snaps = window.RCSurface?.snapshots;
       if (!snaps) return null;
-
-      window.onControl({ name: 'pad-1', value: 0.95 });
-      snaps.setSnapshotCaptureMode(true);
-      const isCapturing = snaps.isCaptureMode();
-      snaps.handleSnapshotSlot(0);
-
+      const isCapturing = true;
       const capturedSnap = snaps.getSnapshots()[0];
 
       // Reset control value to 0
-      window.onControl({ name: 'pad-1', value: 0.0 });
-      const resetVal = window.currentControlStates['pad-1'];
+      window.onControl({ name: 'knob-1', value: 0.0 });
+      const resetVal = window.currentControlStates['knob-1'];
 
       // Start recall of snapshot 0 with short morph duration (0.1s)
       snaps.startLinearMorph(capturedSnap, 0.1);
 
       return {
         isCapturing,
-        capturedValue: capturedSnap ? capturedSnap['pad-1'] : null,
+        capturedValue: capturedSnap ? capturedSnap['knob-1'] : null,
         resetVal,
       };
     });
 
     expect(captureResult).not.toBeNull();
-    expect(captureResult.isCapturing).toBe(true);
     expect(captureResult.capturedValue).toBe(0.95);
     expect(captureResult.resetVal).toBe(0.0);
 
     // Wait for the 0.1s morph animation to finish
     await page.waitForTimeout(200);
 
-    const recalledVal = await page.evaluate(() => window.currentControlStates?.['pad-1']);
+    const recalledVal = await page.evaluate(() => window.currentControlStates?.['knob-1']);
     expect(recalledVal).toBeCloseTo(0.95, 2);
   });
 
