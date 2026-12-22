@@ -11,6 +11,7 @@ import * as path from "node:path";
 import { getExtensionContext, requireCtx, requireTrack } from "../context.js";
 import { trackedClients, broadcastTriggerNoteState, broadcastClipLaunchState, broadcastCueJumpState, broadcastControlRoles } from "../server/ws.js";
 import { controlRolesOf, type ControlRoles } from "./control-roles.js";
+import { boundDevice, boundTrack, followTarget, isTargetLost } from "./target-binding.js";
 import { playheadActive, playheadStartTime, playheadBaseTimeMs, setPlayheadActive, setPlayheadStartTime, setPlayheadBaseTimeMs, broadcastPlayheadState } from "./state.js";
 import { stripWslDrivePrefix, sanitizeFilenameComponent } from "../util/helpers.js";
 import { getPublishedLan } from "../server/lan-runtime.js";
@@ -54,6 +55,7 @@ import { networkCommands } from './network-commands.js';
 import { buildServerAccessUrls } from "../server/access-urls.js";
 import {
   buildProjectConfig,
+  captureTargetSignature,
   fingerprintSong,
   loadProjectConfigFile,
   migrateLegacyClientMappings,
@@ -290,6 +292,7 @@ export function runMappingMutation<T>(mutation: () => Promise<T> | T): Promise<T
   const run = async () => {
     try { return await mutation(); }
     finally {
+      followMappedTargets();
       await releaseRetiredMappingWork();
       clipLaunchEngine.refresh();
       cueJumpEngine.refresh();
@@ -460,8 +463,30 @@ export function isSmoothTimerRunning(): boolean {
   return smoothInterval !== null || continuousTargetActuator.isRunning();
 }
 
-async function loadBestProjectProfile(song: any, isCurrent: () => boolean): Promise<boolean> {
-  if (!projectsDirPath) return false;
+interface ProfileMatch {
+  file: string;
+  config: ProjectConfig;
+  relink: ReturnType<typeof relinkProjectConfig>;
+  score: number;
+}
+
+/**
+ * The profile of this Set: its own file, or the one whose targets are found
+ * here. Copies of one Set match equally well; the last one saved is taken.
+ */
+function pickProfile(matches: ProfileMatch[], exactPath: string): ProfileMatch | null {
+  const top = Math.max(...matches.map((match) => match.score));
+  if (!(top >= 0.55)) return null;
+  const tied = matches.filter((match) => match.score >= 0.55 && top - match.score < 0.1);
+  const exact = tied.find((match) => match.file === exactPath && match.score === top);
+  const savedAt = (match: ProfileMatch) => Date.parse(match.config.project.savedAt) || 0;
+  return exact ?? tied.sort((a, b) => savedAt(b) - savedAt(a))[0]!;
+}
+
+type ProfileLoad = "loaded" | "stale" | "none" | "other-set";
+
+async function loadBestProjectProfile(song: any, isCurrent: () => boolean): Promise<ProfileLoad> {
+  if (!projectsDirPath) return "none";
   const { fingerprint } = fingerprintSong(song);
   const exactPath = path.join(projectsDirPath, `${fingerprint}.rcsurface`);
   const candidates: string[] = [];
@@ -475,13 +500,12 @@ async function loadBestProjectProfile(song: any, isCurrent: () => boolean): Prom
       if (name.endsWith('.rcsurface') && !candidates.includes(file)) candidates.push(file);
     }
   } catch {
-    return false;
+    return "none";
   }
 
-  let best: { file: string; config: ProjectConfig; relink: ReturnType<typeof relinkProjectConfig>; score: number } | null = null;
-  let runnerUpScore = -1;
+  const matches: ProfileMatch[] = [];
   for (const file of candidates) {
-    if (!isCurrent()) return false;
+    if (!isCurrent()) return "stale";
     try {
       const config = await loadProjectConfigFile(file);
       const relink = relinkProjectConfig(config, song);
@@ -489,23 +513,18 @@ async function loadBestProjectProfile(song: any, isCurrent: () => boolean): Prom
       const score = report.total === 0
         ? (config.project.fingerprint === fingerprint ? 1 : 0)
         : (report.loaded + report.relinked + report.review * 0.6) / report.total;
-      if (!best || score > best.score) {
-        runnerUpScore = best?.score ?? runnerUpScore;
-        best = { file, config, relink, score };
-      } else if (score > runnerUpScore) {
-        runnerUpScore = score;
-      }
+      matches.push({ file, config, relink, score });
     } catch (error) {
       currentProjectReport.compatibility.push(
         `Skipped ${path.basename(file)}: ${error instanceof Error ? error.message : String(error)}`,
       );
     }
   }
-  if (!isCurrent() || !best || best.score < 0.55) return false;
-  if (best.file !== exactPath && runnerUpScore >= 0 && best.score - runnerUpScore < 0.1) {
-    currentProjectReport.compatibility.push('Multiple project profiles match this set; import the intended .rcsurface file explicitly.');
-    return false;
-  }
+  if (!isCurrent()) return "stale";
+  const best = pickProfile(matches, exactPath);
+  // The fallback file holds the mappings of the last Set that was saved. Once
+  // profiles exist, one that does not match says this Set is another one.
+  if (!best) return matches.length > 0 && !candidates.includes(exactPath) ? "other-set" : "none";
 
   controlMappings.clear();
   safeInputRegistry.clear();
@@ -527,7 +546,7 @@ async function loadBestProjectProfile(song: any, isCurrent: () => boolean): Prom
   clipLaunchEngine.refresh();
   cueJumpEngine.refresh();
   broadcastControlRoles(getControlRoles());
-  return true;
+  return "loaded";
 }
 
 interface CurrentProjectProfilePayload {
@@ -542,6 +561,8 @@ function buildCurrentProjectProfilePayload(
   if (!projectsDirPath) return null;
   const song = getExtensionContext()?.application.song;
   if (!song) return null;
+  // A saved signature must describe the mapped track, not its old position.
+  followMappedTargets(mappings);
   const { fingerprint } = fingerprintSong(song);
   const file = path.join(projectsDirPath, `${fingerprint}.rcsurface`);
   const config = buildProjectConfig(
@@ -571,7 +592,10 @@ async function saveCurrentProjectProfile(
 export async function loadMappings(isCurrent: () => boolean = () => true): Promise<void> {
   if (!isCurrent()) return;
   const song = getExtensionContext()?.application.song;
-  if (song && await loadBestProjectProfile(song, isCurrent)) return;
+  const profile = song ? await loadBestProjectProfile(song, isCurrent) : "none";
+  if (profile === "loaded") followMappedTargets();
+  if (profile === "other-set") console.log("[ableton-rc-surface] this Set has no mappings yet, starting fresh");
+  if (profile !== "none") return;
   if (!isCurrent() || !mappingsFilePath) return;
   try {
     const raw = await fs.readFile(mappingsFilePath, "utf-8");
@@ -596,6 +620,7 @@ export async function loadMappings(isCurrent: () => boolean = () => true): Promi
       );
     }
     console.log(`[ableton-rc-surface] loaded ${controlMappings.size} mappings from ${mappingsFilePath}`);
+    followMappedTargets();
     await releaseRetiredMappingWork();
     clipLaunchEngine.refresh();
     cueJumpEngine.refresh();
@@ -946,10 +971,23 @@ async function applyMappedValue(
 }
 
 function getTargetTrack(song: any, target: MappingTarget): any | undefined {
-  const idx = target.trackIndex ?? 0;
-  if (target.trackKind === 'return') return song.returnTracks?.[idx];
-  if (target.trackKind === 'main') return song.mainTrack;
-  return song.tracks?.[idx];
+  return boundTrack(song, target);
+}
+
+const mappedSignatures = new WeakMap<MappingTarget, SemanticTargetSignature>();
+
+/** Ties every mapping to its track and device, or moves it to where they are now. */
+function followMappedTargets(mappings: ReadonlyMap<string, MappingTarget[]> = controlMappings): void {
+  const song = getExtensionContext()?.application.song;
+  if (!song) return;
+  for (const targets of mappings.values()) for (const target of targets) {
+    followTarget(song, target);
+    // A later save must describe what was mapped, not the item now at its place.
+    const signature = mappedSignatures.get(target);
+    if (isTargetLost(target)) {
+      if (signature) target.signature ??= signature;
+    } else if (!signature) mappedSignatures.set(target, captureTargetSignature(song, target));
+  }
 }
 
 async function readTargetNormalizedValue(song: any, target: MappingTarget): Promise<number | null> {
@@ -996,8 +1034,7 @@ async function readTargetNormalizedValue(song: any, target: MappingTarget): Prom
         );
       }
       case 'device_param': {
-        const parameter = getTargetTrack(song, target)
-          ?.devices?.[target.deviceIndex ?? 0]
+        const parameter = boundDevice(getTargetTrack(song, target), target)
           ?.parameters?.[target.paramIndex ?? 0];
         if (!parameter || typeof parameter.getValue !== 'function') return null;
         const current = await parameter.getValue();
@@ -1334,7 +1371,7 @@ export async function applyMapping(clientId: string, controlName: string, value:
         if (timing === 'immediate') {
           if (gate === 'hold') {
             if (isPressed && !wasPressed) {
-              const voice = pressReceiverNote(song.tracks[target.trackIndex ?? 0], midiNum, velocity, isCurrent);
+              const voice = pressReceiverNote(getTargetTrack(song, target), midiNum, velocity, isCurrent);
               const held = { voice, isCurrent, clientId, controlName, targetIndex: targetIdx };
               heldTriggerNotes.set(key, held);
               try {
@@ -1360,7 +1397,7 @@ export async function applyMapping(clientId: string, controlName: string, value:
                 broadcastTriggerNoteState(clientId, controlName, targetIdx, 'unavailable', undefined, 'duration_clock');
                 return;
               }
-              const voice = pressReceiverNote(song.tracks[target.trackIndex ?? 0], midiNum, velocity, isCurrent);
+              const voice = pressReceiverNote(getTargetTrack(song, target), midiNum, velocity, isCurrent);
               const held = { voice, isCurrent, clientId, controlName, targetIndex: targetIdx };
               heldTriggerNotes.set(key, held);
               voice.started.then((didSend) => {
@@ -1385,7 +1422,7 @@ export async function applyMapping(clientId: string, controlName: string, value:
         } else {
           // synchronized: 'beat' or 'bar'
           if (isPressed && !wasPressed) {
-            const track = song.tracks[target.trackIndex ?? 0];
+            const track = getTargetTrack(song, target);
             if (track) {
               triggerNoteScheduler.enqueue({
                 lane: track,
@@ -1420,17 +1457,7 @@ export async function applyMapping(clientId: string, controlName: string, value:
       }
 
       const applyFn = async (scaledVal: number) => {
-        const getTrack = () => {
-          const kind = target.trackKind;
-          const idx = target.trackIndex ?? 0;
-          if (kind === 'return') {
-            return song.returnTracks[idx];
-          } else if (kind === 'main') {
-            return song.mainTrack;
-          } else {
-            return song.tracks[idx];
-          }
-        };
+        const getTrack = () => getTargetTrack(song, target);
         switch (target.type) {
           case 'tempo': {
             song.tempo = scaleTargetValue(scaledVal, 20, 300, false, target.targetScale ?? 'auto', 'Tempo', 'tempo');
@@ -1484,7 +1511,7 @@ export async function applyMapping(clientId: string, controlName: string, value:
           case 'device_param': {
             const t = getTrack();
             if (t) {
-              const device = t.devices[target.deviceIndex ?? 0];
+              const device = boundDevice(t, target);
               if (device) {
                 const param = device.parameters[target.paramIndex ?? 0];
                 if (param) {
@@ -1710,17 +1737,7 @@ export async function getControlValues(_clientId: string): Promise<Record<string
     if (!target) return;
     try {
       let scaledValue = 0;
-      const getTrack = () => {
-        const kind = target.trackKind;
-        const idx = target.trackIndex ?? 0;
-        if (kind === 'return') {
-          return song.returnTracks[idx];
-        } else if (kind === 'main') {
-          return song.mainTrack;
-        } else {
-          return song.tracks[idx];
-        }
-      };
+      const getTrack = () => getTargetTrack(song, target);
       switch (target.type) {
         case 'tempo': {
           scaledValue = unscaleTargetValue(
@@ -1806,7 +1823,7 @@ export async function getControlValues(_clientId: string): Promise<Record<string
         case 'device_param': {
           const t = getTrack();
           if (t) {
-            const device = t.devices[target.deviceIndex ?? 0];
+            const device = boundDevice(t, target);
             if (device) {
               const param = device.parameters[target.paramIndex ?? 0];
               if (param) {
