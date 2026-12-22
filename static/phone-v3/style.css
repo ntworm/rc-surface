@@ -66,6 +66,12 @@ body { display: flex; flex-direction: column; touch-action: none; }
        background: var(--surface-soft); color: var(--text2); font-size: 10px; font-weight: 800; letter-spacing: 0.04em;
        cursor: pointer;  }
 .tab.on { background: #0a84ff; border-color: #0a84ff; color: #fff; box-shadow: 0 0 8px rgba(10,132,255,0.4); }
+/* The keys of the top bar keep their drawing and answer to a taller touch: the
+   room of the bar above and under each one is theirs, so a finger that lands
+   on the edge of a 22px key still presses it. Nothing moves and nothing shows. */
+.topbar .tab, .topbar .ablt-map-btn, .topbar #btn-sync-settings, .topbar #btn-sync-mode { position: relative; }
+.topbar .tab::after, .topbar .ablt-map-btn::after, .topbar #btn-sync-settings::after, .topbar #btn-sync-mode::after {
+  content: ""; position: absolute; inset: -5px -1px; }
 
 /* ---- Ableton Live Info Panel ---- */
 .ableton-panel {
