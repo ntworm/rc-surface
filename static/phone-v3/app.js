@@ -1314,7 +1314,7 @@
           .map(([value,key,label])=>({value,label:tr('cfg.'+key,label)})),150),
           choice('padCurve',tr('cfg.padCurve','Response'),[['linear','Linear'],['fine','Fine'],['fast','Fast']].map(([value,label])=>({value,label:tr('cfg.'+value,label)})),'linear'));
         if(mode==='A') rows.push(choice('padTouchValue',tr('cfg.touchLevel','Touch level'),[[0,'zero','Zero'],[.25,'low','Low'],[.5,'medium','Medium'],[1,'maximum','Maximum']]
-          .map(([value,key,label])=>({value,label:tr('cfg.'+key,label)})),0));
+          .map(([value,key,label])=>({value,label:tr('cfg.'+key,label)})),window.padTouchDefault?.(name) ?? 0));
         if(mode==='B') rows.push(choice('padLatchTapReset',tr('cfg.tapAction','Tap without drag'),[
           {label:tr('cfg.keepValue','Keep value'),value:false},{label:tr('cfg.resetZero','Reset to zero'),value:true}],false));
         if(mode==='C') {
@@ -3233,6 +3233,26 @@
     window.sendPhoneCommand = () => false;
     window.phoneWs = null;
   }
+  // What the host's mapping table makes of each control. It arrives with the
+  // hello and again after every mapping change, so the surface never needs the
+  // MAP page open to know it.
+  window.actionControls = {};
+  function applyControlRoles(msg) {
+    // A fader bound to pan is centred, not half open. The host knows the
+    // target type; without this the same rectangle has to mean both.
+    if (Array.isArray(msg.bipolarControls)) {
+      document.querySelectorAll('.fader.bipolar').forEach((el) => el.classList.remove('bipolar'));
+      for (const nome of msg.bipolarControls) {
+        const el = document.querySelector(`.fader[data-name="${nome}"]`);
+        if (el) el.classList.add('bipolar');
+      }
+      if (typeof window.refreshFaderRendering === 'function') window.refreshFaderRendering();
+    }
+    // A pad that only asks for actions fires on a touch (see controls.js).
+    if (msg.actionControls && typeof msg.actionControls === 'object' && !Array.isArray(msg.actionControls)) {
+      window.actionControls = msg.actionControls;
+    }
+  }
   window.RCSurface.initSession({
     onMessage: (msg) => {
       // The onMessage handler in session.js delivers only post-hello/post-pong messages.
@@ -3270,16 +3290,7 @@
         if (msg.values && typeof msg.values === 'object') {
           applyRemoteControlValues(msg.values);
         }
-        // A fader bound to pan is centred, not half open. The host knows the
-        // target type; without this the same rectangle has to mean both.
-        if (Array.isArray(msg.bipolarControls)) {
-          document.querySelectorAll('.fader.bipolar').forEach((el) => el.classList.remove('bipolar'));
-          for (const nome of msg.bipolarControls) {
-            const el = document.querySelector(`.fader[data-name="${nome}"]`);
-            if (el) el.classList.add('bipolar');
-          }
-          if (typeof window.refreshFaderRendering === 'function') window.refreshFaderRendering();
-        }
+        applyControlRoles(msg);
         if (msg.projectConfig?.clientState && typeof window.applyProjectClientState === 'function') {
           window.applyProjectClientState({
             ...msg.projectConfig.clientState,
@@ -3288,7 +3299,9 @@
         }
         return;
       }
-      if (msg.type === 'project_preferences') {
+      if (msg.type === 'control_roles') {
+        applyControlRoles(msg);
+      } else if (msg.type === 'project_preferences') {
         window.VisionSettings?.applyHost(msg.preferences);
         window.PerformanceSettings?.applyHost(msg.preferences?.performance);
       } else if (msg.type === 'vision_loss_state') {

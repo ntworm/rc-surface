@@ -9,7 +9,8 @@ import * as fs from "node:fs/promises";
 import { existsSync as fsExistsSync } from "node:fs";
 import * as path from "node:path";
 import { getExtensionContext, requireCtx, requireTrack } from "../context.js";
-import { trackedClients, broadcastTriggerNoteState, broadcastClipLaunchState, broadcastCueJumpState } from "../server/ws.js";
+import { trackedClients, broadcastTriggerNoteState, broadcastClipLaunchState, broadcastCueJumpState, broadcastControlRoles } from "../server/ws.js";
+import { controlRolesOf, type ControlRoles } from "./control-roles.js";
 import { playheadActive, playheadStartTime, playheadBaseTimeMs, setPlayheadActive, setPlayheadStartTime, setPlayheadBaseTimeMs, broadcastPlayheadState } from "./state.js";
 import { stripWslDrivePrefix, sanitizeFilenameComponent } from "../util/helpers.js";
 import { getPublishedLan } from "../server/lan-runtime.js";
@@ -292,6 +293,7 @@ export function runMappingMutation<T>(mutation: () => Promise<T> | T): Promise<T
       await releaseRetiredMappingWork();
       clipLaunchEngine.refresh();
       cueJumpEngine.refresh();
+      broadcastControlRoles(getControlRoles());
     }
   };
   const result = mappingMutationTail.then(run, run);
@@ -524,6 +526,7 @@ async function loadBestProjectProfile(song: any, isCurrent: () => boolean): Prom
   await releaseRetiredMappingWork();
   clipLaunchEngine.refresh();
   cueJumpEngine.refresh();
+  broadcastControlRoles(getControlRoles());
   return true;
 }
 
@@ -596,6 +599,7 @@ export async function loadMappings(isCurrent: () => boolean = () => true): Promi
     await releaseRetiredMappingWork();
     clipLaunchEngine.refresh();
     cueJumpEngine.refresh();
+    broadcastControlRoles(getControlRoles());
   } catch {
     console.log("[ableton-rc-surface] no mappings file found, starting fresh");
   }
@@ -1670,6 +1674,11 @@ export async function handleClientDisconnect(clientId: string): Promise<void> {
  * The surface needs this to draw them: 0.5 on a volume fader is half open, and
  * on a pan it is the middle, and the same rectangle cannot mean both.
  */
+/** The roles of every mapped control, sent with the hello and again after each mapping change. */
+export function getControlRoles(): ControlRoles {
+  return controlRolesOf(controlMappings);
+}
+
 export function getBipolarControls(): string[] {
   const nomes: string[] = [];
   for (const [controlName, targets] of controlMappings) {

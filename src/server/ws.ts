@@ -24,6 +24,7 @@ import {
   commands,
   getControlValues,
   getBipolarControls,
+  getControlRoles,
   getProjectConfigStatus,
   handleClientDisconnect,
   retireLearnedPoseSession,
@@ -506,6 +507,19 @@ export function broadcastClipLaunchState(status: object): void {
 }
 
 /**
+ * The roles of the mapped controls, after any change of the mapping table:
+ * the surface draws a pan fader centred and fires an action pad on a touch
+ * without having the MAP page open.
+ */
+export function broadcastControlRoles(roles: object): void {
+  const payload = JSON.stringify({ type: "control_roles", ...roles });
+  for (const c of trackedClients.values()) {
+    if (c.isAdmin || c.ws.readyState !== WebSocket.OPEN) continue;
+    sendWithBackpressure(c.ws, payload, "critical");
+  }
+}
+
+/**
  * Jump Cue state: what the jump did, or why it refused to jump. Every
  * surface shows the same mapping table, so every open client gets it.
  */
@@ -942,6 +956,7 @@ async function sendHello(ws: WebSocket, info: TrackedClient, path: string): Prom
         playheadTimeMs: currentPos,
         values: initValues,
         bipolarControls: getBipolarControls(),
+        actionControls: getControlRoles().actionControls,
         projectConfig: getProjectConfigStatus(),
         clock: clockSnapshot,
       }),

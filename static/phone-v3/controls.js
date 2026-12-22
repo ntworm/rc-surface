@@ -222,12 +222,31 @@
     render();
   }
 
+  // What the host's mapping table makes of a pad (app.js keeps it current):
+  // 'shot' when every target is a one-shot request (Jump to Cue, Launch Clip),
+  // 'note' when every target is an action and one is a Trigger Note. A pad in
+  // mode A starts at zero and rises with the drag, so a tap sends nothing and
+  // the action's threshold is never crossed; these pads fire on the touch.
+  function padActionKind(name) {
+    const kind = window.actionControls?.[name];
+    return kind === 'shot' || kind === 'note' ? kind : null;
+  }
+  // The Touch level of mode A when the pad has none of its own: an action pad
+  // fires at full level, any other pad starts at zero.
+  function padTouchDefault(name) {
+    return padActionKind(name) ? 1 : 0;
+  }
+  window.padTouchDefault = padTouchDefault;
+
   // ---- Pad (modes A/B/C/D) ----
   function makePad(el) {
     const name = el.dataset.name;
     const gestureState = Modes.createScalarGestureState();
     let rangePx = 140;
     let lastValue = 0;
+    // A one-shot pad is a button for the length of one gesture: the press is
+    // the request, the drag means nothing and the release re-arms it.
+    let shotGesture = false;
 
     function setPadFill(value) {
       const v = clamp(Number(value) || 0, 0, 1);
@@ -316,13 +335,17 @@
       const h = el.clientHeight || 100;
       const get = (key,fallback) => window.RcControlConfig?.get(name,key,fallback) ?? fallback;
       rangePx = get('padRange',Modes.calculatePadRangePx(h));
+      // Latch, toggle and burst have no meaning for one request: in any pad
+      // mode a one-shot pad sends its press and its release, nothing else.
+      shotGesture = padActionKind(name) === 'shot';
+      const mode = shotGesture ? 'A' : modeFor(name);
       const event = Modes.beginScalarGesture(gestureState, {
-        mode: modeFor(name),
+        mode,
         pointerId: t.pointerId,
         y: t.clientY,
         rangePx,
         curve: get('padCurve','linear'),
-        touchValue: get('padTouchValue',0),
+        touchValue: shotGesture ? 1 : get('padTouchValue',padTouchDefault(name)),
         defaultToggleValue: get('padToggleValue',undefined),
         latchTapReset: get('padLatchTapReset',false),
         burstPeak: get('burstPeak',undefined),
@@ -330,17 +353,18 @@
         burstDurationMs: resolveBurstShape(name).durationMs,
         burstAttackMs: resolveBurstShape(name).attackMs,
       });
-      if (modeFor(name) === 'D') {
+      if (mode === 'D') {
         activeScalarBursts.set(name, {
           state: gestureState,
           render: (burstEvent) => applyGestureEvent(burstEvent, 'D'),
         });
       }
-      applyGestureEvent(event, modeFor(name));
+      applyGestureEvent(event, mode);
     }
 
     function update(t) {
       if (gestureState.activePointerId === null) return;
+      if (shotGesture) return;
       const event = Modes.moveScalarGesture(gestureState, {
         pointerId: t.pointerId,
         y: t.clientY,
