@@ -479,15 +479,28 @@ function pickProfile(matches: ProfileMatch[], exactPath: string): ProfileMatch |
   if (!(top >= 0.55)) return null;
   const tied = matches.filter((match) => match.score >= 0.55 && top - match.score < 0.1);
   const exact = tied.find((match) => match.file === exactPath && match.score === top);
+  return exact ?? lastSaved(tied);
+}
+
+function lastSaved(matches: ProfileMatch[]): ProfileMatch {
   const savedAt = (match: ProfileMatch) => Date.parse(match.config.project.savedAt) || 0;
-  return exact ?? tied.sort((a, b) => savedAt(b) - savedAt(a))[0]!;
+  return [...matches].sort((a, b) => savedAt(b) - savedAt(a))[0]!;
+}
+
+/** Half of the tracks are the same. Returns and main look alike in every Set. */
+function isLastSavedSet(matches: ProfileMatch[], structure: string[]): boolean {
+  const tracks = (rows: string[]) => rows.filter((row) => row.startsWith("track:"));
+  const here = tracks(structure);
+  const saved = tracks(lastSaved(matches).config.project.structure);
+  const shared = here.filter((row) => saved.includes(row)).length;
+  return shared > 0 && shared * 2 >= Math.max(here.length, saved.length);
 }
 
 type ProfileLoad = "loaded" | "stale" | "none" | "other-set";
 
 async function loadBestProjectProfile(song: any, isCurrent: () => boolean): Promise<ProfileLoad> {
   if (!projectsDirPath) return "none";
-  const { fingerprint } = fingerprintSong(song);
+  const { fingerprint, structure } = fingerprintSong(song);
   const exactPath = path.join(projectsDirPath, `${fingerprint}.rcsurface`);
   const candidates: string[] = [];
   try {
@@ -522,9 +535,9 @@ async function loadBestProjectProfile(song: any, isCurrent: () => boolean): Prom
   }
   if (!isCurrent()) return "stale";
   const best = pickProfile(matches, exactPath);
-  // The fallback file holds the mappings of the last Set that was saved. Once
-  // profiles exist, one that does not match says this Set is another one.
-  if (!best) return matches.length > 0 && !candidates.includes(exactPath) ? "other-set" : "none";
+  // The fallback file holds the mappings of the last Set that was saved, by
+  // position. It is only for that Set, with tracks renamed since then.
+  if (!best) return matches.length > 0 && !candidates.includes(exactPath) && !isLastSavedSet(matches, structure) ? "other-set" : "none";
 
   controlMappings.clear();
   safeInputRegistry.clear();

@@ -74,6 +74,32 @@ test('two saved copies of one Set open with the mappings that were saved last', 
   assert.deepEqual(third.tracks.map((t) => t.mixer.volume.writes.length > 0), [false, false, true, false, false]);
 });
 
+test('a Set whose mapped track was renamed keeps its mapping', async () => {
+  open(song('Kick', 'Snare', 'Bass'));
+  controlMappings.set('fader-1', volumeOf(1));
+  await saveMappings();
+  const renamed = song('Kick', 'Snare 2', 'Bass');
+  open(renamed);
+  controlMappings.clear();
+  await loadMappings();
+  await move(0.2);
+  assert.deepEqual(renamed.tracks.map((t) => t.mixer.volume.writes.length > 0), [false, true, false]);
+});
+
+test('a deleted track is not replaced by the other one with its name, and undo brings it back', async () => {
+  const set = song('Kick', 'Bass', 'Bass');
+  open(set);
+  controlMappings.set('fader-1', volumeOf(1));
+  await move(0.4);
+  set.tracks.splice(1, 1);
+  await move(0.9);
+  assert.deepEqual(set.tracks.map((t) => t.mixer.volume.writes.length), [0, 0]);
+  const back = track('Bass');
+  set.tracks.splice(1, 0, back);
+  await move(0.6);
+  assert.deepEqual(set.tracks.map((t) => t.mixer.volume.writes.length > 0), [false, true, false]);
+});
+
 test('the mapping file of a version without profiles still loads', async () => {
   const set = song('Kick', 'Snare');
   open(set);
