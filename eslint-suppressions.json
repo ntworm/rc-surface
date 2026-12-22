@@ -4,6 +4,16 @@
       "count": 1
     }
   },
+  "docs/luna/i18n.js": {
+    "complexity": {
+      "count": 1
+    }
+  },
+  "docs/luna/site-i18n.js": {
+    "max-lines": {
+      "count": 1
+    }
+  },
   "docs/site-i18n.js": {
     "max-lines": {
       "count": 1

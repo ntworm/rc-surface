@@ -20,12 +20,12 @@ import { buildServerAccessUrls } from "./access-urls.js";
 import { getLocalCaFingerprint } from "./cert.js";
 
 export const MIME_TYPES: Readonly<Record<string, string>> = {
-  ".webmanifest": "application/manifest+json",
   ".html": "text/html; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
   ".mjs": "application/javascript; charset=utf-8",
   ".css": "text/css; charset=utf-8",
   ".wasm": "application/wasm",
+  ".webmanifest": "application/manifest+json",
   ".json": "application/json; charset=utf-8",
   ".svg": "image/svg+xml",
   ".map": "application/json; charset=utf-8",

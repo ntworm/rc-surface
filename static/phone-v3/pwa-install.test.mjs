@@ -52,3 +52,13 @@ test("phone head links local install assets and enables home screen mode", () =>
     assert.ok(head.includes(`<meta name="${name}" content="${content}">`), name);
   }
 });
+
+test("phone favicon matches the install icon and landing Apple Touch artwork", () => {
+  const local = name => readFileSync(new URL(name, import.meta.url));
+  const html = local("index.html").toString();
+  assert.match(html, /<link rel="icon" type="image\/png" sizes="192x192" href="icons\/icon-192\.png">/);
+  const apple = local("icons/apple-touch-icon.png");
+  assert.equal(apple.readUInt32BE(16), 180);
+  assert.equal(apple.readUInt32BE(20), 180);
+  assert.deepEqual(apple, local("../../docs/apple-touch-icon.png"));
+});
