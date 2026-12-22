@@ -189,6 +189,13 @@ body{padding:0;height:100%;display:flex;flex-direction:column;overflow:hidden}
   .footer{gap:8px}
   .footer-info{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 }
+/* The look of the rest of RC Surface: one mono family, straight corners, no glow.
+   The state dot stays round. */
+@font-face{font-family:"Departure Mono";src:url("../fonts/DepartureMono-Regular.woff2") format("woff2");font-display:swap}
+html,button,input,select,textarea{font-family:"Departure Mono",ui-monospace,Consolas,monospace}
+*:not(.ctrl-indicator){border-radius:0 !important}
+.btn{box-shadow:none !important}
+#sel-client{max-width:230px !important}
 </style></head>
 <body>
 <div class="header">
