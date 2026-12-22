@@ -33,6 +33,12 @@ test('the extension loads as in Live and leaves none of its names in the slow gl
   assert.deepEqual(added.filter((name) => !allowed.has(name)), []);
 });
 
+test('a host without one of the names still loads the bundle', () => {
+  const context = vm.createContext({ module: { exports: {} } });
+  vm.runInContext(`${hostScope.banner.js}\nmodule.exports = [typeof Buffer, typeof process, typeof Math];\n${hostScope.footer.js}`, context);
+  assert.deepEqual([...context.module.exports], ['undefined', 'undefined', 'object']);
+});
+
 test('both builds of the extension use the function scope', () => {
   const source = fs.readFileSync('build.ts', 'utf8');
   assert.equal(source.split('...hostScope').length - 1, source.split('entryPoints: ["src/extension.ts"]').length - 1);

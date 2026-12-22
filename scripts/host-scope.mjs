@@ -11,20 +11,24 @@
  * Measured with the node.exe of Live: the waveform of a 40 s stereo clip went
  * from 1.1 s, with every control frozen meanwhile, to under 30 ms.
  *
- * Only names that every host has are listed: the language itself and what the
- * loader has always provided. A name that a module installs on globalThis
+ * The list holds the language itself and what the loader provides. A name that a module installs on globalThis
  * later (global, crypto, TextEncoder) must stay out.
  */
-const NAMES = [
+const HOST = [
   'module', 'require', '__dirname', '__filename', 'console', 'process', 'Buffer',
   'setInterval', 'clearInterval', 'setTimeout', 'clearTimeout',
+];
+const LANGUAGE = [
   'Math', 'Array', 'Object', 'Number', 'String', 'Boolean', 'JSON', 'Date', 'Map', 'Set', 'WeakMap',
   'Promise', 'Error', 'RegExp', 'Symbol', 'BigInt', 'ArrayBuffer', 'DataView',
   'Uint8Array', 'Float32Array', 'isNaN', 'isFinite', 'parseInt', 'parseFloat', 'NaN', 'Infinity',
-].join(', ');
+];
+// A host that lacks one of its names must not stop the load: as before, only
+// the code that uses the name finds out.
+const values = [...HOST.map((name) => `typeof ${name} === "undefined" ? undefined : ${name}`), ...LANGUAGE];
 
 /** The esbuild options that put the whole bundle inside that function. */
 export const hostScope = {
-  banner: { js: `(function (${NAMES}) {` },
-  footer: { js: `})(${NAMES});` },
+  banner: { js: `(function (${[...HOST, ...LANGUAGE].join(', ')}) {` },
+  footer: { js: `})(${values.join(', ')});` },
 };
