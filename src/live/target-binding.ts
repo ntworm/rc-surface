@@ -26,7 +26,12 @@ interface Tie {
   /** The handles that were there when this one was found missing. */
   lostAmong?: Set<string | undefined>;
 }
-interface Binding { track: Tie; device: Tie | null; lost: boolean }
+interface Binding {
+  /** Null on the main track, which cannot move. */
+  track: Tie | null;
+  device: Tie | null;
+  lost: boolean;
+}
 
 const bindings = new WeakMap<object, Binding>();
 
@@ -77,11 +82,16 @@ function bindTrack(target: BindableTarget, list: readonly any[], index: number):
 
 /** The track a target was mapped to, or undefined when it left the Set. */
 export function boundTrack(song: any, target: BindableTarget): any | undefined {
-  if (target.trackKind === "main") return song?.mainTrack;
+  if (target.trackKind === "main") {
+    const binding = bindings.get(target);
+    if (binding) binding.lost = false;
+    else bindings.set(target, { track: null, device: null, lost: false });
+    return song?.mainTrack;
+  }
   const list = trackList(song, target);
   const index = target.trackIndex ?? 0;
   const binding = bindings.get(target);
-  if (!binding) return bindTrack(target, list, index);
+  if (!binding?.track) return bindTrack(target, list, index);
   const position = positionOf(list, index, binding.track);
   binding.lost = position < 0;
   if (binding.lost) return undefined;

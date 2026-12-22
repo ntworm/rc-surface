@@ -407,13 +407,13 @@
     window.addEventListener('ableton-rc:pad-mode-change', (event) => {
       configuredMode = modeFor(name);
       if (gestureState.activePointerId === null) return;
-      const value = gestureState.value;
       // A finger still on the pad loses its release to the mode switch: zero the control now, or the host keeps the last value.
       if (lastValue !== 0 && !event.detail?.cleared?.has(name)) emit(0);
       gestureState.activePointerId = null;
       gestureState.mode = null;
+      gestureState.value = 0;
       activeScalarBursts.delete(name);
-      renderValue(value, modeFor(name), false);
+      clearVisual();
     });
 
     function resetPad() {

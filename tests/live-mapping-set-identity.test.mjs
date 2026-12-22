@@ -109,17 +109,19 @@ test('the mapping file of a version without profiles still loads', async () => {
   assert.ok(set.tracks[1].mixer.volume.writes.length > 0);
 });
 
-test('a device mapping keeps its device when another one is inserted before it', async () => {
+for (const trackKind of ['track', 'main']) test(`a device mapping keeps its device when another one is inserted before it (${trackKind})`, async () => {
   const param = () => { const p = { name: 'Freq', min: 0, max: 1, value: 0.5, writes: [], getValue: async () => p.value,
     setValue: async (v) => { p.value = v; p.writes.push(v); } }; return p; };
   const device = (name) => ({ name, handle: { id: BigInt(++handle) }, parameters: [param()] });
   const set = song('Drums'), filter = device('Auto Filter');
-  set.tracks[0].devices.push(filter);
+  set.mainTrack = track('Main');
+  const host = trackKind === 'main' ? set.mainTrack : set.tracks[0];
+  host.devices.push(filter);
   open(set);
-  controlMappings.set('fader-1', [{ type: 'device_param', trackIndex: 0, deviceIndex: 0, paramIndex: 0 }]);
+  controlMappings.set('fader-1', [{ type: 'device_param', trackKind, trackIndex: 0, deviceIndex: 0, paramIndex: 0 }]);
   await move(0.4);
   const eq = device('EQ Eight');
-  set.tracks[0].devices.unshift(eq);
+  host.devices.unshift(eq);
   filter.parameters[0].writes.length = 0;
   await move(0.9);
   assert.deepEqual([eq.parameters[0].writes.length, filter.parameters[0].writes.length > 0], [0, true]);
