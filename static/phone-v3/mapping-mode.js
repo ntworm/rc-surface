@@ -1919,17 +1919,20 @@
       const selectedOct = parseInt(octaveSelect.value || currentOctave, 10);
       const prevPitch = pitchSelect.value || currentPitch;
       pitchSelect.innerHTML = '';
+      const validPitches = [];
       for (const p of PITCHES) {
         // If octave is 8, only C through G are valid (<= 127). Reject G#8+!
         const midi = (selectedOct + 2) * 12 + PITCHES.indexOf(p);
         if (midi > 127) continue;
+        validPitches.push(p);
         const opt = document.createElement('option');
         opt.value = p;
         opt.textContent = p;
         if (p === prevPitch) opt.selected = true;
         pitchSelect.appendChild(opt);
       }
-      pitchSelect.value = prevPitch;
+      // A pitch the octave cannot hold (G#8 and up) falls to the highest one it can, never to an empty value.
+      pitchSelect.value = validPitches.includes(prevPitch) ? prevPitch : validPitches[validPitches.length - 1];
     };
 
     const octaves = ['-2', '-1', '0', '1', '2', '3', '4', '5', '6', '7', '8'];

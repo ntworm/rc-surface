@@ -167,8 +167,10 @@
     cancelMorph();
     padMode = mode;
     document.body.dataset.padMode = mode;
+    const clearedByModeSwitch = new Set();
     for (const [name, latched] of latchedValues.entries()) {
       latchedValues.delete(name);
+      clearedByModeSwitch.add(name);
       window.onControl && window.onControl({
         name, value: 0, pressure: 0, delta: -latched,
       });
@@ -176,6 +178,7 @@
     for (const [name, on] of toggledStates.entries()) {
       toggledStates.delete(name);
       if (on) {
+        clearedByModeSwitch.add(name);
         window.onControl && window.onControl({
           name, value: 0, pressure: 0, delta: -1,
         });
@@ -199,7 +202,7 @@
     }
 
     window.dispatchEvent(new CustomEvent('ableton-rc:pad-mode-change', {
-      detail: { mode: padMode },
+      detail: { mode: padMode, cleared: clearedByModeSwitch },
     }));
   }
 
@@ -353,10 +356,12 @@
       applyGestureEvent(event, mode);
     }
 
-    window.addEventListener('ableton-rc:pad-mode-change', () => {
+    window.addEventListener('ableton-rc:pad-mode-change', (event) => {
       configuredMode = modeFor(name);
       if (gestureState.activePointerId === null) return;
       const value = gestureState.value;
+      // A finger still on the pad loses its release to the mode switch: zero the control now, or the host keeps the last value.
+      if (lastValue !== 0 && !event.detail?.cleared?.has(name)) emit(0);
       gestureState.activePointerId = null;
       gestureState.mode = null;
       activeScalarBursts.delete(name);

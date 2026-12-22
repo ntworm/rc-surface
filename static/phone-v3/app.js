@@ -3048,7 +3048,19 @@
 
       try {
         setCameraStageState('starting', 'STARTING CAMERA', 'Waiting for the browser video source…');
-        await processor.start(video, canvas);
+        // A camera that never answers (permission prompt hidden, camera held by another tab or app, an
+        // untrusted certificate) leaves the browser promise pending. Say so instead of spinning forever.
+        const cameraSilenceTimer = setTimeout(() => {
+          if (startGeneration === visionStartGeneration && processor === visionProcessor && chk.checked
+            && !processor.video?.srcObject) {
+            setCameraStageState('error', 'CAMERA NOT ANSWERING', 'Allow the camera for this site, close other apps or tabs using it, then toggle CAMERA again.');
+          }
+        }, 10000);
+        try {
+          await processor.start(video, canvas);
+        } finally {
+          clearTimeout(cameraSilenceTimer);
+        }
         if (startGeneration !== visionStartGeneration || processor !== visionProcessor || !chk.checked) return;
         processor.video?.srcObject?.getVideoTracks?.()[0]?.addEventListener?.('ended', () => {
           if (visionProcessor === processor) window.PageCalibration?.invalidate('video');
