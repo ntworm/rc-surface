@@ -13,6 +13,7 @@ import {
   isOwnTempRoot,
   isPathUnchanged,
   locateOwnFile,
+  renderRootOf,
   openNodeFile,
   openSafely,
   readBoundedFile,
@@ -128,6 +129,8 @@ interface WaveformJob {
 interface OwnedWaveformFile {
   root: string;
   rootReal: string;
+  /** The root as it is now: gone when the host changed its temp directory. */
+  currentRoot: () => string | undefined;
   location: WaveformFileLocation | undefined;
   canRemove: boolean;
 }
@@ -299,8 +302,7 @@ export class RecordingWaveform {
     this.revalidate(job);
     await this.requireStopped(job);
     const path = await this.renderWaveform(job, job.identity.track, req);
-    const location = await locateOwnFile(root, rootReal, path);
-    const owned: OwnedWaveformFile = { root, rootReal, location, canRemove: location !== undefined };
+    const owned = await this.ownRenderedFile(root, rootReal, path);
     let peaks: number[];
     try {
       this.revalidate(job);
@@ -312,6 +314,15 @@ export class RecordingWaveform {
     this.revalidate(job);
     await this.requireStopped(job);
     return { scope: req.scope, track: req.track, clip: req.clip, startTime: req.startTime, endTime: req.endTime, peaks };
+  }
+
+  /** The rendered file, inside the own temp root or the render folder of Live. */
+  private async ownRenderedFile(tempRoot: string, tempReal: string, path: string): Promise<OwnedWaveformFile> {
+    const root = renderRootOf(tempRoot, path);
+    const rootReal = root === tempRoot ? tempReal : await realpathOf(root) ?? '';
+    const location = await locateOwnFile(root, rootReal, path);
+    const currentRoot = () => captureTempRoot(this.deps.getTempDirectory()) === tempRoot ? root : undefined;
+    return { root, rootReal, currentRoot, location, canRemove: location !== undefined };
   }
 
   private startDeadline(job: WaveformJob): Promise<Outcome> {
@@ -396,7 +407,7 @@ export class RecordingWaveform {
     const location = owned.location;
     if (!location) fail('REC:WAVEFORM_FILE');
     this.revalidate(job);
-    if (!await isOwnTempRoot(owned.root, owned.rootReal, this.deps.getTempDirectory())) fail('REC:WAVEFORM_TEMP');
+    if (!await isOwnTempRoot(owned.root, owned.rootReal, owned.currentRoot())) fail('REC:WAVEFORM_TEMP');
     this.revalidate(job);
     const handle = await openSafely(this.openFile, location.filePath);
     if (!handle) fail('REC:WAVEFORM_FILE');
@@ -419,8 +430,7 @@ export class RecordingWaveform {
   private async cleanupOwnedFile(owned: OwnedWaveformFile): Promise<void> {
     const location = owned.location;
     if (!owned.canRemove || !location) return;
-    const temp = () => this.deps.getTempDirectory();
-    const removal = removeOwnRenderedFile(owned.root, owned.rootReal, location, temp, this.deps.removeFile);
+    const removal = removeOwnRenderedFile(owned.root, owned.rootReal, location, owned.currentRoot, this.deps.removeFile);
     await removal.catch(() => undefined);
   }
 

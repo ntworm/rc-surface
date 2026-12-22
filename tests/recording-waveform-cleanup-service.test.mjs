@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Source: https://github.com/ntworm/rc-surface
 import assert from 'node:assert/strict';
-import { mkdtemp, realpath, rm, stat, unlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rm, stat, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -285,4 +285,37 @@ test('the latch stays busy while the cleanup runs', async () => {
   } finally {
     await removeRoot(root);
   }
+});
+
+// Seen in Live 12.4.25b4 on Windows: the temp directory of the extension is
+// "Ableton Extensions/worm.rc-surface" and the render is written beside it.
+test('a render in the folder Live makes beside the own temp directory is read and removed', async () => {
+  const base = await makeRoot();
+  try {
+    const own = path.join(base, 'worm.rc-surface');
+    const beside = path.join(base, 'AudioRender-137792-20261222T112115-d5bfi41q5s');
+    await mkdir(own); await mkdir(beside);
+    const file = await writeWav(beside, 'clip [2026-12-22 112115].wav');
+    const other = await writeWav(beside, 'other.wav');
+    const { service } = makeService(own, { file });
+    const result = await service.get(REQUEST, CONTEXT);
+    assert.ok(result.peaks.length > 0);
+    assert.equal(await exists(file), false);
+    assert.equal(await exists(other), true);
+  } finally { await removeRoot(base); }
+});
+
+test('a file in any other folder beside the own temp directory is refused and kept', async () => {
+  const base = await makeRoot();
+  try {
+    const own = path.join(base, 'worm.rc-surface');
+    const deep = path.join(base, 'another.extension', 'AudioRender-1-20261222T112115-abc');
+    await mkdir(own); await mkdir(deep, { recursive: true });
+    for (const folder of [path.join(base, 'another.extension'), deep, base]) {
+      const file = await writeWav(folder);
+      const { service } = makeService(own, { file });
+      await assert.rejects(service.get(REQUEST, CONTEXT), /REC:WAVEFORM_FILE/);
+      assert.equal(await exists(file), true);
+    }
+  } finally { await removeRoot(base); }
 });

@@ -2,12 +2,14 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Source: https://github.com/ntworm/rc-surface
 import { lstat, open, realpath, unlink } from 'node:fs/promises';
-import { isAbsolute, relative, resolve, sep } from 'node:path';
+import { tmpdir } from 'node:os';
+import { basename, dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 
 /**
  * The bounded file access of the waveform service.
  *
- * Every read happens inside the extension's own temp root, on a regular file
+ * Every read happens inside the extension's own temp root, or inside the
+ * folder Live makes for its renders beside it, on a regular file
  * that is still the very same file when it is opened and when it is read.
  * The module never decides what a failure means: it reports the facts and the
  * service turns them into its own codes.
@@ -95,6 +97,23 @@ export function captureTempRoot(temp: string | undefined): string | undefined {
   if (typeof temp !== 'string' || !temp) return undefined;
   if (!isAbsolute(temp)) return undefined;
   return resolve(temp);
+}
+
+/** The folder Live names itself for the renders of one run: AudioRender-pid-time-id. */
+const RENDER_FOLDER = /^AudioRender-\d+-[\w-]+$/;
+
+/**
+ * The root a rendered file belongs to. Live 12.4 writes renders to a folder of
+ * its own beside the temp directories of the extensions, not inside the one
+ * of the extension that asked. Any other path stays under the own temp root,
+ * where the caller refuses it.
+ */
+export function renderRootOf(root: string, path: string): string {
+  if (typeof path !== 'string' || !isAbsolute(path)) return root;
+  const folder = dirname(resolve(path));
+  if (!RENDER_FOLDER.test(basename(folder))) return root;
+  const beside = [dirname(root), join(tmpdir(), 'Ableton Extensions')];
+  return beside.some((base) => relative(resolve(base), dirname(folder)) === '') ? folder : root;
 }
 
 /** Open one file for reading, or nothing when the host refuses to open it. */
