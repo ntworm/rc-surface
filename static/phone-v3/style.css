@@ -5374,3 +5374,12 @@ body.automation-mode .xy-pad { cursor:crosshair; }
   /* The MAP strip waits under the bar, whose height is 44 from here up. */
   .map-armed-strip { top: calc(51px + env(safe-area-inset-top)); }
 }
+
+/* ---- PERF: nothing is written under 9px, one edge for the titles ----------
+   The wave, the mode and the rate of a toggle were 7 and 8px on a phone. The
+   three titles of the page (PADS, TOGGLES, UTIL) start at the left edge of
+   their own column. */
+.page-performance .toggle .modulator-wave-label,
+.page-performance .toggle .modulator-mode-label,
+.page-performance .toggle .modulator-rate-readout { font-size: 9px; }
+.page-performance .section-head, .page-performance .perf-toggles > .section-head { justify-content: flex-start; }
