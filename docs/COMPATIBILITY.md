@@ -1,6 +1,6 @@
 # Compatibility
 
-Requirements and current evidence for RC Surface 2.1.1.
+Requirements and current evidence for RC Surface 2.1.2.
 
 ## Live
 

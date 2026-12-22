@@ -1,7 +1,7 @@
 # RC Surface
 
 [![PolyForm Noncommercial](https://img.shields.io/badge/license-PolyForm--Noncommercial-blue.svg)](LICENSE)
-[![v2.1.1](https://img.shields.io/badge/version-2.1.1-blue.svg)](https://github.com/ntworm/rc-surface/releases/tag/v2.1.1)
+[![v2.1.2](https://img.shields.io/badge/version-2.1.2-blue.svg)](https://github.com/ntworm/rc-surface/releases/tag/v2.1.2)
 [![CI](https://github.com/ntworm/rc-surface/actions/workflows/ci.yml/badge.svg)](https://github.com/ntworm/rc-surface/actions/workflows/ci.yml)
 
 **English:** [README.md](README.md) · [landing page](https://ntworm.github.io/rc-surface/)
@@ -18,8 +18,8 @@ O RC Surface é uma extensão para o Ableton Live 12 que serve uma superfície d
 
 ## Início rápido
 
-1. **Download.** Baixe `RC-Surface-2.1.1.ablx` e `RC-Midi-Receiver.amxd` (mais o `RC-Audio-Sender.amxd` opcional) na [versão mais recente](https://github.com/ntworm/rc-surface/releases/latest) e confira os arquivos com o `SHA256SUMS.txt`.
-2. **Instalação.** Dê dois cliques no `RC-Surface-2.1.1.ablx` para instalar no Live (reinicie o Live se ele já estiver aberto) e ative o **RC Surface** em *Options → Preferences → Extensions*.
+1. **Download.** Baixe `RC-Surface-2.1.2.ablx` e `RC-Midi-Receiver.amxd` (mais o `RC-Audio-Sender.amxd` opcional) na [versão mais recente](https://github.com/ntworm/rc-surface/releases/latest) e confira os arquivos com o `SHA256SUMS.txt`.
+2. **Instalação.** Dê dois cliques no `RC-Surface-2.1.2.ablx` para instalar no Live (reinicie o Live se ele já estiver aberto) e ative o **RC Surface** em *Options → Preferences → Extensions*.
 3. **Conexão.** No Live, abra *Extensions → RC Surface → Show panel* e escaneie o QR code com o celular. Instale uma única vez a autoridade certificadora local deste computador, pela página simples na porta HTTPS + 1; a seção **Certificado** da aba **Rede** do painel aponta essa página. Se o celular não abrir a página, use a aba **Rede**: ela mostra o endereço que o QR usa e tem **ACHAR CONFIGURAÇÃO**.
 4. **Controle.** Use as 7 abas da superfície para controlar o Live. Toque em **MAP** no cabeçalho para vincular parâmetros, disparar notas MIDI ou lançar clips.
 
@@ -43,12 +43,15 @@ O RC Surface é uma extensão para o Ableton Live 12 que serve uma superfície d
 | **`AUT`** | Sobreposição de cabeçalho para loops de gesto XY: grave e repita movimentos no `XY 1` e no `XY 2` após contagem `3–2–1`, sincronizados ao Live (`1–5 compassos`) ou livres (`1–30 segundos`). |
 | **`CFG`** | Configure cada pad individualmente (modos A/B/C/D e envelope do Burst no modo D), os moduladores `T1`–`T8` e o comportamento Estático/Física independente de cada XY (atrito, quique, velocidade e rastro). |
 
-## O que há de novo na 2.1.1
+## O que há de novo na 2.1.2
 
-- **Certificado local nos betas do Live.** A autoridade certificadora local passa a usar `node:crypto` `webcrypto` porque o host de extensões dos betas do Live 12.4 não tem `crypto` global, restaurando a seção **Certificado** e a página de instalação no painel.
-- **Cópia em um clique.** Copie qualquer endereço do painel Live (QR, rede, certificado, links Open e admin) em um clique; `CERT` mostra `Local CA` quando a página de instalação existe.
+- **Abrir a página não mexe mais no Live.** Carregar ou recarregar a página do celular podia mandar os faders e knobs mapeados para a posição padrão. Agora a página mostra os valores do Live e espera a sua mão.
+- **O mapeamento fica com o Set e com a faixa.** Um Set nunca mapeado abre sem o mapeamento de outro. Insira, mova ou apague faixas e devices: o controle segue o que você mapeou e para quando ele some.
+- **O celular volta mais rápido.** Depois que a tela dorme, uma conexão morta é trocada em cerca de 4 segundos, não em 29. Uma aba antiga não toma mais o controle da nova.
+- **RC Surface na tela inicial.** Adicione a página à tela inicial e ela abre na horizontal, sem a barra do navegador.
+- **Pular para um locator.** Mapeie um pad para um locator do Arrangement e pule até ele com um toque.
 
-Veja a [versão 2.1.1](https://github.com/ntworm/rc-surface/releases/tag/v2.1.1) para os arquivos e as notas completas.
+Veja a [versão 2.1.2](https://github.com/ntworm/rc-surface/releases/tag/v2.1.2) para os arquivos e as notas completas.
 
 ## O que há de novo na 2.1.0
 

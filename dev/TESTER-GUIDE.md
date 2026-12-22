@@ -1,6 +1,6 @@
 # Tester Guide
 
-Current local preparation: RC Surface 2.1.1. The older kit sections are dated
+Current local preparation: RC Surface 2.1.2. The older kit sections are dated
 history, including the rename migrator; they are not a 2.0 upgrade procedure.
 
 ## Local 2.1.x checks — physical Mac acceptance pending

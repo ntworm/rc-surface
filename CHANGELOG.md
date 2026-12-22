@@ -1,5 +1,21 @@
 # Changelog
 
+## 2.1.2 — 2026-12-22
+
+- Opening the page no longer moves Live. Loading or reloading the phone page could send every mapped fader and knob to its default position. The page now shows the values of Live and waits for your hand.
+- A mapping stays with its Set and its track. A Set you never mapped opens without the mappings of another one. Insert, move or delete tracks and devices: the control follows what you mapped, and stops when it is gone.
+- The phone comes back faster. After the screen sleeps, a dead connection is replaced in about 4 seconds instead of 29. An old tab no longer takes control from the new one.
+- RC Surface on the home screen. Add the page to the home screen and it opens in landscape, without the browser bar.
+- Jump to Cue. Map a pad to a locator of the Arrangement and jump there with a tap.
+- Two quick drags on a fader or knob no longer count as a double tap, which reset it.
+- Changing the pad mode, or SYNC and FREE, no longer sends the parameter of a stopped modulator to zero. A pad you are holding is released.
+- A snapshot stores and recalls the real values of Live, tempo included, and does not press momentary pads.
+- With FREE chosen, AUT records an XY while Live is stopped. PERF OFF stops the AUT loops that are playing.
+- Turning the microphone on is no longer read as a hit. A refused microphone leaves AUD off, and a camera that never answers says so.
+- When Live refuses to remove a mapping, the phone keeps showing it.
+- The Network tab names a phone hotspot and can install the firewall rule.
+- Preserve 2.1 mappings, presets and projects; the companion Max devices are unchanged. Physical Mac/Live recording acceptance remains pending.
+
 ## 2.1.1 — 2026-11-20
 
 - Build the local certificate authority with `node:crypto` `webcrypto` because Live 12.4 betas' extension host has no global `crypto`, so 2.1.0 fell back to a self-signed certificate and hid the Certificate section in the panel.
