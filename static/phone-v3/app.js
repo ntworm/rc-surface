@@ -3276,7 +3276,18 @@
       window.actionControls = msg.actionControls;
     }
   }
-  window.RCSurface.initSession({
+  // The controls take their first position on DOMContentLoaded, and that
+  // position is announced like a touch. A session opened before it, while the
+  // last scripts still travel, would write those defaults over every mapped
+  // parameter and miss the values of the hello. The controls come first.
+  function startSession(options) {
+    if (document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', () => window.RCSurface.initSession(options), { once: true });
+    } else {
+      window.RCSurface.initSession(options);
+    }
+  }
+  startSession({
     onMessage: (msg) => {
       // The onMessage handler in session.js delivers only post-hello/post-pong messages.
       // For the phone client, session.js already handled hello (clientId persist + status).
