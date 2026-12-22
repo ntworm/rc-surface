@@ -312,6 +312,21 @@
     return response;
   }
 
+  // The host decides: a refused removal keeps the mapping on the phone, so the
+  // screen never shows a control as free while the host still drives it.
+  async function removeMappingKeys(key, legacyKey, forget) {
+    const first = await command('removeMapping', { control: key });
+    const second = legacyKey && legacyKey !== key
+      ? await command('removeMapping', { control: legacyKey }) : null;
+    const refused = [first, second].find((response) => response && response.ok === false);
+    if (refused) {
+      setStatus(refused.error || T('map.removeFailed', 'Could not remove the mapping'), 'error');
+      return false;
+    }
+    forget();
+    return true;
+  }
+
   async function removeMobileMappingTarget(index) {
     if (!state.selectedControl) return;
     const key = mappingKey(state.selectedControl);
@@ -319,11 +334,12 @@
     targets.splice(index, 1);
     if (targets.length === 0) {
       const legacyKey = legacyMappingKey(state.selectedControl);
-      delete state.currentMappings[key];
-      delete state.currentMappings[state.selectedControl];
-      if (legacyKey) delete state.currentMappings[legacyKey];
-      await command('removeMapping', { control: key });
-      if (legacyKey && legacyKey !== key) await command('removeMapping', { control: legacyKey });
+      const control = state.selectedControl;
+      await removeMappingKeys(key, legacyKey, () => {
+        delete state.currentMappings[key];
+        delete state.currentMappings[control];
+        if (legacyKey) delete state.currentMappings[legacyKey];
+      });
       renderAll();
       return;
     }
@@ -334,11 +350,12 @@
     if (!state.selectedControl) return;
     const key = mappingKey(state.selectedControl);
     const legacyKey = legacyMappingKey(state.selectedControl);
-    delete state.currentMappings[key];
-    delete state.currentMappings[state.selectedControl];
-    if (legacyKey) delete state.currentMappings[legacyKey];
-    await command('removeMapping', { control: key });
-    if (legacyKey && legacyKey !== key) await command('removeMapping', { control: legacyKey });
+    const control = state.selectedControl;
+    await removeMappingKeys(key, legacyKey, () => {
+      delete state.currentMappings[key];
+      delete state.currentMappings[control];
+      if (legacyKey) delete state.currentMappings[legacyKey];
+    });
     renderAll();
   }
 
@@ -368,11 +385,12 @@
       const key = mappingKey(control);
       const legacyKey = legacyMappingKey(control);
       if (state.currentMappings[key] || state.currentMappings[control] || (legacyKey && state.currentMappings[legacyKey])) {
-        delete state.currentMappings[key];
-        delete state.currentMappings[control];
-        if (legacyKey) delete state.currentMappings[legacyKey];
-        await command('removeMapping', { control: key });
-        if (legacyKey && legacyKey !== key) await command('removeMapping', { control: legacyKey });
+        const removed = await removeMappingKeys(key, legacyKey, () => {
+          delete state.currentMappings[key];
+          delete state.currentMappings[control];
+          if (legacyKey) delete state.currentMappings[legacyKey];
+        });
+        if (!removed) break;
       }
     }
     renderAll();

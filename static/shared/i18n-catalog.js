@@ -266,6 +266,7 @@
     'settings.grace': {en:'Tracking tolerance','pt-BR':'Tolerância do tracking'},
     'map.saveFailed': {en: 'Failed to save mapping target.', 'pt-BR': 'Não foi possível salvar o alvo do mapeamento.'},
     'map.clearFailed': {en: 'Could not clear mappings', 'pt-BR': 'Não foi possível limpar os mapeamentos'},
+    'map.removeFailed': {en: 'Could not remove the mapping', 'pt-BR': 'Não foi possível remover o mapeamento'},
     'map.cleared': {en: 'All mappings cleared.', 'pt-BR': 'Todos os mapeamentos limpos.'},
     'map.replaceFailed': {en: 'Failed to replace existing mapping.', 'pt-BR': 'Não foi possível substituir o mapeamento existente.'},
     'map.presetSaveFailed': {en: 'Could not save preset', 'pt-BR': 'Não foi possível salvar o preset'},

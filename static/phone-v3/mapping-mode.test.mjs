@@ -1090,3 +1090,20 @@ test('MAP vision sensor filter sliders set --range-progress on render and input'
   const pct2 = parseFloat(input.style.getPropertyValue('--range-progress'));
   assert.ok(Math.abs(pct2 - 100) < 0.1, `expected 100, got ${pct2}`);
 });
+
+test('a removeMapping the host refuses keeps the mapping on the phone', async () => {
+  const refusing = (cmd, args, cb) => {
+    if (cmd === 'removeMapping') { cb({ ok: false, error: 'Not connected to server' }); return true; }
+    if (cmd === 'getMappings') { cb({ ok: true, result: { mappings: { 'pad-1': [{ type: 'tempo' }] } } }); return true; }
+    cb({ ok: true, result: { targets: [], clients: [], presets: [], current: '', report: {}, clientState: {} } });
+    return true;
+  };
+  for (const action of ['clearSelectedMobileControl', 'removeMobileMappingTarget']) {
+    const { context } = loadMappingMode({ sendPhoneCommand: refusing });
+    await context.window.openMobileMappingMode();
+    context.window.mobileMappingState.selectedControl = 'pad-1';
+    assert.ok(context.window.mobileMappingState.currentMappings['pad-1'], 'the fixture maps pad-1');
+    await context.window[action](0);
+    assert.ok(context.window.mobileMappingState.currentMappings['pad-1'], `${action} must not forget a mapping the host still has`);
+  }
+});
