@@ -8,6 +8,7 @@
 import * as esbuild from "esbuild";
 import * as fs from "node:fs";
 import * as path from "node:path";
+import { hostScope } from "./scripts/host-scope.mjs";
 
 const manifest = JSON.parse(fs.readFileSync("manifest.json", "utf8"));
 const production = process.argv.includes("--production");
@@ -104,6 +105,7 @@ function syncToAppData() {
 if (watch) {
   const ctx = await esbuild.context({
     entryPoints: ["src/extension.ts"],
+    ...hostScope,
     outfile: manifest.entry,
     bundle: true,
     format: "cjs",
@@ -144,6 +146,7 @@ if (watch) {
   }
   await esbuild.build({
     entryPoints: ["src/extension.ts"],
+    ...hostScope,
     outfile: manifest.entry,
     bundle: true,
     format: "cjs",
