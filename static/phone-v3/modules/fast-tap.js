@@ -30,20 +30,30 @@
     // release of that finger produces is dropped wherever it lands: the press
     // may have opened a panel under the finger, and that click would otherwise
     // press what the panel shows there. The entry lives while the finger is
-    // down, however long, and a short moment after it leaves.
+    // down, however long, and a short moment after it leaves. A browser that
+    // does not say which finger a click belongs to (Safari) is answered by
+    // the place: a click is the release of the finger that pressed there.
     const armed = new Map();
-    const expire = (now) => { for (const [id, until] of armed) if (until < now) armed.delete(id); };
+    const expire = (now) => { for (const [id, press] of armed) if (press.until < now) armed.delete(id); };
+    const NEAR = 48;
+    const pressedAt = (event) => {
+      for (const [id, press] of armed) {
+        if (Math.hypot(event.clientX - press.x, event.clientY - press.y) <= NEAR) return id;
+      }
+      return undefined;
+    };
 
     doc.addEventListener('pointerdown', (event) => {
       if (event.pointerType !== 'touch') return;
       expire(event.timeStamp);
       const key = event.target?.closest?.(FAST);
       if (!key || key.disabled) return;
-      armed.set(event.pointerId, Infinity);
+      armed.set(event.pointerId, { until: Infinity, x: event.clientX, y: event.clientY });
       key.click();
     }, true);
     doc.addEventListener('pointerup', (event) => {
-      if (armed.has(event.pointerId)) armed.set(event.pointerId, event.timeStamp + AFTER_RELEASE_MS);
+      const press = armed.get(event.pointerId);
+      if (press) press.until = event.timeStamp + AFTER_RELEASE_MS;
     }, true);
     doc.addEventListener('pointercancel', (event) => { armed.delete(event.pointerId); }, true);
     doc.addEventListener('click', (event) => {
@@ -52,7 +62,7 @@
       if (event.detail === 0 || (event.pointerType && event.pointerType !== 'touch')) return;
       expire(event.timeStamp);
       const known = typeof event.pointerId === 'number' && event.pointerId > 0;
-      const id = known ? event.pointerId : armed.keys().next().value;
+      const id = known ? event.pointerId : pressedAt(event);
       if (id === undefined || !armed.has(id)) return;
       armed.delete(id);
       event.stopImmediatePropagation();

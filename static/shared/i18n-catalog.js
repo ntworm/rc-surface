@@ -360,6 +360,7 @@
     // ── shell ────────────────────────────────────────────────────────────
     'app.title': { en: 'RC Surface 2.0', 'pt-BR': 'RC Surface 2.0' },
     'app.pages': { en: 'Pages', 'pt-BR': 'Páginas' },
+    'app.sources': { en: 'Source', 'pt-BR': 'Fonte' },
     'app.rotate': {
       en: 'Rotate your phone to landscape',
       'pt-BR': 'Vire o celular na horizontal',
