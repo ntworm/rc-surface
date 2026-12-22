@@ -358,6 +358,9 @@ export function updateHostModulator(clientId: string, payload: Record<string, an
       startHostModulatorLoop();
       return;
     }
+    // The phone announces all eight slots on a mode or SYNC/FREE change. One that is not running here
+    // moved nothing, so there is nothing to park: a write would drop its parameter to the resting value.
+    if (!existing) return;
     hostModulators.delete(key);
     void applyHostGeneratedControl(clientId, name, 0, Date.now(), true);
     maybeStopHostModulatorLoop();

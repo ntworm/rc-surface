@@ -655,8 +655,13 @@
     'sync.internal': { en: 'Free / Internal', 'pt-BR': 'Free / Interno' },
     'sync.lfoConfig': { en: 'LFO CONFIG', 'pt-BR': 'CONFIG DE LFO' },
     'sync.lfoBandwidth': {
+<<<<<<< ours
       en: 'Measured fallback ceilings: sine 4 Hz, triangle 3 Hz, ramps 3 Hz, square 12 Hz (rule `maxHz = floor(effectiveCeiling / minPointsPerCycle)`; `effectiveCeiling ≈ 50 writes/s`, write-ceiling task P04 pending). FREE is continuous; SYNC stays rhythmic within the shape ceiling. Live fidelity still needs testing.',
       'pt-BR': 'Tetos medidos (fallback): senoide 4 Hz, triângulo 3 Hz, rampas 3 Hz, quadrada 12 Hz (regra `maxHz = floor(teto_efetivo / minPontosPorCiclo)`; `teto_efetivo ≈ 50 escritas/s`, write-ceiling P04 pendente). FREE é contínuo; SYNC mantém o ritmo dentro do teto da forma. Fidelidade no Live ainda precisa de teste.',
+=======
+      en: 'Fastest clean rate per shape: sine 4 Hz, triangle 3 Hz, ramps 3 Hz, square 12 Hz. FREE is continuous; SYNC stays rhythmic within the shape ceiling.',
+      'pt-BR': 'Taxa máxima limpa por forma: senoide 4 Hz, triângulo 3 Hz, rampas 3 Hz, quadrada 12 Hz. FREE é contínuo; SYNC mantém o ritmo dentro do teto da forma.',
+>>>>>>> theirs
     },
     'sync.pulseConfig': { en: 'SQUARE CONFIG', 'pt-BR': 'CONFIG DE SQUARE' },
     'sync.burstConfig': { en: 'BURST CONFIG (PAD MODE D)', 'pt-BR': 'CONFIG DE BURST (PAD MODO D)' },

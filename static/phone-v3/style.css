@@ -301,6 +301,10 @@ html[lang="pt-BR"] .rec-header-click { width: 140px; }
   text-overflow: ellipsis;
   white-space: nowrap;
 }
+/* While the connection is being made the box has no text. It keeps the
+   height of one line all the same: an empty box fell to 6 px and moved
+   6.5 px down, so the header jumped at every reconnection. */
+.status.status-empty::before { content: "\00a0"; }
 .status:active {
   background: #2d2d30;
   border-color: #444446;
