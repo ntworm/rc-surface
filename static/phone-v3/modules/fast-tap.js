@@ -23,26 +23,38 @@
     '#btn-header-prev', '#btn-header-play', '#btn-header-next',
     '#btn-trn-mode', '#btn-map-mode', '#btn-aut-mode', '#btn-cfg-mode', '#btn-sync-mode',
   ].join(',');
-  const SWALLOW_MS = 800;
+  const AFTER_RELEASE_MS = 400;
 
   function setupFastTap(doc) {
-    // The click that the release of a fast press produces. It is dropped
-    // wherever it lands: the press may have opened a panel under the finger,
-    // and that click would otherwise press what the panel shows there.
-    let dropClickUntil = 0;
+    // One entry per finger that ran a key on its press. The click that the
+    // release of that finger produces is dropped wherever it lands: the press
+    // may have opened a panel under the finger, and that click would otherwise
+    // press what the panel shows there. The entry lives while the finger is
+    // down, however long, and a short moment after it leaves.
+    const armed = new Map();
+    const expire = (now) => { for (const [id, until] of armed) if (until < now) armed.delete(id); };
+
     doc.addEventListener('pointerdown', (event) => {
-      if (event.pointerType !== 'touch' || !event.isPrimary) return;
-      dropClickUntil = 0;
+      if (event.pointerType !== 'touch') return;
+      expire(event.timeStamp);
       const key = event.target?.closest?.(FAST);
       if (!key || key.disabled) return;
-      dropClickUntil = event.timeStamp + SWALLOW_MS;
+      armed.set(event.pointerId, Infinity);
       key.click();
     }, true);
+    doc.addEventListener('pointerup', (event) => {
+      if (armed.has(event.pointerId)) armed.set(event.pointerId, event.timeStamp + AFTER_RELEASE_MS);
+    }, true);
+    doc.addEventListener('pointercancel', (event) => { armed.delete(event.pointerId); }, true);
     doc.addEventListener('click', (event) => {
-      if (!event.isTrusted || !dropClickUntil) return;
-      const live = event.timeStamp <= dropClickUntil;
-      dropClickUntil = 0;
-      if (!live) return;
+      if (!event.isTrusted || !armed.size) return;
+      // A key of the keyboard and a mouse are never the release of a finger.
+      if (event.detail === 0 || (event.pointerType && event.pointerType !== 'touch')) return;
+      expire(event.timeStamp);
+      const known = typeof event.pointerId === 'number' && event.pointerId > 0;
+      const id = known ? event.pointerId : armed.keys().next().value;
+      if (id === undefined || !armed.has(id)) return;
+      armed.delete(id);
       event.stopImmediatePropagation();
       event.preventDefault();
     }, true);

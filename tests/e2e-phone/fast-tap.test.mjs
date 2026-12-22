@@ -78,4 +78,41 @@ for (const model of ['s25', 'iphone']) {
       assert.equal(await phone.page.locator('#btn-trn-play').isVisible(), true, 'the transport panel closed at the release');
     } finally { await phone.close(); }
   });
+
+  test(`${model}: a key held for a long time still runs once`, async () => {
+    const phone = await openPhone(browser, model);
+    try {
+      const touch = await finger(phone.page);
+      const mode = () => phone.page.evaluate(() => window.syncMode);
+      const before = await mode();
+      await touch.down('#btn-sync-mode');
+      await phone.page.waitForTimeout(1100);
+      await touch.up();
+      await phone.page.waitForTimeout(150);
+      assert.notEqual(await mode(), before, 'the long press ran the key twice');
+    } finally { await phone.close(); }
+  });
+
+  test(`${model}: a second finger reaches the top bar while a pad is held`, async () => {
+    const phone = await openPhone(browser, model);
+    try {
+      await phone.page.evaluate(() => window.showPhonePage('performance'));
+      const cdp = await phone.page.context().newCDPSession(phone.page);
+      const centre = async (selector) => {
+        const box = await phone.page.locator(selector).boundingBox();
+        return { x: box.x + box.width / 2, y: box.y + box.height / 2 };
+      };
+      const pad = { ...await centre('.pad[data-name="pad-1"]'), id: 1 };
+      const key = { ...await centre('#btn-sync-mode'), id: 2 };
+      const before = await phone.page.evaluate(() => window.syncMode);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pad] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [pad, key] });
+      assert.notEqual(await phone.page.evaluate(() => window.syncMode), before, 'the key did not answer the second finger');
+      const pressed = await phone.page.evaluate(() => window.syncMode);
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [pad] });
+      await cdp.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+      await phone.page.waitForTimeout(150);
+      assert.equal(await phone.page.evaluate(() => window.syncMode), pressed);
+    } finally { await phone.close(); }
+  });
 }
