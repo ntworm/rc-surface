@@ -1438,7 +1438,8 @@ body{
 
 /* Language selector. Sits in the tab bar because the panel is where the
    setting lives: the phone follows, and never offers its own. */
-.lang-select { margin-left: auto; display: inline-flex; gap: 2px; align-items: center; }
+#open-manual { margin-left: auto; align-self: center; text-decoration: none; flex: none; }
+.lang-select { margin-left: 6px; display: inline-flex; gap: 2px; align-items: center; }
 .lang-btn {
   min-width: 30px; padding: 3px 7px; cursor: pointer;
   border: 1px solid var(--border, #333); background: var(--surface-soft, #1c1c1c);

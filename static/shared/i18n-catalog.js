@@ -867,6 +867,11 @@
       'pt-BR': '{names} com firewall próprio ativo. Se o celular não abrir, libere o node.exe do Live nele.',
     },
     'panel.performance': { en: 'Performance', 'pt-BR': 'Performance' },
+    'panel.manual': { en: 'Manual', 'pt-BR': 'Manual' },
+    'panel.manualUrl': {
+      en: 'https://ntworm.github.io/rc-surface/manual/',
+      'pt-BR': 'https://ntworm.github.io/rc-surface/manual/pt-br.html',
+    },
     'panel.open': { en: 'Open', 'pt-BR': 'Abrir' },
     'panel.perfStatus': { en: 'Performance Status', 'pt-BR': 'Status da performance' },
     'panel.connectedClient': { en: 'Connected Client', 'pt-BR': 'Cliente conectado' },
