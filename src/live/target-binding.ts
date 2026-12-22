@@ -33,29 +33,36 @@ function tieOf(item: any): Tie | null {
  * moved, reads one item. Undo brings an item back under a new handle: a single
  * item with the name is taken as the one that returned.
  */
-function positionOf(list: any, index: number, tie: Tie): number {
-  if (tieOf(list?.[index])?.id === tie.id) return index;
-  const ties = Array.from((list ?? []) as Iterable<any>, tieOf);
+function positionOf(list: readonly any[], index: number, tie: Tie): number {
+  if (tieOf(list[index])?.id === tie.id) return index;
+  const ties = Array.from(list, tieOf);
   const moved = ties.findIndex((item) => item?.id === tie.id);
   if (moved >= 0) return moved;
   const named = ties.filter((item) => item?.name === tie.name);
   return named.length === 1 ? ties.indexOf(named[0]!) : -1;
 }
 
+function trackList(song: any, target: BindableTarget): readonly any[] {
+  return (target.trackKind === "return" ? song?.returnTracks : song?.tracks) ?? [];
+}
+
+/** The first look at a target: its position is right by definition. */
+function bindTrack(target: BindableTarget, track: any): any | undefined {
+  const tie = tieOf(track);
+  if (tie) bindings.set(target, { track: tie, device: null, lost: false });
+  return track;
+}
+
 /** The track a target was mapped to, or undefined when it left the Set. */
 export function boundTrack(song: any, target: BindableTarget): any | undefined {
   if (target.trackKind === "main") return song?.mainTrack;
-  const list = target.trackKind === "return" ? song?.returnTracks : song?.tracks;
+  const list = trackList(song, target);
   const index = target.trackIndex ?? 0;
   const binding = bindings.get(target);
-  if (!binding) {
-    const track = tieOf(list?.[index]);
-    if (track) bindings.set(target, { track, device: null, lost: false });
-    return list?.[index];
-  }
+  if (!binding) return bindTrack(target, list[index]);
   const position = positionOf(list, index, binding.track);
   binding.lost = position < 0;
-  if (position < 0) return undefined;
+  if (binding.lost) return undefined;
   if (position !== index) target.trackIndex = position;
   binding.track = tieOf(list[position]) ?? binding.track;
   return list[position];
@@ -63,21 +70,20 @@ export function boundTrack(song: any, target: BindableTarget): any | undefined {
 
 /** The device a target was mapped to, or undefined when it left its track. */
 export function boundDevice(track: any, target: BindableTarget): any | undefined {
+  const list: readonly any[] = track?.devices ?? [];
   const index = target.deviceIndex ?? 0;
   const binding = bindings.get(target);
-  if (!binding?.device) {
-    const device = tieOf(track?.devices?.[index]);
-    if (binding && device) binding.device = device;
-    return track?.devices?.[index];
-  }
-  const position = positionOf(track?.devices, index, binding.device);
+  if (!binding) return list[index];
+  binding.device ??= tieOf(list[index]);
+  if (!binding.device) return list[index];
+  const position = positionOf(list, index, binding.device);
   if (position < 0) {
     binding.lost = true;
     return undefined;
   }
   if (position !== index) target.deviceIndex = position;
-  binding.device = tieOf(track.devices[position]) ?? binding.device;
-  return track.devices[position];
+  binding.device = tieOf(list[position]) ?? binding.device;
+  return list[position];
 }
 
 /** Ties a target now, or moves its indexes to where its track and device are. */

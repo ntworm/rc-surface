@@ -383,6 +383,11 @@
       "count": 14
     }
   },
+  "static/phone-v3/aud-denied-mic-off.test.mjs": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
   "static/phone-v3/audio-descriptor-worklet.js": {
     "complexity": {
       "count": 1
@@ -432,7 +437,7 @@
   },
   "static/phone-v3/audio-timeline.js": {
     "complexity": {
-      "count": 3
+      "count": 4
     },
     "max-lines-per-function": {
       "count": 1
@@ -616,7 +621,7 @@
   },
   "static/phone-v3/modules/session.js": {
     "complexity": {
-      "count": 2
+      "count": 3
     },
     "max-lines-per-function": {
       "count": 1
@@ -632,7 +637,7 @@
   },
   "static/phone-v3/modules/snapshots.js": {
     "complexity": {
-      "count": 1
+      "count": 3
     }
   },
   "static/phone-v3/modules/transport.js": {
@@ -692,6 +697,11 @@
       "count": 1
     }
   },
+  "static/phone-v3/sns-calibration-survives-hide.test.mjs": {
+    "max-lines-per-function": {
+      "count": 1
+    }
+  },
   "static/phone-v3/stage-mode-controller.js": {
     "complexity": {
       "count": 2
@@ -716,6 +726,11 @@
   "static/phone-v3/trigger-note-editor.test.mjs": {
     "max-lines-per-function": {
       "count": 2
+    }
+  },
+  "static/phone-v3/vid-hidden-page-loss.test.mjs": {
+    "max-lines-per-function": {
+      "count": 1
     }
   },
   "static/phone-v3/vision-control-state.js": {
@@ -743,7 +758,7 @@
   },
   "static/phone-v3/vision-processor.js": {
     "complexity": {
-      "count": 14
+      "count": 15
     },
     "max-lines": {
       "count": 1

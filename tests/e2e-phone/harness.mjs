@@ -62,38 +62,42 @@ export const values = {};
 function resetValues() {
   Object.assign(values, { playing: false, record: false, position: 0, click: false, loop: false, loopStart: 0, loopLength: 4,
     punchIn: false, punchOut: false, overdub: false, backToArranger: false, sessionRecord: false, numerator: 4, denominator: 4, tempo: 120,
-    muted: false, silent: false });
+    silent: false, delayMs: 0 });
 }
 const push = (address, list) => oscTransport.handleIncoming(oscCodec.fromBuffer(oscCodec.toBuffer({ address,
   args: list.map((value) => ({ type: typeof value === 'boolean' ? (value ? 'true' : 'false') : typeof value === 'string' ? 'string'
     : Number.isInteger(value) ? 'integer' : 'float', value })) })));
+// What a write does, and what each question is answered with.
+const writes = {
+  [REC.setRecordMode]: (v) => { values.record = v === 1; },
+  [REC.setMetronome]: (v) => { values.click = v === 1; },
+  [CMD.startPlaying]: () => { values.playing = true; },
+  [CMD.stopPlaying]: () => { values.playing = false; },
+};
+const answers = {
+  [GET.isPlaying]: () => values.playing, [REC.getRecordMode]: () => values.record,
+  [GET.currentSongTime]: () => values.position, [GET.metronome]: () => values.click,
+  [REC_LOOP.getStart]: () => values.loopStart, [REC_LOOP.getLength]: () => values.loopLength,
+  [REC_PREFLIGHT.signatureNumerator]: () => values.numerator, [REC_PREFLIGHT.signatureDenominator]: () => values.denominator,
+  [GET.tempo]: () => values.tempo,
+};
+for (const key of ['loop', 'punchIn', 'punchOut', 'overdub', 'backToArranger', 'sessionRecord']) answers[REC_PREFLIGHT[key]] = () => values[key];
+const trackAnswers = {
+  [REC_PREFLIGHT.trackArm]: (t) => t.arm, [REC_PREFLIGHT.trackSolo]: (t) => t.solo, [REC_PREFLIGHT.trackMute]: (t) => t.mute,
+  [REC_PREFLIGHT.trackCanArm]: (t) => t.canArm, [REC_PREFLIGHT.trackMonitor]: () => 1,
+};
+function answerOf(address, index) {
+  if (address === CLIP.getTrackNames) return live.song.tracks.map((t) => t.name);
+  if (answers[address]) return [answers[address]()];
+  const asked = live.song.tracks[index];
+  return asked && trackAnswers[address] ? [index, trackAnswers[address](asked)] : null;
+}
 function respond(address, args) {
   if (values.silent) return;                    // Live too busy to answer anything
-  if (address === REC.setRecordMode) values.record = args[0].value === 1;
-  if (address === REC.setMetronome) values.click = args[0].value === 1;
-  if (address === CMD.startPlaying) values.playing = true;
-  if (address === CMD.stopPlaying) values.playing = false;
-  let r;
-  if (address === GET.isPlaying) r = [values.playing];
-  if (address === REC.getRecordMode) r = [values.record];
-  if (address === GET.currentSongTime) r = [values.position];
-  if (address === GET.metronome) r = [values.click];
-  if (address === REC_LOOP.getStart) r = [values.loopStart];
-  if (address === REC_LOOP.getLength) r = [values.loopLength];
-  if (address === CLIP.getTrackNames) r = live.song.tracks.map((t) => t.name);
-  if (address === REC_PREFLIGHT.signatureNumerator) r = [values.numerator];
-  if (address === REC_PREFLIGHT.signatureDenominator) r = [values.denominator];
-  if (address === GET.tempo) r = [values.tempo];
-  for (const key of ['loop', 'punchIn', 'punchOut', 'overdub', 'backToArranger', 'sessionRecord']) if (address === REC_PREFLIGHT[key]) r = [values[key]];
-  const i = args[0]?.value, t = live.song.tracks[i];
-  if (t) {
-    if (address === REC_PREFLIGHT.trackArm) r = [i, t.arm];
-    if (address === REC_PREFLIGHT.trackSolo) r = [i, t.solo];
-    if (address === REC_PREFLIGHT.trackMute) r = [i, t.mute];
-    if (address === REC_PREFLIGHT.trackCanArm) r = [i, t.canArm];
-    if (address === REC_PREFLIGHT.trackMonitor) r = [i, 1];
-  }
-  if (r) queueMicrotask(() => push(address, r));
+  const value = args[0]?.value;
+  writes[address]?.(value);
+  const answer = answerOf(address, value);
+  if (answer) setTimeout(() => push(address, answer), values.delayMs);
 }
 
 export async function startHost() {
