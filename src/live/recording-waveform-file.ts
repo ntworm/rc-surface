@@ -116,6 +116,12 @@ export function renderRootOf(root: string, path: string): string {
   return beside.some((base) => relative(resolve(base), dirname(folder)) === '') ? folder : root;
 }
 
+/** The physical render folder, or an empty path when the folder is a link or a junction. */
+export async function realRenderRoot(root: string): Promise<string> {
+  const [real, parent] = await Promise.all([realpathOf(root), realpathOf(dirname(root))]);
+  return real !== undefined && parent !== undefined && real === join(parent, basename(root)) ? real : '';
+}
+
 /** Open one file for reading, or nothing when the host refuses to open it. */
 export async function openSafely(
   opener: (path: string) => Promise<WaveformFileHandle>,

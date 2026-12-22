@@ -13,6 +13,7 @@ import {
   isOwnTempRoot,
   isPathUnchanged,
   locateOwnFile,
+  realRenderRoot,
   renderRootOf,
   openNodeFile,
   openSafely,
@@ -319,7 +320,7 @@ export class RecordingWaveform {
   /** The rendered file, inside the own temp root or the render folder of Live. */
   private async ownRenderedFile(tempRoot: string, tempReal: string, path: string): Promise<OwnedWaveformFile> {
     const root = renderRootOf(tempRoot, path);
-    const rootReal = root === tempRoot ? tempReal : await realpathOf(root) ?? '';
+    const rootReal = root === tempRoot ? tempReal : await realRenderRoot(root);
     const location = await locateOwnFile(root, rootReal, path);
     const currentRoot = () => captureTempRoot(this.deps.getTempDirectory()) === tempRoot ? root : undefined;
     return { root, rootReal, currentRoot, location, canRemove: location !== undefined };

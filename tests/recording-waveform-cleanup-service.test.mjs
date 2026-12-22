@@ -2,7 +2,7 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 // Source: https://github.com/ntworm/rc-surface
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, realpath, rm, stat, unlink, writeFile } from 'node:fs/promises';
+import { mkdir, mkdtemp, realpath, rm, stat, symlink, unlink, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import test from 'node:test';
@@ -317,5 +317,18 @@ test('a file in any other folder beside the own temp directory is refused and ke
       await assert.rejects(service.get(REQUEST, CONTEXT), /REC:WAVEFORM_FILE/);
       assert.equal(await exists(file), true);
     }
+  } finally { await removeRoot(base); }
+});
+
+test('a render folder that is a junction to another place is refused and its file kept', async () => {
+  const base = await makeRoot();
+  try {
+    const own = path.join(base, 'worm.rc-surface'), target = path.join(base, 'private');
+    const link = path.join(base, 'AudioRender-1-20261222T112115-abc');
+    await mkdir(own); await mkdir(target); await symlink(target, link, 'junction');
+    const kept = await writeWav(target);
+    const { service } = makeService(own, { file: path.join(link, 'rendered.wav') });
+    await assert.rejects(service.get(REQUEST, CONTEXT), /REC:WAVEFORM/);
+    assert.equal(await exists(kept), true);
   } finally { await removeRoot(base); }
 });
