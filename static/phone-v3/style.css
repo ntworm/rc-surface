@@ -5383,3 +5383,16 @@ body.automation-mode .xy-pad { cursor:crosshair; }
 .page-performance .toggle .modulator-mode-label,
 .page-performance .toggle .modulator-rate-readout { font-size: 9px; }
 .page-performance .section-head, .page-performance .perf-toggles > .section-head { justify-content: flex-start; }
+
+/* ---- AUD: nothing is written under 9px ------------------------------------
+   The level reading, the window, the clock, the views of the graph, its
+   status and its legend were 7 and 8px on a phone. The head of the graph
+   keeps its three parts on one line. */
+.page-audio #lbl-audio-rms,
+.page-audio .audio-window-control .audio-analysis-control-head > b,
+.page-audio .audio-window-control .audio-analysis-control-head > output,
+.page-audio .audio-controls-clock,
+.page-audio .audio-graph-views > button,
+.page-audio #audio-timeline-status,
+.page-audio .audio-timeline-legend > button { font-size: 9px; }
+.page-audio .audio-timeline-head { align-items: center; }
