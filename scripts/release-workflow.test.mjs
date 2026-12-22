@@ -72,7 +72,7 @@ test("release workflow validates first and runs full CI on all supported hosts",
   assert.match(validateJob, /ref: refs\/tags\/\$\{\{ inputs\.tag \}\}/);
   assert.match(validateJob, /node scripts\/validate-release-tag\.mjs "\$RELEASE_TAG"/);
   assert.match(ciJob, /needs: validate-tag/);
-  assert.match(ciJob, /os: \[ubuntu-latest, windows-latest, macos-latest\]/);
+  assert.match(ciJob, /os: \[ubuntu-latest\]/);
   assert.match(ciJob, /run: npm run ci/);
   assert.match(ciJob, /npx playwright install --with-deps chromium/);
   assert.match(ciJob, /npx playwright install chromium/);

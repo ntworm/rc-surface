@@ -258,6 +258,8 @@ pre{font-family:var(--mono);white-space:pre}
 .mast > span:first-child{border-left:0;padding-left:0;color:var(--amber)}
 .mast .grow{flex:1 1 auto;min-width:0;border-left:0}
 .mast b{font-weight:normal;color:var(--ink)}
+.mast .brand{font-size:15px;letter-spacing:.06em;line-height:16px}
+.mast .brand img{width:2.1134cap;height:1.6907cap;vertical-align:-.3454cap;margin-right:.32em}
 
 /* ================= nav ================= */
 .nav{display:flex;flex-wrap:wrap;align-items:stretch}
@@ -597,7 +599,9 @@ h1{
   color:var(--ink);margin-bottom:20px;letter-spacing:-.01em;
 }
 
-h1 .rc{background:var(--amber);color:var(--black)}
+h1 .rc{display:inline-block;width:1.55em;height:1.24em;overflow:hidden;vertical-align:-.26em;margin-right:-.34em;
+  background:url("rc-mark.svg") center/contain no-repeat;color:transparent}
+@media print,(forced-colors:active){h1 .rc{background:none;color:inherit}}
 .lede{font-size:17px;line-height:26px;color:var(--ink);max-width:52ch}
 .lede + .lede{margin-top:10px;color:var(--ink2)}
 .lede b{font-weight:normal;color:var(--amber)}
@@ -1079,7 +1083,7 @@ ul.req li::before{content:"\2014";color:var(--clay);flex:0 0 auto}
   <!-- ===================== MASTHEAD + NAV, both pinned ===================== -->
   <div class="stick">
     <header class="mast">
-      <span data-i18n-html="lp.top.001"><b>RC Surface</b></span>
+      <span><b class="brand"><img src="rc-mark.svg" alt="RC ">Surface</b></span>
       <span>v<b>2.1.2</b></span>
       <span class="grow"></span>
       <span class="lang-select" role="group" aria-label="Language"><button type="button" class="lang-btn" data-set-locale="en">EN</button><button type="button" class="lang-btn" data-set-locale="pt-BR">PT</button></span>

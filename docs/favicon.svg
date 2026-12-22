@@ -1,8 +1,13 @@
-<?xml version="1.0" encoding="UTF-8"?>
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64" role="img" aria-label="RC Surface">
-  <rect width="64" height="64" rx="12" fill="#0a0a14"/>
-  <rect x="3" y="3" width="58" height="58" rx="9" fill="none" stroke="#9090a8" stroke-opacity="0.22" stroke-width="1"/>
-  <circle cx="32" cy="32" r="22" fill="#0a84ff" opacity="0.14"/>
-  <circle cx="32" cy="32" r="14" fill="#5b8bff" opacity="0.08"/>
-  <text x="32" y="40" font-family="ui-sans-serif, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="22" font-weight="900" fill="#e8eaf6" text-anchor="middle" letter-spacing="-1">RC</text>
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 32 32" role="img">
+<title>RC Surface | Campo ativo</title>
+<desc>Departure Mono Regular, adapted on a 32-unit grid.</desc>
+<rect x="0" y="0" width="32" height="32" fill="#0e0e0e"/>
+<path fill="#a0a0a0" d="M6 13V8.25H11V10H7.75V13Z"/>
+<path fill="#a0a0a0" d="M6 19H7.75V22H11V23.75H6Z"/>
+<path fill="#a0a0a0" d="M21 8.25H26V13H24.25V10H21Z"/>
+<path fill="#f2f2f2" stroke="#f2f2f2" stroke-width="0.5" d="M9.25 11.400000000000002V20.6H10.399999999999999V17.150000000000002H12.7V18.3H13.85V16.0H10.399999999999999V12.55H13.85V11.400000000000002ZM13.85 12.55V16.0H15.0V12.55ZM13.85 18.3V20.6H15.0V18.3Z"/>
+<path fill="#f2f2f2" stroke="#f2f2f2" stroke-width="0.5" d="M17.0 12.55V19.450000000000003H18.15V12.55ZM18.15 19.450000000000003V20.6H21.6V19.450000000000003ZM21.6 18.3V19.450000000000003H22.75V18.3ZM18.15 11.400000000000002V12.55H21.6V11.400000000000002ZM21.6 12.55V13.700000000000003H22.75V12.55Z"/>
+<rect x="24" y="14.5" width="1.5" height="3.5" fill="#636363"/>
+<rect x="16" y="22" width="4" height="1.5" fill="#636363"/>
+<rect x="22.75" y="20.5" width="3.25" height="3.25" fill="#ffa133"/>
 </svg>

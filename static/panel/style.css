@@ -109,6 +109,9 @@ body{
 }
 
 /* ── Tab Bar ────────────────────────────────────────────────── */
+/* The RC letters occupy 9.7 of 16.4 SVG units, aligned with the cap height of SURFACE. */
+.rc-brand{align-self:center;flex:none;margin-right:10px;white-space:nowrap;font:700 17px/1.35 "Segoe UI","Helvetica Neue",Arial,sans-serif;letter-spacing:.06em;text-transform:uppercase;color:#cdd3d6}
+.rc-mark{width:2.1134cap;height:1.6907cap;vertical-align:-.3454cap;margin-right:.32em}
 .tab-bar{
   display:flex;
   gap:0;
@@ -524,12 +527,21 @@ body{
   .sensor-grid{grid-template-columns:repeat(3,1fr)}
   .ctrl-group-list{grid-template-columns:repeat(2,1fr)}
 }
-/* below 360px: abbreviate tabs */
-@media(max-width:360px){
+.tab-btn .tab-abbr{display:none}
+@media(max-width:560px){
+  .tab-bar{padding:0 5px}
+  .rc-brand{margin-right:4px}
+  .tab-btn{padding-inline:6px}
+}
+@media(max-width:465px){
   .tab-btn .tab-text{display:none}
   .tab-btn .tab-abbr{display:inline}
 }
-.tab-btn .tab-abbr{display:none}
+@media(max-width:335px){
+  .tab-bar{flex-wrap:wrap}
+  .rc-brand{font-size:14px}
+  .tab-btn{padding-inline:4px}
+}
 
 /* ── Mappings Tab ───────────────────────────────────────────── */
 .mappings-layout{
