@@ -175,7 +175,8 @@ different page.
 - **1-4** recall snapshot slots 1 through 4.
 - **CAP + 1-4** saves the current performance state into that slot.
 - **OFF** cancels active snapshot morphing, turns off pads, LFOs and Squares,
-  and returns XY pads to center. It does not reset MIX knobs, faders,
+  stops any AUT loop that is playing, and returns XY pads to center (the recorded
+  loops stay saved). It does not reset MIX knobs, faders,
   sensors, audio, vision or transport.
 
 ---

@@ -1668,6 +1668,9 @@
 
     for (let i = 1; i <= 12; i++) resetScalarControl(`pad-${i}`);
     for (let i = 1; i <= 8; i++) resetScalarControl(`toggle-${i}`);
+    // An XY that AUT is playing ignores the centre reset, so its loops stop first.
+    // The recorded loops stay saved: only the playback ends.
+    automation?.stopAll();
     resetXYControl('xy-1');
     resetXYControl('xy-2');
   }

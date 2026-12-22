@@ -174,7 +174,8 @@ set sem sair da superfície de performance.
 - **1-4** recuperam os slots de snapshot 1 a 4.
 - **CAP + 1-4** salva o estado atual de performance naquele slot.
 - **OFF** cancela o morph de snapshot em andamento, desliga pads, LFOs e
-  squares, e devolve os XY pads ao centro. Não mexe nos knobs e faders da MIX,
+  squares, para qualquer loop de AUT que esteja tocando e devolve os XY pads
+  ao centro (os loops gravados continuam salvos). Não mexe nos knobs e faders da MIX,
   nem em sensores, áudio, visão ou transporte.
 
 ---

@@ -70,7 +70,7 @@ function makeScalarElements(className, prefix, count) {
   });
 }
 
-function loadControls({ snapshots = null } = {}) {
+function loadControls({ snapshots = null, automation = null } = {}) {
   const engineFile = path.join(import.meta.dirname, 'mode-engine.js');
   const snapshotsFile = path.join(import.meta.dirname, 'modules/snapshots.js');
   const controlsFile = path.join(import.meta.dirname, 'controls.js');
@@ -178,6 +178,7 @@ function loadControls({ snapshots = null } = {}) {
   vm.runInNewContext(fs.readFileSync(path.join(import.meta.dirname,'control-config.js'),'utf8'),context);
   for(let i=5;i<=8;i++) context.RcControlConfig.set(`toggle-${i}`,{shape:'square'});
   vm.runInNewContext(fs.readFileSync(path.join(import.meta.dirname, 'xy-engine.js'), 'utf8'), context);
+  if (automation) context.RcXYAutomationController = { create: () => automation };
   vm.runInNewContext(controlsSource, context, { filename: controlsFile });
 
   return {
@@ -236,6 +237,24 @@ test('PERF OFF resets performance gestures without resetting mixer controls', ()
   assert.ok(app.emitted.some((event) => event.name === 'xy-1' && event.x === 0.5 && event.y === 0.5));
   assert.ok(app.emitted.some((event) => event.name === 'xy-2' && event.x === 0.5 && event.y === 0.5));
   assert.equal(app.emitted.some((event) => event.name === 'knob-1'), false);
+});
+
+test('PERF OFF stops a running XY automation before it centres the XY', () => {
+  // An XY that AUT owns ignores the centre reset, so the loop has to stop first.
+  let playing = true;
+  const calls = [];
+  const automation = {
+    register() {}, tick() {}, manual() {}, capture: () => ({}), apply() {},
+    owns: () => playing, playing: () => playing,
+    stopAll(...args) { calls.push(args); playing = false; },
+  };
+  const app = loadControls({ automation });
+
+  app.click(app.offButton);
+
+  assert.equal(calls.length, 1, 'PERF OFF must stop every running AUT loop');
+  assert.ok(app.emitted.some((event) => event.name === 'xy-1' && event.x === 0.5 && event.y === 0.5),
+    'and then the XY goes back to the centre');
 });
 
 test('old snapshot keys without setters are skipped during recall', () => {
