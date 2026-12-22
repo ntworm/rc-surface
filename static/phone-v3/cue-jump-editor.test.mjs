@@ -184,6 +184,17 @@ const CHORUS_TARGET = {
   cue: { name: 'Chorus', time: 32, cueSessionId: '102' },
 };
 
+test('a locator a hair before a beat or a bar line is listed on it', async () => {
+  // The list is in time order.
+  const cues = [15.9999, 16, 16.0001, 14.9999, 15.5].map((time, index) => ({ name: 'L' + index, time, sessionId: String(index) }));
+  const { context, detail } = load({ cueTargets: { ...CUE_TARGETS, cues } });
+  await select(context, 'sensor.vision.gesture.2');
+  await click(byClass(detail, 'map-entry-choice').find((n) => n.dataset.kind === 'cue'));
+  await tick();
+  assert.deepEqual(byClass(detail, 'map-picker-row').map((n) => n._textContent),
+    ['L3 · 4.4', 'L4 · 4.4', 'L0 · 5.1', 'L1 · 5.1', 'L2 · 5.1']);
+});
+
 test('an unmapped control offers Bind, Trigger Note, Launch Clip and Jump to Cue', async () => {
   const { context, detail } = load();
   await select(context, 'sensor.vision.gesture.1');

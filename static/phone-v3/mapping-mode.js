@@ -2929,7 +2929,8 @@
 
   // A locator sits at a beat in the Set; 4/4 turns it into bar and beat.
   function cueBarBeat(time) {
-    const beats = Number.isFinite(time) ? time : 0;
+    // A locator a hair before a beat is on that beat: 15.9999 is 5.1, not 4.4.
+    const beats = Number.isFinite(time) ? Math.round(time * 1000) / 1000 : 0;
     return `${Math.floor(beats / 4) + 1}.${Math.floor(beats % 4) + 1}`;
   }
 

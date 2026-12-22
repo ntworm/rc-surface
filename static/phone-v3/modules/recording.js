@@ -19,7 +19,8 @@
     return ((bar - 1) * numerator + beat - 1) * 4 / denominator;
   }
   function beatsToPosition(beats, meter) {
-    const units = beats * meter.denominator / 4;
+    // Rounded before it is split: a hair before a bar line is the next bar, never beat 5 of 4/4.
+    const units = Math.round(beats * meter.denominator / 4 * 1000) / 1000;
     return { bar: Math.floor(units / meter.numerator) + 1, beat: Math.round((units % meter.numerator + 1) * 1000) / 1000 };
   }
   /** Callbacks only confirm the state the host observed. No queued/replayed

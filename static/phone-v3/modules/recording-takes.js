@@ -35,7 +35,8 @@
     if (!Number.isFinite(time)) return '?';
     const numerator = meter && meter.numerator, denominator = meter && meter.denominator;
     if (Number.isInteger(numerator) && numerator > 0 && [1, 2, 4, 8, 16, 32].includes(denominator)) {
-      const units = time * denominator / 4;
+      // Rounded before it is split: a hair before a bar line is the next bar, never beat 5 of 4/4.
+      const units = Math.round(time * denominator / 4 * 1000) / 1000;
       const bar = Math.floor(units / numerator) + 1;
       const beat = Math.round((units % numerator + 1) * 1000) / 1000;
       return bar + '.' + beat;
