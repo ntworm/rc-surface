@@ -239,6 +239,7 @@ html,button,input,select,textarea{font-family:"Departure Mono",ui-monospace,Cons
           <h3 id="settings-ctrl-name">—</h3>
         </div>
         <div class="no-settings" data-i18n="admin.editOnPhone">Curve, range and takeover are edited from MAP on the phone.</div>
+      </div>
     </div>
   </div>
 
@@ -445,7 +446,9 @@ function findMappingForTarget(tgt) {
   return null;
 }
 
-function targetLabel(t) {
+// Not named targetLabel: in a page script that name would replace
+// window.targetLabel of the core, and the function would call itself.
+function labelOf(t) {
   return window.targetLabel(t, targets);
 }
 
@@ -531,7 +534,7 @@ function updateSettings() {
     html += `
       <div class="macro-target-card" style="border:1px solid var(--border);border-radius:6px;padding:8px;margin-bottom:8px;background:rgba(255,255,255,0.02)">
         <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px;border-bottom:1px solid rgba(255,255,255,0.03);padding-bottom:4px;">
-          <strong style="color:var(--accent);font-size:10px;">${escapeHtml(targetLabel(m))}</strong>
+          <strong style="color:var(--accent);font-size:10px;">${escapeHtml(labelOf(m))}</strong>
           <button class="btn" onclick="removeMacroTarget('${selectedControl}', ${idx})" style="height:16px;line-height:12px;padding:0 6px;border-radius:3px;background:rgba(255,69,58,0.1);color:var(--red);border-color:rgba(255,69,58,0.2);">Remove</button>
         </div>
         <div class="setting-row">
@@ -649,7 +652,7 @@ function renderControls() {
       
       let tgtText = '';
       if (isMapped) {
-        tgtText = targetLabel(mInfo.targets[0]);
+        tgtText = labelOf(mInfo.targets[0]);
         if (mInfo.targets.length > 1) {
           tgtText += ' (+' + (mInfo.targets.length - 1) + ')';
         }
@@ -708,7 +711,7 @@ function renderControls() {
 
 function doMap(target) {
   if (!selectedControl) return;
-  target.label = targetLabel(target);
+  target.label = labelOf(target);
   
   const mapKey = getMappingKey(selectedClient, selectedControl);
   

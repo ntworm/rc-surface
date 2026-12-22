@@ -12,6 +12,7 @@
 - A snapshot stores and recalls the real values of Live, tempo included, and does not press momentary pads.
 - With FREE chosen, AUT records an XY while Live is stopped. PERF OFF stops the AUT loops that are playing.
 - Drawing the waveform of a long clip on the REC page no longer freezes the faders and modulators for about a second.
+- The separate mappings page (`/static/admin/mappings.html`, not linked from the panel) works again when mappings already exist, and has the look of the rest of RC Surface. The Mappings tab of the panel never had this defect.
 - Turning the microphone on is no longer read as a hit. A refused microphone leaves AUD off, and a camera that never answers says so.
 - When Live refuses to remove a mapping, the phone keeps showing it.
 - The Network tab names a phone hotspot and can install the firewall rule.

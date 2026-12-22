@@ -30,7 +30,7 @@ function extractFunction(source, name) {
 
 test('admin targetLabel delegates to the shared mapping core with target metadata', () => {
   const html = fs.readFileSync(path.join(import.meta.dirname, 'mappings.html'), 'utf8');
-  const targetLabelSource = extractFunction(html, 'targetLabel');
+  const targetLabelSource = extractFunction(html, 'labelOf');
   const calls = [];
   const context = {
     result: null,
@@ -44,7 +44,7 @@ test('admin targetLabel delegates to the shared mapping core with target metadat
   };
   vm.createContext(context);
 
-  vm.runInContext(`${targetLabelSource}\nresult = targetLabel({ type: 'mixer_volume', trackIndex: 0 });`, context);
+  vm.runInContext(`${targetLabelSource}\nresult = labelOf({ type: 'mixer_volume', trackIndex: 0 });`, context);
 
   assert.equal(context.result, 'Drums -> mixer_volume');
   assert.equal(calls.length, 1);
@@ -101,7 +101,7 @@ test('admin mapping render escapes Live-derived labels at every HTML insertion p
 
   assert.match(renderControlsSource, /escapeHtml\(tgtText\)/,
     'the selected target summary must escape the same Live-derived label');
-  assert.match(updateSettingsSource, /escapeHtml\(targetLabel\(m\)\)/,
+  assert.match(updateSettingsSource, /escapeHtml\(labelOf\(m\)\)/,
     'the mapping detail card must escape the same Live-derived label');
 });
 
