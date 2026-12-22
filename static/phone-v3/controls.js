@@ -66,7 +66,9 @@
     target.addEventListener('pointerdown', down);
     target.addEventListener('pointermove', move);
     target.addEventListener('pointerup', finish);
-    target.addEventListener('pointercancel', e => finish(e,true));
+    const cancel = e => finish(e, true);
+    target.addEventListener('pointercancel', cancel);
+    target.addEventListener('lostpointercapture', cancel);
   }
 
   // A double tap is two short touches that both end where they began. A drag
@@ -80,7 +82,7 @@
     let dragged = false;
     return {
       down(e) { downAt = Date.now(); downY = e.clientY; dragged = false; },
-      move(e) { if (Math.abs(e.clientY - downY) > TAP_SLOP_PX) dragged = true; },
+      move(e, changed) { if (changed || Math.abs(e.clientY - downY) > TAP_SLOP_PX) dragged = true; },
       // True when this touch completes a double tap.
       up(cancelled) {
         const tap = !cancelled && !dragged && Date.now() - downAt < TAP_WINDOW_MS;
@@ -1161,8 +1163,9 @@
         start(e);
       },
       move(e) {
-        taps.move(e);
+        const before = value;
         move(e);
+        taps.move(e, value !== before);
       },
       end(pointerId, cancelled) {
         end(pointerId);
@@ -1267,8 +1270,9 @@
         start(e);
       },
       move(e) {
-        taps.move(e);
+        const before = value;
         move(e);
+        taps.move(e, value !== before);
       },
       end(pointerId, cancelled) {
         end(pointerId);

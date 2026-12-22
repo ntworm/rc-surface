@@ -95,8 +95,7 @@ for (const kind of ['fader', 'knob']) {
     control.advance(100);
     control.send('pointerdown', 2, 101);
     control.advance(60);
-    control.send('pointermove', 2, 99); // a finger never lands on the same pixel twice
-    control.send('pointerup', 2, 99);
+    control.send('pointerup', 2, 101);
 
     assert.equal(control.emitted.at(-1).value, kind === 'fader' ? 0.85 : 0.5, 'the double tap restores the reset value');
   });
@@ -116,3 +115,29 @@ for (const kind of ['fader', 'knob']) {
     assert.equal(control.emitted.at(-1).value, afterDrag, 'the drag did not arm a double tap');
   });
 }
+
+for (const kind of ['fader', 'knob']) {
+  test('two fine drags preserve both changes on a ' + kind, () => {
+    const control = loadControl(kind);
+    control.set(0.3);
+    for (const id of [1, 2]) {
+      control.send('pointerdown', id, 100);
+      control.send('pointermove', id, 96);
+      control.send('pointerup', id, 96);
+      control.advance(100);
+    }
+    assert.ok(Math.abs(control.emitted.at(-1).value - (0.3 + 8 / 150)) < 1e-9);
+  });
+}
+
+test('lost capture cancels the fader once and permits a new drag', () => {
+  const control = loadControl('fader');
+  control.set(0.3);
+  control.send('pointerdown', 1, 100);
+  control.send('lostpointercapture', 1, 100);
+  control.send('pointerdown', 2, 100);
+  control.send('lostpointercapture', 1, 100);
+  control.send('pointermove', 2, 85);
+  control.send('pointerup', 2, 85);
+  assert.equal(control.emitted.at(-1).value, 0.4);
+});

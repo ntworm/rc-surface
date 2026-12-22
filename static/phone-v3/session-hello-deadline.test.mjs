@@ -125,3 +125,15 @@ test('a socket retired for a missing hello is replaced by exactly one new socket
   page.advance(4000);
   assert.equal(third.readyState, 1, 'the deadline of the closed socket did not fire on the new one');
 });
+
+test('heartbeat reconnects even when close hangs in CLOSING', () => {
+  const page = loadSession();
+  page.context.RCSurface.initSession();
+  const socket = page.sockets[0];
+  socket.readyState = 1;
+  socket.onopen();
+  socket.onmessage({ data: JSON.stringify({ type: 'hello', client_id: 'phone-1', role: 'controller' }) });
+  socket.close = () => { socket.readyState = 2; };
+  page.advance(60_000);
+  assert.ok(page.sockets.length > 1);
+});
