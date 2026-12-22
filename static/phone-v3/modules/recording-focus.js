@@ -63,7 +63,8 @@
   const refOf = track => ({ index: track.index, id: track.id, name: track.name });
   const isRef = value => !!value && Number.isInteger(value.index) && typeof value.id === 'string' && typeof value.name === 'string';
   const clipRef = clip => ({ index: clip.index, id: clip.id, name: clip.name, startTime: clip.startTime, endTime: clip.endTime });
-  const intervalText = (from, to) => t('focusInterval', { from: String(from), to: String(to) });
+  const shownBeats = beats => String(Math.round(beats * 100) / 100); // two decimals at most: 89.9994 is 90
+  const intervalText = (from, to) => t('focusInterval', { from: shownBeats(from), to: shownBeats(to) });
   function intervalOf(clip) {
     if (!clip || !Number.isFinite(clip.startTime) || !Number.isFinite(clip.endTime)) return null;
     if (!(clip.endTime > clip.startTime)) return null;

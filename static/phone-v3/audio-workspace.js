@@ -228,7 +228,7 @@
     const clockLabel = element('span', 'audio-controls-clock');
     const refreshClock = () => {
       const clock = controller.clock?.() || {};
-      clockLabel.textContent = clock.syncMode === 'sync' ? 'SYNC · ' + (Number(clock.bpm) || 120) + ' BPM' : 'FREE · ms';
+      clockLabel.textContent = clock.syncMode === 'sync' ? 'SYNC · ' + (Number(clock.bpm) || 120).toFixed(1) + ' BPM' : 'FREE · ms';
       clockLabel.title = T('timingHint', 'SYNC: 1/128 a 1/1, T = tercina, D = pontuada. SMOOTH também tem OFF. FREE mantém milissegundos.');
     };
     refreshClock();

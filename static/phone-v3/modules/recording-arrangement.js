@@ -22,6 +22,9 @@
     ['more', 'arrangementMore'], ['takes', 'arrangementTakes']
   ];
 
+  /** A beat as the page writes it: two decimals at most, 89.9994 is 90. */
+  const shownBeats = (beats) => String(Math.round(beats * 100) / 100);
+
   function text(key, params) {
     const name = 'rec.' + key;
     const value = root.RcSurfaceI18n?.t(name, params);
@@ -422,7 +425,7 @@
     schedule(context);
     const result = await context.model.waveform(entry.track, clip, from, to);
     if (!previewAlive(context, state, generation, key, identity)) return;
-    state.wave = result ? text('arrangementPreviewRange', {from, to}) : text('arrangementPreviewUnavailable');
+    state.wave = result ? text('arrangementPreviewRange', {from: shownBeats(from), to: shownBeats(to)}) : text('arrangementPreviewUnavailable');
     schedule(context);
   }
 
