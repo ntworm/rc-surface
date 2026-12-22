@@ -87,3 +87,25 @@ test('the page gets the height the second row used to take', async ({ page }) =>
   expect(main.y).toBeLessThanOrEqual(47);
   expect(main.y + main.height).toBeGreaterThanOrEqual(356);
 });
+
+// The row is shortest on a narrow phone with the OSC indicator showing, and in
+// stage mode on a phone with a notch, where the insets take about 100 px.
+for (const width of [700, 740]) test(`nothing leaves the screen at ${width} px with the OSC indicator showing`, async ({ page }) => {
+  await open(page, { width, height: 360 }, 'pt-BR');
+  for (const name of PAGES) {
+    await page.evaluate((p) => window.showPhonePage(p), name);
+    await page.evaluate(() => { const el = document.getElementById('osc-indicator'); el.hidden = false; el.textContent = 'OSC: FREE'; });
+    const { bar, keys } = await measure(page);
+    expect(bar.height, `${name}: bar height`).toBeLessThanOrEqual(46);
+    const sorted = [...keys].sort((a, b) => a.left - b.left);
+    for (const [i, key] of sorted.entries()) {
+      expect(key.width, `${name} ${key.id}: width`).toBeGreaterThanOrEqual(27.5);
+      expect(key.right, `${name} ${key.id}: inside the screen`).toBeLessThanOrEqual(width + 0.5);
+      if (i) expect(key.left, `${name} ${key.id}: over ${sorted[i - 1].id}`).toBeGreaterThanOrEqual(sorted[i - 1].right - 0.5);
+    }
+    const status = await page.locator('#status').boundingBox();
+    expect(status.x + status.width, `${name}: status inside the screen`).toBeLessThanOrEqual(width + 0.5);
+    const indicator = await page.locator('#osc-indicator').boundingBox();
+    expect(indicator.x, `${name}: the indicator does not cover a key`).toBeGreaterThanOrEqual(sorted.at(-1).right - 0.5);
+  }
+});

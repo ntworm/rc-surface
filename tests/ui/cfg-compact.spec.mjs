@@ -7,7 +7,7 @@ for(const locale of ['en','pt-BR'])for(const viewport of [{width:568,height:320}
     await page.setViewportSize(viewport);await page.goto('/?lang='+locale);
     const menu=page.locator('#control-config-menu');
     for(const [tab,control] of [['performance','toggle-2'],['mixer','fader-1']]){
-      await page.locator(`.tab[data-page="${tab}"]`).click();
+      await page.evaluate((p) => window.showPhonePage(p), tab);
       await page.locator('#btn-cfg-mode').click();
       await page.locator(`.page:not(.hidden) [data-name="${control}"]`).first().click();
       await expect(menu).toBeVisible();

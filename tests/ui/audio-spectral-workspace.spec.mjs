@@ -23,7 +23,7 @@ for (const viewport of [{ width: 568, height: 320 }, { width: 851, height: 300 }
   test('every descriptor and graph control stays reachable at ' + viewport.width + 'x' + viewport.height, async ({ page }, testInfo) => {
     await page.setViewportSize(viewport);
     await page.goto('/?lang=pt-BR');
-    await page.locator('.tab[data-page="audio"]').click();
+    await page.evaluate(() => window.showPhonePage('audio'));
     const roomy = viewport.width >= 1000 && viewport.height >= 650;
     for (const stage of [false, true]) {
       await page.evaluate((active) => document.body.classList.toggle('stage-mode', active), stage);
@@ -110,7 +110,7 @@ for (const viewport of [{ width: 568, height: 320 }, { width: 851, height: 300 }
 test('spectral groups expose twelve real mapping sources with physical units and selectable graph channels', async ({ page }) => {
   await page.setViewportSize({ width: 1280, height: 960 });
   await page.goto('/?lang=en');
-  await page.locator('.tab[data-page="audio"]').click();
+  await page.evaluate(() => window.showPhonePage('audio'));
   await expect(page.locator('.audio-detector-card')).toHaveCount(12);
   await page.evaluate(() => {
     window.AudioProcessor = class {
@@ -158,7 +158,7 @@ test('spectral groups expose twelve real mapping sources with physical units and
 test('AUD flat arc knobs keep group accents, drag, keyboard and reset', async ({ page }) => {
   await page.setViewportSize({ width: 1133, height: 1000 });
   await page.goto('/?lang=en');
-  await page.locator('.tab[data-page="audio"]').click();
+  await page.evaluate(() => window.showPhonePage('audio'));
   await page.locator('[data-audio-view="attacks"]').click();
   const dial = page.locator('[data-detector-dial="sensitivity"]');
   const input = dial.locator('input');
@@ -217,7 +217,7 @@ test('AUD times follow Live SYNC, retain FREE settings and never use detected BP
   })));
   await page.setViewportSize({ width: 1133, height: 1000 });
   await page.goto('/?lang=en');
-  await page.locator('.tab[data-page="audio"]').click();
+  await page.evaluate(() => window.showPhonePage('audio'));
   await page.locator('[data-audio-view="all"]').click();
   const output = (key) => page.locator('[data-detector-knob="' + key + '"] output');
   await expect(output('releaseMs')).toHaveText('1/1 · 2000 ms');
@@ -301,7 +301,7 @@ test('AUD times follow Live SYNC, retain FREE settings and never use detected BP
 test('card and legend swatches match all twelve solid curve shades', async ({ page }) => {
   await page.setViewportSize({ width: 1133, height: 1000 });
   await page.goto('/?lang=pt-BR');
-  await page.locator('.tab[data-page="audio"]').click();
+  await page.evaluate(() => window.showPhonePage('audio'));
   await page.locator('[data-audio-view="all"]').click();
   const swatches = await page.evaluate(() => window.AudioDescriptorCatalog.map((entry) => {
     const card = document.querySelector('[data-name="' + entry.name + '"] .audio-detector-label');

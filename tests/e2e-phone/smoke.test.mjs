@@ -60,6 +60,8 @@ for (const model of ['s25', 'iphone']) {
     const phone = await openPhone(browser, model);
     try {
       for (const name of PAGES) {
+        // SNS, AUD and VID share one key of the bar; the rail of the group picks the page.
+        if (['sensors', 'audio', 'video'].includes(name)) await phone.page.locator('.tabs .tab[data-group="sense"]').tap();
         await phone.page.locator(`.tab[data-page="${name}"]`).tap();
         await until(() => phone.page.locator(`#page-${name}, [data-page-id="${name}"]`).first().isVisible().catch(() => false), `${name} does not open`)
           .catch(() => {});

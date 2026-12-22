@@ -14,7 +14,7 @@ const gotoWithClock = async (page, url) => {
   await page.goto(url);
 };
 
-const sensorTab = async (page) => page.locator('.tab[data-page="sensors"]').click();
+const sensorTab = async (page) => page.evaluate(() => window.showPhonePage('sensors'));
 
 const orientEvent = (page, { alpha, beta, gamma }) => page.evaluate(([a, b, g]) => {
   window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: a, beta: b, gamma: g }));
@@ -147,14 +147,14 @@ test('CALIBRATE without readings shows a neutral reason and audio/camera stay ac
   await expect(page.locator('#calibration-message')).toContainText('No motion readings on this device');
 
   // Audio and camera inputs keep working while sensors have no readings.
-  await page.locator('.tab[data-page="audio"]').click();
+  await page.evaluate(() => window.showPhonePage('audio'));
   const audioChk = page.locator('#chk-audio-enable');
   await expect(audioChk).toBeVisible();
   await audioChk.check({ force: true });
   await expect(audioChk).toBeChecked();
   await audioChk.uncheck({ force: true });
 
-  await page.locator('.tab[data-page="video"]').click();
+  await page.evaluate(() => window.showPhonePage('video'));
   await expect(page.locator('#chk-vision-enable')).toBeVisible();
 });
 

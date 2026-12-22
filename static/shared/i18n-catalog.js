@@ -377,6 +377,7 @@
     'tabs.mix': { en: 'MIX', 'pt-BR': 'MIX' },
     'tabs.snp': { en: 'SNP', 'pt-BR': 'SNP' },
     'tabs.sns': { en: 'SNS', 'pt-BR': 'SNS' },
+    'tabs.mot': { en: 'MOT', 'pt-BR': 'MOT' },
     'tabs.aud': { en: 'AUD', 'pt-BR': 'AUD' },
     'tabs.vid': { en: 'VID', 'pt-BR': 'VID' },
     'hdr.trn': { en: 'TRN', 'pt-BR': 'TRN' },

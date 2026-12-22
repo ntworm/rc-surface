@@ -8,7 +8,7 @@ for (const locale of ['en', 'pt-BR']) {
     await expect(page.locator('#sync-settings-overlay')).toBeVisible();
     await page.keyboard.press('Escape');
     for (const name of ['video', 'audio', 'sensors']) {
-      await page.locator(`.tab[data-page="${name}"]`).click();
+      await page.evaluate((p) => window.showPhonePage(p), name);
       await gear.click();
       await expect(page.locator('#page-settings-overlay')).toBeVisible();
       await expect(page.locator(`#page-settings-${name}`)).toBeVisible();
@@ -19,7 +19,7 @@ for (const locale of ['en', 'pt-BR']) {
     }
     for (const id of ['chk-audio-enable', 'chk-vision-enable']) await expect(page.locator('#' + id)).not.toBeChecked();
     for (const name of ['mixer', 'snapshots']) {
-      await page.locator(`.tab[data-page="${name}"]`).click();
+      await page.evaluate((p) => window.showPhonePage(p), name);
       await expect(gear).toBeHidden();
     }
   });
@@ -45,7 +45,7 @@ for(const locale of ['en','pt-BR']) test(`Receiver errors and duplicate notice u
 test('VID preferences restore host authority, retain six captures and close overlays on programmatic navigation',async({page})=>{
   await page.addInitScript(()=>localStorage.setItem('ableton-rc:vision_safety',JSON.stringify({gestureOptions:{maxTakes:3},gestures:{version:9,templates:[]}})));
   await page.goto('/?lang=en');
-  await page.locator('.tab[data-page="video"]').click();await page.locator('#btn-sync-settings').click();
+  await page.evaluate(() => window.showPhonePage('video'));await page.locator('#btn-sync-settings').click();
   await expect(page.locator('#vision-loss-mode')).toHaveValue('hold');await expect(page.locator('#vision-loss-legacy')).toBeVisible();
   await page.evaluate(()=>window.VisionSettings.setPolicy({version:1,mode:'timeout',timeoutMs:10000,legacy:false}));
   await expect(page.locator('#vision-loss-mode')).toHaveValue('timeout');await expect(page.locator('#vision-loss-timeout')).toHaveValue('10');
@@ -56,7 +56,7 @@ test('VID preferences restore host authority, retain six captures and close over
   await expect(page.locator('#page-settings-overlay')).toBeHidden();await expect(page.locator('.tab[data-page="audio"]')).toBeFocused();
 });
 test('SYNC long press is PERF-only and MAP/TRN preserve the underlying video context',async({page})=>{
-  await page.goto('/?lang=en');await page.locator('.tab[data-page="video"]').click();
+  await page.goto('/?lang=en');await page.evaluate(() => window.showPhonePage('video'));
   await page.locator('#btn-sync-mode').dispatchEvent('mousedown');await page.waitForTimeout(650);await page.locator('#btn-sync-mode').dispatchEvent('mouseup');
   await expect(page.locator('#sync-settings-overlay')).toBeHidden();
   await page.locator('#btn-map-mode').click();

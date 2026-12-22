@@ -15,7 +15,9 @@ const figure=(html,id)=>html.match(new RegExp('<figure class="surface-sheet" id=
 
 test('both landing editions expose seven real pages plus overlays, with matching radio/reveal/header contracts',()=>{
   const phone=read('static/phone-v3/index.html');
-  assert.deepEqual([...phone.matchAll(/<button class="tab[^"]*"[^>]*>([^<]+)<\/button>/g)].map(match=>match[1]),pages.map(value=>value.toUpperCase()));
+  // The phone keeps the seven pages; SNS, AUD and VID share the SNS key of the bar and have their own keys in the rail of the group.
+  assert.deepEqual([...phone.matchAll(/<button class="tab[^"]*" data-page="([^"]+)"/g)].map(match=>match[1]),['performance','mixer','snapshots','recording','sensors','audio','video']);
+  assert.match(phone,/<button class="tab" data-group="sense"[^>]*>SNS<\/button>/);
   for(const locale of ['en','pt-BR']) {
     const html=read(locale==='en'?'docs/index.html':'docs/pt-br.html');
     assert.deepEqual([...html.matchAll(/<figure class="surface-sheet"[^>]*data-surface-plan="([^"]+)"/g)].map(match=>match[1]),plans);

@@ -40,7 +40,7 @@ async function openPage(page, tab, commands = []) {
   }));
   await page.setViewportSize({ width: 851, height: 393 });
   await page.goto('/?lang=en');
-  await page.locator(`.tab[data-page="${tab}"]`).click();
+  await page.evaluate((p) => window.showPhonePage(p), tab);
 }
 
 test('REC writes the beats of a clip with two decimals at most, and still asks Live for the exact ones', async ({ page }) => {

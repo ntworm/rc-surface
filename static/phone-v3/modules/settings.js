@@ -78,7 +78,7 @@
     root.addEventListener('ableton-rc:page-change', event => {
       const hadModalFocus = overlay.contains(doc.activeElement) || sync.contains(doc.activeElement);
       close(false); page = resolvePage(event.detail?.page, page); render();
-      if (hadModalFocus) doc.querySelector(`.tabs .tab[data-page="${page}"]`)?.focus();
+      if (hadModalFocus) doc.querySelector(`.tab[data-page="${page}"]`)?.focus();
     });
     doc.addEventListener('rcsurface:languagechange', render);
     root.addEventListener('ableton-rc:vision-settings', render);
