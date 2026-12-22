@@ -591,3 +591,9 @@ body[data-page="recording"] { touch-action:pan-y pan-x; }
   .rec-main, #rec-range-row { display:contents; }
   #rec-scene-row { grid-column:6 / -1; }
 }
+
+/* ---- REC: nothing is written under 9px ------------------------------------
+   The labels of PRE-ROLL and PASSES and the bar numbers of the ruler were
+   8px on a phone. */
+.rec-workspace .rec-cycle .rec-cycle-label,
+.rec-workspace .rec-grid .rec-grid-bar { font-size: 9px; }
