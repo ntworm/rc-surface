@@ -235,7 +235,7 @@ REC and TRN depend on AbletonOSC. Without it, the buttons have no effect. To che
 5. In **PRE-ROLL**, choose 1, 2 or 4 bars of preparation, or OFF.
 6. Tap **REC**. **STOP** ends it.
 
-In **ARRANGEMENT**, **LOAD** shows the clips on the timeline, with **ZOOM**. In **TAKES**, marking a take as **GOOD** or **REVIEW** renames its clip in the Set.
+In **ARRANGEMENT**, **LOAD** shows the clips on the timeline, with **ZOOM**. In **TAKES**, with the transport stopped, marking a take as **GOOD** or **REVIEW** renames its clip in the Set.
 
 In **CLIP**, you record into the Session: arm the tracks, choose a **SCENE** with an empty slot on all of them, set **LENGTH** and **QUANTIZE** and tap **REC**. **BACK TO ARR** returns to the Arrangement.
 
@@ -244,10 +244,10 @@ In **CLIP**, you record into the Session: arm the tracks, choose a **SCENE** wit
 The REC tab in LUNA is a different screen, with names in English, and it does not need AbletonOSC. The timeline shows the session markers, with **START** and **END** at the ends of the section.
 
 1. Stop the playback in LUNA and open **REC** on the phone.
-2. In **UNTIL**, choose **MARKER** to record a range, or **NO END** to record until you stop. For the range, tap **START** or **END** and then the marker you want. The **+** button creates a marker at the current position.
-3. Tap **ARM** on the track that will record. The **+** next to the tracks creates another one.
-4. Set the preparation: **PRE-ROLL** plays 1, 2 or 4 bars before, and **COUNT-IN** counts before the start.
-5. With **MARKER**, **LOOPS** repeats the range: 1, 2, 3 or unlimited.
+2. In **UNTIL**, choose **→ MARKER** to record a range, or **NO END** to record until you stop. For the range, tap **START** or **END** and then the marker you want. The **+** button creates a marker at the current position.
+3. Tap **ARM** on the track that will record. The **+** next to the tracks creates another one: **EMPTY**, **DUPLICATE** or **DUPLICATE + TAKES**.
+4. Set the preparation: **PRE-ROLL** plays 1, 2 or 4 bars before, or none on **OFF**, and **COUNT-IN** counts before the start.
+5. With **→ MARKER**, **LOOPS** repeats the range: 1, 2, 3 or unlimited.
 6. Tap **REC**. The same button turns into **CANCEL** during the count and **STOP** during the recording.
 
 **REHEARSE** plays the section without recording. **UNDO** undoes the last action that LUNA lets you undo. **PRE-ROLL**, **COUNT-IN** and **LOOPS** only change with the transport stopped.
@@ -258,7 +258,7 @@ On the **TAKES** page, the takes appear from the newest to the oldest. Tap one t
 
 ### Transport {#gravar-trn}
 
-**TRN** opens **PLAY**, **STOP**, the previous and next markers, the **CLICK** and the list of session markers, with search.
+**TRN** opens **PLAY**, **STOP**, the previous and next markers, the **CLICK** and the **LOCATORS** list, with the markers and a search.
 
 ![Transport opened by the TRN button](img/trn.png)
 
@@ -281,7 +281,7 @@ Hold and move the XY during playback to take over the loop by hand. When you rel
 
 This section applies only to the LUNA edition. The Live extension is free and has no licence, key or activation.
 
-In the add-on window, paste the key in the licence field and press **Activate**. The licence state shows above the form, with the days left of the trial or, on a paid licence, the days it is good for without internet. The **Buy** button goes to the store and **Get a trial** to the 30-day trial.
+In the add-on window, paste the key in the licence field and press **Activate**. The licence state shows above the form, with the days left of the trial or, on a paid licence, the days it is good for without internet. The **Buy RC Surface** button goes to the store and **Get a trial** to the 30-day trial.
 
 The trial starts at the first activation and lasts 30 days. The licence costs US$19.90, a single payment. Both cover one computer.
 
@@ -307,7 +307,7 @@ Open the **Extensions** menu of Live and look for RC Surface. If the menu does n
 
 ### REC or TRN does nothing in Live {#problemas-osc}
 
-REC, TRN, Launch Clip, AUT in SYNC and Deep Sync depend on AbletonOSC. Install it in the Remote Scripts of the User Library, register it as Control Surface in **Link/Tempo/MIDI** with Input and Output set to None, and restart Live. Without that connection, the extension delivers no transport and no recording state. To check, open **TRN** and look for **SYNCED**.
+REC, TRN, Launch Clip, AUT in SYNC and Deep Sync depend on AbletonOSC. Install it in the Remote Scripts of the User Library, register it as Control Surface in **Link/Tempo/MIDI** with Input and Output set to None, and restart Live. To check, open **TRN** and look for **SYNCED**.
 
 ### The sensor gives no signal {#problemas-sensor}
 

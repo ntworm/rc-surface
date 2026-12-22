@@ -235,7 +235,7 @@ REC e TRN dependem do AbletonOSC. Sem ele, os botões não têm efeito. Para con
 5. Em **PRÉ-ROLL**, escolha 1, 2 ou 4 compassos de preparação, ou OFF.
 6. Toque em **REC**. **STOP** encerra.
 
-Em **ARRANGEMENT**, **CARREGAR** mostra os clips na linha do tempo, com **ZOOM**. Em **TAKES**, marcar um take como **BOA** ou **REVISAR** renomeia o clip dele no Set.
+Em **ARRANGEMENT**, **CARREGAR** mostra os clips na linha do tempo, com **ZOOM**. Em **TAKES**, com o transporte parado, marcar um take como **BOA** ou **REVISAR** renomeia o clip dele no Set.
 
 Em **CLIP**, você grava na Session: arme as tracks, escolha uma **CENA** com slot vazio em todas elas, ajuste **DURAÇÃO** e **QUANTIZAÇÃO** e toque em **REC**. **VOLTAR AO ARR** volta ao Arrangement.
 
@@ -244,10 +244,10 @@ Em **CLIP**, você grava na Session: arme as tracks, escolha uma **CENA** com sl
 A aba REC do LUNA é outra tela, com os nomes em inglês, e não precisa do AbletonOSC. A linha do tempo mostra os marcadores da sessão, com **START** e **END** nas pontas do trecho.
 
 1. Pare a reprodução no LUNA e abra **REC** no celular.
-2. Em **UNTIL**, escolha **MARKER** para gravar um trecho, ou **NO END** para gravar até você parar. Para o trecho, toque em **START** ou em **END** e depois no marcador que você quer. O botão **+** cria um marcador na posição atual.
-3. Toque em **ARM** na faixa que vai gravar. O **+** ao lado das faixas cria outra.
-4. Ajuste a preparação: **PRE-ROLL** toca 1, 2 ou 4 compassos antes, e **COUNT-IN** conta antes de começar.
-5. Com **MARKER**, **LOOPS** repete o trecho: 1, 2, 3 ou sem limite.
+2. Em **UNTIL**, escolha **→ MARKER** para gravar um trecho, ou **NO END** para gravar até você parar. Para o trecho, toque em **START** ou em **END** e depois no marcador que você quer. O botão **+** cria um marcador na posição atual.
+3. Toque em **ARM** na faixa que vai gravar. O **+** ao lado das faixas cria outra: vazia (**EMPTY**), cópia (**DUPLICATE**) ou cópia com os takes (**DUPLICATE + TAKES**).
+4. Ajuste a preparação: **PRE-ROLL** toca 1, 2 ou 4 compassos antes, ou nenhum em **OFF**, e **COUNT-IN** conta antes de começar.
+5. Com **→ MARKER**, **LOOPS** repete o trecho: 1, 2, 3 ou sem limite.
 6. Toque em **REC**. O mesmo botão vira **CANCEL** durante a contagem e **STOP** durante a gravação.
 
 **REHEARSE** toca o trecho sem gravar. **UNDO** desfaz a última ação que o LUNA permite desfazer. **PRE-ROLL**, **COUNT-IN** e **LOOPS** só mudam com o transporte parado.
@@ -258,7 +258,7 @@ Na página **TAKES**, as gravações aparecem da mais nova para a mais antiga. T
 
 ### Transporte {#gravar-trn}
 
-**TRN** abre **PLAY**, **STOP**, os marcadores anterior e próximo, o **CLICK** e a lista de marcadores da sessão, com busca.
+**TRN** abre **PLAY**, **STOP**, os marcadores anterior e próximo, o **CLICK** e a lista **LOCATORS**, com os marcadores e uma busca.
 
 ![Transporte aberto pelo botão TRN](img/trn.png)
 
@@ -281,7 +281,7 @@ O **AUT** repete o movimento do XY, e os pads e LFOs não entram na gravação. 
 
 Esta seção vale só para a edição do LUNA. A extensão do Live é gratuita e não tem licença, chave nem ativação.
 
-Na janela do add-on, cole a chave no campo de licença e aperte **Activate**. O estado da licença aparece acima do formulário, com os dias que faltam do teste ou, na licença paga, os dias que ela vale sem internet. O botão **Buy** leva à loja e o **Get a trial** ao teste de 30 dias.
+Na janela do add-on, cole a chave no campo de licença e aperte **Activate**. O estado da licença aparece acima do formulário, com os dias que faltam do teste ou, na licença paga, os dias que ela vale sem internet. O botão **Buy RC Surface** leva à loja e o **Get a trial** ao teste de 30 dias.
 
 O teste começa na primeira ativação e dura 30 dias. A licença custa US$ 19,90, um pagamento só. As duas valem para um computador.
 
