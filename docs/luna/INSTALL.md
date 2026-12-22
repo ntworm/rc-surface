@@ -10,6 +10,6 @@ Requires LUNA 3.1.3 or later (headphone access requires 3.1.4 or later), a phone
 
 RC Surface supports one controller at a time: control the performance from the phone or desktop, never both simultaneously.
 
-If the phone does not connect, see the troubleshooting section of the [user guide](USER-GUIDE.md). One key works on one computer; updating or reinstalling the add-on there keeps the license, and moving the key to another computer uses one of the three reseats (see the [FAQ](FAQ.md)).
+If the phone does not connect, see the troubleshooting section of the [user guide](USER-GUIDE.md). One key works on one computer; updating or reinstalling the add-on there keeps the license, and to move to another computer, activate the same key there (see the [FAQ](FAQ.md)).
 
 [User guide](USER-GUIDE.md) · [Privacy](PRIVACY.md)
