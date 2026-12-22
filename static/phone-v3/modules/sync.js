@@ -28,6 +28,8 @@
           if (bpmEl) bpmEl.textContent = `120.0 BPM`;
         }
       }
+      // An XY with no loop yet records its AUT in the mode chosen here.
+      window.XYAutomation?.followGlobal?.(window.syncMode);
       // Resolve AUD only after restoring Live's BPM, never the old FREE clock.
       window.refreshAudioDetectorTiming?.();
       if (typeof window.emitAllModulatorStates === 'function') {

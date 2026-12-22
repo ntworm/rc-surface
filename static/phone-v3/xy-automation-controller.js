@@ -83,6 +83,19 @@
         const item=items.get(name);if(!item) return;
         const saved=engine.validate({...item.auto.saved,...patch});stop(name);item.auto.saved=saved;persist();render(item);
       },
+      // The SYNC/FREE key of the header is the timing of an XY that has no
+      // loop yet: with FREE chosen there, nothing may ask for playback. A
+      // recorded loop keeps the timing it was recorded with; its own menu
+      // changes it.
+      followGlobal(timing) {
+        if(!['sync','free'].includes(timing) || !permitted()) return;
+        let any=false;
+        for(const [name,item]of items) {
+          if(item.auto.saved.points || item.auto.saved.timing===timing) continue;
+          stop(name);item.auto.saved={...item.auto.saved,timing};render(item);any=true;
+        }
+        if(any) persist();
+      },
       clear(name) {
         if(!permitted()) throw new Error('connection');
         const item=items.get(name);if(!item) return;
