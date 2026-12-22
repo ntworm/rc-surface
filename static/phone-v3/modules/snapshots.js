@@ -93,6 +93,47 @@
     return null;
   }
 
+  // A control mapped to a parameter of the host is only a picture of it. A
+  // fader nobody touched since it was mapped still sits at its own default
+  // (0.85 after a CFG reset), and a parameter moved in the DAW leaves the
+  // fader behind. A snapshot of that picture restores the default instead of
+  // the sound: a tempo of 258 BPM, a volume of 0.85. So before a snapshot is
+  // taken or recalled the surface asks the host where its mapped controls
+  // really are, the same reading the hello carries on connect.
+  //
+  // Only the controls that hold a position follow: faders, knobs and a
+  // resting XY. A pad or a modulator is a gesture, not a position, and an XY
+  // in physics is moving on its own.
+  const HOST_SYNC_CAPTURE_MS = 600;
+  // A recall is played: it never waits longer than this for the host.
+  const HOST_SYNC_RECALL_MS = 200;
+
+  function holdsPosition(name) {
+    if (/^(?:fader|knob)-\d+$/.test(name)) return true;
+    const xy = /^(xy-[12])\.[xy]$/.exec(name);
+    return !!xy && window.RcControlConfig?.get(xy[1], 'behavior', 'static') !== 'physics';
+  }
+
+  function syncMappedControls(timeoutMs, done) {
+    let finished = false;
+    const finish = () => { if (!finished) { finished = true; done(); } };
+    const send = window.sendPhoneCommand;
+    const apply = window.applyRemoteControlValues;
+    if (typeof send !== 'function' || typeof apply !== 'function') { finish(); return; }
+    const timer = setTimeout(finish, timeoutMs);
+    const sent = send('getControlValues', {}, (response) => {
+      clearTimeout(timer);
+      const values = response && response.ok ? response.result?.values : null;
+      if (!finished && values && typeof values === 'object') {
+        const positions = Object.fromEntries(Object.entries(values)
+          .filter(([name, value]) => holdsPosition(name) && Number.isFinite(value)));
+        try { apply(positions); } catch {}
+      }
+      finish();
+    });
+    if (sent === false) { clearTimeout(timer); finish(); }
+  }
+
   function cloneControlStates() {
     const states = JSON.parse(JSON.stringify(window.currentControlStates || {}));
     // A control mapped to Song Tempo stores the session tempo, not the
@@ -292,39 +333,45 @@
   function handleSnapshotSlot(idx, btn) {
     if (idx < 0 || idx >= snapshots.length) return;
     if (snapshotCaptureMode) {
-      snapshots[idx] = cloneControlStates();
-      saveSnapshots();
-
-      const targetSlot = idx + 1;
-      if (typeof document !== 'undefined') {
-        document.querySelectorAll(`.snapshot-slot[data-slot="${targetSlot}"], .perf-snapshot-slot[data-perf-snapshot-slot="${targetSlot}"]`)
-          .forEach(btnEl => {
-            btnEl.dataset.flashSaved = 'true';
-          });
-      }
-
-      updateSnapshotSlotUI();
-
-      setTimeout(() => {
-        if (typeof document !== 'undefined') {
-          document.querySelectorAll(`.snapshot-slot[data-slot="${targetSlot}"], .perf-snapshot-slot[data-perf-snapshot-slot="${targetSlot}"]`)
-            .forEach(btnEl => {
-              delete btnEl.dataset.flashSaved;
-            });
-        }
-        updateSnapshotSlotUI();
-      }, 1500);
-
-      setSnapshotCaptureMode(false);
+      syncMappedControls(HOST_SYNC_CAPTURE_MS, () => captureSnapshotSlot(idx));
       return;
     }
 
     const snap = snapshots[idx];
     if (!snap) return;
-    startLinearMorph(snap, resolveMorphDurationSec(), () => {
-      if (btn) btn.classList.remove('morphing');
+    syncMappedControls(HOST_SYNC_RECALL_MS, () => {
+      startLinearMorph(snap, resolveMorphDurationSec(), () => {
+        if (btn) btn.classList.remove('morphing');
+      });
+      if (btn) btn.classList.add('morphing');
     });
-    if (btn) btn.classList.add('morphing');
+  }
+
+  function captureSnapshotSlot(idx) {
+    snapshots[idx] = cloneControlStates();
+    saveSnapshots();
+
+    const targetSlot = idx + 1;
+    if (typeof document !== 'undefined') {
+      document.querySelectorAll(`.snapshot-slot[data-slot="${targetSlot}"], .perf-snapshot-slot[data-perf-snapshot-slot="${targetSlot}"]`)
+        .forEach(btnEl => {
+          btnEl.dataset.flashSaved = 'true';
+        });
+    }
+
+    updateSnapshotSlotUI();
+
+    setTimeout(() => {
+      if (typeof document !== 'undefined') {
+        document.querySelectorAll(`.snapshot-slot[data-slot="${targetSlot}"], .perf-snapshot-slot[data-perf-snapshot-slot="${targetSlot}"]`)
+          .forEach(btnEl => {
+            delete btnEl.dataset.flashSaved;
+          });
+      }
+      updateSnapshotSlotUI();
+    }, 1500);
+
+    setSnapshotCaptureMode(false);
   }
 
   let snapshotsInitialized = false;

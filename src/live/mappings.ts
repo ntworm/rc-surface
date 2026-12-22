@@ -2943,6 +2943,11 @@ export const commands: Record<string, CommandSpec> = {
     },
   },
 
+  getControlValues: {
+    description: "Return where each mapped control stands, read from its target (0..1), as the hello carries it.",
+    handler: async (_args, context) => ({ values: await getControlValues(context?.clientId ?? "") }),
+  },
+
   clearMappings: {
     description: "Clear all mappings.",
     handler: async () => runMappingMutation(async () => {

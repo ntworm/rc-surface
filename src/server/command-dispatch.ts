@@ -35,6 +35,7 @@ export const COMMAND_SIDE_EFFECTS: Record<string, SideEffect> = {
   getProjectConfigStatus: "read",
   getTargets: "read",
   getMappings: "read",
+  getControlValues: "read",
   listPresets: "read",
   getSelectedLiveContext: "read",
   getClients: "read",
