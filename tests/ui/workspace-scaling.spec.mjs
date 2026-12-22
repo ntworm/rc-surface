@@ -41,7 +41,7 @@ function inside(child, parent, label) {
 }
 
 test('desktop AUD gives controls readable size after Follow is withheld', async ({ page }) => {
-  await page.evaluate(() => window.showPhonePage('audio'));
+  await page.locator('.tab[data-page="audio"]').click();
   await expect(page.locator('#follow-note')).toHaveCount(0);
   await page.locator('[data-audio-view="attacks"]').click();
   await page.evaluate(() => {
@@ -71,7 +71,7 @@ test('desktop AUD gives controls readable size after Follow is withheld', async 
 });
 
 test('desktop VID uses bounded pose actions beside a proportional camera preview', async ({ page }) => {
-  await page.evaluate(() => window.showPhonePage('video'));
+  await page.locator('.tab[data-page="video"]').click();
   for (const viewport of desktopSizes) {
     await page.setViewportSize(viewport);
     for (const stage of [false, true]) {

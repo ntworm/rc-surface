@@ -12,7 +12,7 @@
 
 import { test, expect } from '@playwright/test';
 
-const sensorTab = async (page) => page.evaluate(() => window.showPhonePage('sensors'));
+const sensorTab = async (page) => page.locator('.tab[data-page="sensors"]').click();
 
 const orientEvent = (page, { alpha, beta, gamma }) => page.evaluate(([a, b, g]) => {
   window.dispatchEvent(new DeviceOrientationEvent('deviceorientation', { alpha: a, beta: b, gamma: g }));

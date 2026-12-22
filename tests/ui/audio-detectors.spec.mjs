@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 851, height: 393 });
   await page.goto('/?lang=pt-BR');
-  await page.evaluate(() => window.showPhonePage('audio'));
+  await page.locator('.tab[data-page="audio"]').click();
 });
 
 test('AUD exposes twelve grouped mappable descriptors and no retired interaction', async ({ page }) => {
@@ -66,7 +66,7 @@ for (const liveStream of ['descriptor', 'analysis']) {
     // and pausing it ensures only the spec's runFor steps move time. Real-time runner
     // stalls between steps no longer cause the live stream to exceed AUDIO_SIGNAL_TIMEOUT_MS (180 ms).
     await page.reload();
-    await page.evaluate(() => window.showPhonePage('audio'));
+    await page.locator('.tab[data-page="audio"]').click();
     await page.clock.pauseAt(await page.evaluate(() => Date.now() + 1000));
     await page.evaluate(() => {
       window.AudioProcessor = class {

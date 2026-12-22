@@ -7,7 +7,7 @@ const box=(page,selector)=>page.locator(selector).first().boundingBox();
 for(const locale of ['en','pt-BR'])for(const viewport of [{width:568,height:320},{width:851,height:393}])
   test(`VID puts + ADD POSE beside REC and gives the freed height to pose cards (${locale} ${viewport.width}x${viewport.height})`,async({page})=>{
     await page.setViewportSize(viewport);await page.goto('/?lang='+locale);
-    await page.evaluate(() => window.showPhonePage('video'));
+    await page.locator('.tab[data-page="video"]').click();
     const add=await box(page,'#btn-add-learned-pose'),rec=await box(page,'#vision-recognition-preset'),bar=await box(page,'.vision-command-bar');
     expect(add.y,'same row as the REC selector').toBeGreaterThanOrEqual(bar.y-0.5);
     expect(add.y+add.height).toBeLessThanOrEqual(bar.y+bar.height+0.5);
@@ -33,7 +33,7 @@ for(const locale of ['en','pt-BR'])for(const viewport of [{width:568,height:320}
 
 test('desktop VID keeps the learned-pose header copy and the button in the command row',async({page})=>{
   await page.setViewportSize({width:1280,height:800});await page.goto('/?lang=en');
-  await page.evaluate(() => window.showPhonePage('video'));
+  await page.locator('.tab[data-page="video"]').click();
   await expect(page.locator('.vision-studio-head')).toContainText('LEARNED POSES');
   await expect(page.locator('.vision-command-bar #btn-add-learned-pose')).toBeVisible();
 });

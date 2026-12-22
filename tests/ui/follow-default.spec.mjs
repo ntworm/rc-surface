@@ -5,7 +5,7 @@ import { test, expect } from '@playwright/test';
 
 test('AUD exposes no active Follow UI or Follow scripts', async ({ page }) => {
   await page.goto('/');
-  await page.evaluate(() => window.showPhonePage('audio'));
+  await page.locator('.tab[data-page="audio"]').evaluate((element) => element.click());
   await expect(page.locator('#follow-note')).toHaveCount(0);
   await expect(page.locator('script[src="follow-note-graph.js"]')).toHaveCount(0);
   await expect(page.locator('script[src="modules/follow-note.js"]')).toHaveCount(0);

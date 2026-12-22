@@ -13,11 +13,7 @@ async function expectHeader(page,name,viewport,stage=false){
     await expect(page.locator('#'+id),name+' '+id).toBeVisible({visible});
   const always=['btn-trn-mode','btn-stage-mode','status','btn-header-play'];
   for(const id of always)await expect(page.locator('#'+id),name+' '+id).toBeVisible();
-  // SNS, AUD and VID share the SNS key of the bar; their own keys live in the rail of the group.
-  const SOURCES=['sensors','audio','video'];
-  for(const tab of ORDER.filter(tab=>!SOURCES.includes(tab)))await expect(page.locator(`.tab[data-page="${tab}"]`)).toBeVisible();
-  await expect(page.locator('.tabs .tab[data-group="sense"]')).toBeVisible();
-  for(const tab of SOURCES)await expect(page.locator(`.source-rail .tab[data-page="${tab}"]`)).toBeVisible({visible:SOURCES.includes(name)});
+  for(const tab of ORDER)await expect(page.locator(`.tab[data-page="${tab}"]`)).toBeVisible();
   // STAGE/EXIT and the connection status must end inside the screen, not be clipped.
   for(const id of always.filter(id=>['btn-stage-mode','status'].includes(id))){
     const box=await page.locator('#'+id).boundingBox();
@@ -28,9 +24,9 @@ async function expectHeader(page,name,viewport,stage=false){
 for(const locale of ['en','pt-BR'])for(const viewport of [{width:568,height:320},{width:851,height:393},{width:1280,height:800}])
   test(`header shows AUT/CFG/MAP only where they act (${locale} ${viewport.width}x${viewport.height})`,async({page})=>{
     await page.setViewportSize(viewport);await page.goto('/?lang='+locale);
-    for(const name of ORDER){await page.evaluate((p) => window.showPhonePage(p), name);await expectHeader(page,name,viewport);}
-    for(const name of [...ORDER].reverse()){await page.evaluate((p) => window.showPhonePage(p), name);await expectHeader(page,name,viewport);}
-    await page.evaluate(() => window.showPhonePage('video'));
+    for(const name of ORDER){await page.locator(`.tab[data-page="${name}"]`).click();await expectHeader(page,name,viewport);}
+    for(const name of [...ORDER].reverse()){await page.locator(`.tab[data-page="${name}"]`).click();await expectHeader(page,name,viewport);}
+    await page.locator('.tab[data-page="video"]').click();
     await page.locator('#btn-stage-mode').click();
     await expect(page.locator('#btn-stage-mode')).toHaveAttribute('aria-label',await page.evaluate(()=>window.RcSurfaceI18n.t('hdr.exit')));
     await expectHeader(page,'video',viewport,true);
@@ -45,7 +41,7 @@ for(const locale of ['en','pt-BR'])for(const viewport of [{width:568,height:320}
       if(stage)await page.locator('#btn-stage-mode').click();
       const boxes=new Map();
       for(const name of [...ORDER,...ORDER.slice().reverse()]){
-        await page.evaluate((p) => window.showPhonePage(p), name);await page.locator('#status').evaluate((el,locale)=>{el.textContent=locale==='pt-BR'?'CONECTADO · TESTE':'CONNECTED · TEST';},locale);
+        await page.locator(`.tab[data-page="${name}"]`).click();await page.locator('#status').evaluate((el,locale)=>{el.textContent=locale==='pt-BR'?'CONECTADO · TESTE':'CONNECTED · TEST';},locale);
         await expectHeader(page,name,viewport,stage);
         const header=await page.locator('.topbar').boundingBox(),navigation=await page.locator('.tabs').boundingBox(),transport=await page.locator('.ableton-panel').boundingBox();
         if(viewport.width>800){
@@ -71,7 +67,7 @@ for(const locale of ['en','pt-BR'])for(const viewport of [{width:568,height:320}
 
         const panel=await page.locator('.ableton-panel').boundingBox(),status=await page.locator('#status').boundingBox();
         expect(panel.x+panel.width).toBeLessThanOrEqual(status.x);
-        const tabs=await page.locator('.tabs .tab').all();const lastTab=await tabs.at(-1).boundingBox(),sync=await page.locator('.sync-mode-block').boundingBox();
+        const tabs=await page.locator('.tab').all();const lastTab=await tabs.at(-1).boundingBox(),sync=await page.locator('.sync-mode-block').boundingBox();
         expect(lastTab.x+lastTab.width).toBeLessThanOrEqual(sync.x);
         for(const id of ['live-bpm','btn-header-prev','btn-header-play','btn-header-next','btn-trn-mode','btn-map-mode','btn-aut-mode','btn-cfg-mode','btn-stage-mode','status']){
           const control=page.locator('#'+id);if(!await control.isVisible())continue;
@@ -95,7 +91,7 @@ test('header context survives reload, language change and closes incompatible AU
   await page.locator('.tab[data-page="performance"]').click();
   await expect(page.locator('#btn-aut-mode')).toHaveAttribute('aria-pressed','false');
   await page.locator('#btn-cfg-mode').click();await expect(page.locator('#btn-cfg-mode')).toHaveAttribute('aria-pressed','true');
-  await page.evaluate(() => window.showPhonePage('video'));
+  await page.locator('.tab[data-page="video"]').click();
   await expect(page.locator('#btn-cfg-mode')).toBeHidden();
   await page.locator('.tab[data-page="mixer"]').click();await expect(page.locator('#btn-cfg-mode')).toHaveAttribute('aria-pressed','false');
   await page.locator('#btn-map-mode').click();await expect(page.locator('#mapping-mode')).toBeVisible();
@@ -108,7 +104,7 @@ test('header context survives reload, language change and closes incompatible AU
   await expect(page.locator('#btn-aut-mode')).toBeHidden();await expect(page.locator('#btn-cfg-mode')).toBeHidden();
   await page.reload();
   await expect(page.locator('#btn-aut-mode')).toBeVisible();await expect(page.locator('#btn-cfg-mode')).toBeVisible();
-  await page.evaluate(() => window.showPhonePage('audio'));
+  await page.locator('.tab[data-page="audio"]').click();
   await expect(page.locator('#btn-aut-mode')).toBeHidden();await expect(page.locator('#btn-cfg-mode')).toBeHidden();
   await expect(page.locator('#btn-map-mode')).toBeVisible();
 });

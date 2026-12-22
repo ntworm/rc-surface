@@ -5,7 +5,7 @@ test('contextual calibration collects actual sensor events, cancels, and isolate
   await page.goto('/?lang=en');
   const button = page.locator('#btn-calibrate-sensors-header');
   await expect(button).toBeHidden();
-  await page.evaluate(() => window.showPhonePage('sensors'));
+  await page.locator('.tab[data-page="sensors"]').click();
   await expect(button).toHaveText('CALIBRATE');
   await page.clock.install();
   // Only runFor may move time: the sensor collector restarts its 1 s window when
@@ -25,16 +25,16 @@ test('contextual calibration collects actual sensor events, cancels, and isolate
   await expect(button).toHaveText('CALIBRATED');
   expect(await page.evaluate(() => window.__abletonRc.state.calibration.offsets.beta)).toBe(20);
   await page.screenshot({ path: testInfo.outputPath('sns-calibrated.png') });
-  await page.evaluate(() => window.showPhonePage('audio'));
+  await page.locator('.tab[data-page="audio"]').click();
   await expect(button).toHaveText('CALIBRATE');
   await button.click();
   await expect(page.locator('#calibration-message')).toContainText('Enable');
-  await page.evaluate(() => window.showPhonePage('sensors'));
+  await page.locator('.tab[data-page="sensors"]').click();
   await expect(button).toHaveText('CALIBRATED');
   await button.click();
-  await page.evaluate(() => window.showPhonePage('video'));
+  await page.locator('.tab[data-page="video"]').click();
   await page.clock.runFor(8000);
-  await page.evaluate(() => window.showPhonePage('sensors'));
+  await page.locator('.tab[data-page="sensors"]').click();
   await expect(button).toHaveText('CALIBRATE');
 });
 
@@ -47,7 +47,7 @@ test('audio calibration uses live raw samples and resets on input stop without c
       async start() { return true; } stop() {}
     };` }));
   await page.goto('/?lang=pt-BR');
-  await page.evaluate(() => window.showPhonePage('audio'));
+  await page.locator('.tab[data-page="audio"]').click();
   await page.locator('#chk-audio-enable').check({ force: true });
   await page.clock.install();
   // Only runFor may move time: the audio watchdog marks the envelope lost 180 ms
@@ -83,7 +83,7 @@ test('audio calibration uses live raw samples and resets on input stop without c
 test('camera calibration restores canceled adjustments, rejects missing hands and verifies unsupported cameras honestly', async ({ page }, testInfo) => {
   await page.setViewportSize({ width: 1024, height: 640 });
   await page.goto('/?lang=en');
-  await page.evaluate(() => window.showPhonePage('video'));
+  await page.locator('.tab[data-page="video"]').click();
   // Only the hardware adapter is replaced. Real page coordinator and collectors run.
   await page.evaluate(() => {
     window.cameraSettings = { exposureMode: 'manual' };

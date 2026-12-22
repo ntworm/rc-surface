@@ -18,7 +18,7 @@ test.beforeEach(async ({ page }) => {
   await page.setViewportSize({ width: 851, height: 393 });
   await page.goto('/?lang=pt-BR');
   await page.evaluate(() => document.fonts.ready);
-  await page.evaluate(() => window.showPhonePage('audio'));
+  await page.locator('.tab[data-page="audio"]').click();
 });
 
 test('AUD uses the shipped Portuguese catalog', async ({ page }) => {

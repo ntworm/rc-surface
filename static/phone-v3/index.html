@@ -64,10 +64,9 @@
       <button class="tab on" data-page="performance" role="tab" aria-selected="true" data-i18n="tabs.perf">PERF</button>
       <button class="tab" data-page="mixer" role="tab" aria-selected="false" data-i18n="tabs.mix">MIX</button>
       <button class="tab" data-page="snapshots" role="tab" aria-selected="false" data-i18n="tabs.snp">SNP</button>
-      <!-- The three source pages (sensors, audio, video) live behind this
-           one key: the rail on the left edge of those pages switches
-           between them. -->
-      <button class="tab" data-group="sense" role="tab" aria-selected="false" data-i18n="tabs.sns">SNS</button>
+      <button class="tab" data-page="sensors" role="tab" aria-selected="false" data-i18n="tabs.sns">SNS</button>
+      <button class="tab" data-page="audio" role="tab" aria-selected="false" data-i18n="tabs.aud">AUD</button>
+      <button class="tab" data-page="video" role="tab" aria-selected="false" data-i18n="tabs.vid">VID</button>
       <button class="tab" data-page="recording" role="tab" aria-selected="false">REC</button>
     </div>
 
@@ -121,15 +120,6 @@
       <span id="status" class="status" title="Tap to rename" style="cursor: pointer;" data-i18n-title="map.rename">⚡ …</span>
     </div>
   </header>
-
-  <!-- The three source pages (motion sensors, audio analysis and camera)
-       live behind the SNS key of the bar. This rail switches between them
-       and only exists while one of them is on the screen. -->
-  <nav class="source-rail" role="tablist" aria-label="Source" data-i18n-aria-label="app.sources">
-    <button class="tab" data-page="sensors" role="tab" aria-selected="false" data-i18n="tabs.mot">MOT</button>
-    <button class="tab" data-page="audio" role="tab" aria-selected="false" data-i18n="tabs.aud">AUD</button>
-    <button class="tab" data-page="video" role="tab" aria-selected="false" data-i18n="tabs.vid">VID</button>
-  </nav>
 
   <div id="calibration-strip" class="calibration-strip" hidden>
     <span id="calibration-message" role="status" aria-live="polite"></span>

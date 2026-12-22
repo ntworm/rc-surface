@@ -125,11 +125,9 @@ test.describe('RC Surface UI & E2E Suite', () => {
     await expect(page.locator('header.topbar')).toBeVisible();
 
     const tabs = page.locator('.tabs .tab');
-    await expect(tabs).toHaveText(['PERF', 'MIX', 'SNP', 'SNS', 'REC']);
-    expect(await tabs.evaluateAll(elements => elements.map(element => element.dataset.page || element.dataset.group)))
-      .toEqual(['performance', 'mixer', 'snapshots', 'sense', 'recording']);
-    expect(await page.locator('.source-rail .tab').evaluateAll(elements => elements.map(element => element.dataset.page)))
-      .toEqual(['sensors', 'audio', 'video']);
+    await expect(tabs).toHaveText(['PERF', 'MIX', 'SNP', 'SNS', 'AUD', 'VID', 'REC']);
+    expect(await tabs.evaluateAll(elements => elements.map(element => element.dataset.page)))
+      .toEqual(['performance', 'mixer', 'snapshots', 'sensors', 'audio', 'video', 'recording']);
 
     // Status element must exist in DOM (may be empty before WS connects)
     await expect(page.locator('#status')).toBeAttached();
@@ -402,7 +400,7 @@ test.describe('RC Surface UI & E2E Suite', () => {
   });
 
   test('VID uses six-capture slots without a Takes selector and restores legacy banks', async ({ page }) => {
-    await page.evaluate(() => window.showPhonePage('video'));
+    await page.locator('.tabs .tab[data-page="video"]').evaluate((element) => element.click());
     await expect(page.locator('#vision-pose-takes')).toHaveCount(0);
     const counts = page.locator('.vision-gesture-slot header strong');
     await expect(counts).toHaveText(['0 / 6', '0 / 6', '0 / 6']);
@@ -432,7 +430,7 @@ test.describe('RC Surface UI & E2E Suite', () => {
   test('VID camera controls remain usable at 568px landscape width', async ({ page }) => {
     await page.setViewportSize({ width: 568, height: 320 });
     await page.evaluate(() => window.RcSurfaceI18n.setLocale('pt-BR'));
-    await page.evaluate(() => window.showPhonePage('video'));
+    await page.locator('.tabs .tab[data-page="video"]').evaluate((el) => el.click());
     await page.waitForTimeout(100);
 
     const geometry = await page.evaluate(() => {
@@ -467,7 +465,7 @@ test.describe('RC Surface UI & E2E Suite', () => {
   });
 
   test('VID pose diagnostics and retake actions remain reachable on short screens', async ({ page }) => {
-    await page.evaluate(() => window.showPhonePage('video'));
+    await page.locator('.tabs .tab[data-page="video"]').evaluate((el) => el.click());
     for (const locale of ['en', 'pt-BR']) {
       await page.evaluate((language) => {
         window.RcSurfaceI18n.setLocale(language);
@@ -522,7 +520,7 @@ test.describe('RC Surface UI & E2E Suite', () => {
       '#audio-detector-controls',
     ];
 
-    await page.evaluate(() => window.showPhonePage('audio'));
+    await page.locator('.tabs .tab[data-page="audio"]').evaluate((element) => element.click());
 
     const expectDecisionViewFit = async (label) => {
       await expect(page.locator('#audio-timeline-mode-decisions, .audio-diagnostic-footer')).toHaveCount(0);
@@ -565,7 +563,7 @@ test.describe('RC Surface UI & E2E Suite', () => {
       '.vision-signal-strip',
     ];
 
-    await page.evaluate(() => window.showPhonePage('video'));
+    await page.locator('.tabs .tab[data-page="video"]').evaluate((element) => element.click());
 
     for (const viewport of LANDSCAPE_PHONE_VIEWPORTS) {
       await page.setViewportSize(viewport);
@@ -609,7 +607,7 @@ test.describe('RC Surface UI & E2E Suite', () => {
   });
 
   test('detector knobs render as custom dials and remain keyboard accessible', async ({ page }) => {
-    await page.evaluate(() => window.showPhonePage('audio'));
+    await page.locator('.tabs .tab[data-page="audio"]').evaluate((el) => el.click());
     // Amplitude has no detector of its own: only the shared window picker.
     await expect(page.locator('.audio-analysis-control')).toHaveCount(0);
     await expect(page.locator('[data-detector-knob="window"]')).toHaveCount(1);

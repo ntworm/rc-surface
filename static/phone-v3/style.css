@@ -80,56 +80,6 @@ body { display: flex; flex-direction: column; touch-action: none; }
    answer to their own line, never to the row of keys above them. */
 .rec-header-modes button::after { content: none; }
 
-/* ---- The source rail: three source pages behind one key of the bar ----
-   Motion sensors, audio analysis and camera are the three ways the phone
-   becomes a source. They are set up once and then run while the performer
-   works on another page, so they live behind one key of the bar (SNS) and
-   the rail on the left edge switches between them. The rail only exists
-   while one of the three pages is on the screen, and the three pages start
-   after it, so nothing of them hides under it and nothing is cut. */
-body { --bar-h: 58px; }
-@media (min-width: 700px) { body { --bar-h: 44px; } }
-.source-rail {
-  position: fixed;
-  z-index: 60;
-  left: 0;
-  top: var(--bar-h);
-  bottom: 0;
-  /* The notch of a phone in landscape is on this edge: the rail keeps its
-     45px after the inset, in stage mode and out of it. */
-  width: calc(45px + env(safe-area-inset-left));
-  padding-left: env(safe-area-inset-left);
-  display: none;
-  flex-direction: column;
-  background: var(--bg2);
-  border-right: 1px solid var(--border);
-}
-body[data-header-page="sensors"] .source-rail,
-body[data-header-page="audio"] .source-rail,
-body[data-header-page="video"] .source-rail { display: flex; }
-/* The keys of the rail are drawn like the keys of the bar: same face, same
-   border, square corners. They share the height of the edge equally, and
-   none of them is ever smaller than a finger. */
-.source-rail .tab, body.stage-mode .source-rail .tab {
-  flex: 1 1 0;
-  width: 100%;
-  min-width: 0;
-  min-height: 44px;
-  height: auto;
-  padding: 0 4px;
-  font-size: 10px;
-  text-align: center;
-}
-/* The three source pages start after the rail: the rail keeps the left edge
-   and the page keeps its own room, so nothing is covered and nothing is cut
-   on the right. */
-.page-sensors, .page-audio, .page-video { margin-left: calc(45px + env(safe-area-inset-left)); }
-/* In stage mode a page pads its left edge by a share of the inset. Here the
-   rail already stands on the inset, so the page keeps only its 4px. */
-body.stage-mode .page-sensors,
-body.stage-mode .page-audio,
-body.stage-mode .page-video { padding-left: 4px; }
-
 /* ---- Ableton Live Info Panel ---- */
 .ableton-panel {
   flex: 0 0 auto;
@@ -821,9 +771,7 @@ body.stage-mode .fader {
 /* ---- SENSORS page ---- */
 .page-sensors {
   display: grid;
-  /* The rail of the source group takes 45px of this page: the first column
-     gives them up, so the three columns still fit from 761px of screen. */
-  grid-template-columns: minmax(280px, 1.3fr) minmax(220px, 0.9fr) minmax(180px, 0.7fr);
+  grid-template-columns: minmax(300px, 1.3fr) minmax(220px, 0.9fr) minmax(180px, 0.7fr);
   gap: 8px;
   overflow: hidden;
 }
@@ -5402,12 +5350,12 @@ body.automation-mode .xy-pad { cursor:crosshair; }
   /* The tab keeps its room: the label of the tab is four letters and the key
      is 32px wide, so the row of the bar still fits a phone with the eight
      tabs of the LUNA edition and no label is cut. */
-  /* A tab is 44px wide when the row has the room. When it does not (a narrow
+  /* A tab is 32px wide when the row has the room. When it does not (a narrow
      phone, the OSC indicator showing, the insets of a notch in stage mode)
      the tabs give up width first, down to 28px, so no key of the row is
      ever pushed off the screen. */
   .topbar .tabs { flex: 0 1 auto; min-width: 0; }
-  .topbar .tab { flex: 0 1 auto; width: 44px; min-width: 28px; height: 30px; padding: 0 2px; font-size: 11px; }
+  .topbar .tab { flex: 0 1 auto; width: 32px; min-width: 28px; height: 30px; padding: 0 2px; font-size: 10px; }
   body.stage-mode .topbar .tab { min-width: 28px; height: 30px; }
   .topbar .ablt-map-btn { min-width: 28px; height: 30px; padding: 0 4px; font-size: 10px; }
   .topbar .ablt-map-btn.transport-btn { min-width: 28px; }

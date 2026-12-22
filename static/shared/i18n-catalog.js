@@ -360,7 +360,6 @@
     // ── shell ────────────────────────────────────────────────────────────
     'app.title': { en: 'RC Surface 2.0', 'pt-BR': 'RC Surface 2.0' },
     'app.pages': { en: 'Pages', 'pt-BR': 'Páginas' },
-    'app.sources': { en: 'Source', 'pt-BR': 'Fonte' },
     'app.rotate': {
       en: 'Rotate your phone to landscape',
       'pt-BR': 'Vire o celular na horizontal',
@@ -378,7 +377,6 @@
     'tabs.mix': { en: 'MIX', 'pt-BR': 'MIX' },
     'tabs.snp': { en: 'SNP', 'pt-BR': 'SNP' },
     'tabs.sns': { en: 'SNS', 'pt-BR': 'SNS' },
-    'tabs.mot': { en: 'MOT', 'pt-BR': 'MOT' },
     'tabs.aud': { en: 'AUD', 'pt-BR': 'AUD' },
     'tabs.vid': { en: 'VID', 'pt-BR': 'VID' },
     'hdr.trn': { en: 'TRN', 'pt-BR': 'TRN' },

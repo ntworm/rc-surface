@@ -486,8 +486,8 @@
       'pt-BR': 'Abas de página',
     },
     'lp.map.012': {
-      en: "PERF, MIX, SNP, SNS, REC. SNS holds the three source pages, picked on the rail at the left edge: MOT, AUD, VID. MAP overlays the current page; AUT selects XY loops in PERF; CFG configures controls.",
-      'pt-BR': "PERF, MIX, SNP, SNS, REC. SNS guarda as três páginas de fonte, escolhidas no trilho da borda esquerda: MOT, AUD, VID. MAP sobrepõe a página; AUT seleciona loops XY no PERF; CFG configura controles.",
+      en: "PERF, MIX, SNP, SNS, AUD, VID, REC. MAP overlays the current page; AUT selects XY loops in PERF; CFG configures controls.",
+      'pt-BR': "PERF, MIX, SNP, SNS, AUD, VID, REC. MAP sobrepõe a página; AUT seleciona loops XY no PERF; CFG configura controles.",
     },
     'lp.map.013': {
       en: 'Pad grid',

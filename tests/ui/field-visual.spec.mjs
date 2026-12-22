@@ -61,7 +61,7 @@ async function needleGeometry(locator) {
 }
 
 test('detector needles stay radial at every size after Follow is withheld', async ({ page }) => {
-  await page.evaluate(() => window.showPhonePage('audio'));
+  await page.locator('.tab[data-page="audio"]').click();
   // This samples the continuous sweep; SYNC has discrete note positions,
   // including OFF, so its midpoint need not land at 50% of the travel.
   await page.locator('#btn-sync-mode').click();
@@ -97,7 +97,7 @@ test('detector needles stay radial at every size after Follow is withheld', asyn
 });
 
 test('desktop VID puts camera commands at the top and prioritizes useful preview area', async ({ page }) => {
-  await page.evaluate(() => window.showPhonePage('video'));
+  await page.locator('.tab[data-page="video"]').click();
   await expect(page.locator('.vision-studio-head')).toContainText('3 para começar · até 6 · momentâneo 0 → 1');
   // This metadata remains in the DOM when the short-phone layout hides it.
   expect((await page.locator('.vision-studio-head').textContent()).match(/momentâneo/g)).toHaveLength(1);
@@ -137,7 +137,7 @@ test('desktop VID puts camera commands at the top and prioritizes useful preview
 });
 
 test('AUD omits the withheld Follow receiver controls at every viewport', async ({ page }) => {
-  await page.evaluate(() => window.showPhonePage('audio'));
+  await page.locator('.tab[data-page="audio"]').click();
   for (const viewport of sizes) {
     await page.setViewportSize(viewport);
     await expect(page.locator('#follow-note, #follow-note-track, #follow-note-toggle')).toHaveCount(0);

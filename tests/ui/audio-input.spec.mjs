@@ -24,7 +24,7 @@ test('AUD source selection restarts only enabled capture and reports removal/fai
       stop() { window.inputStops++; this.onDescriptorModeChange('off'); }
     };` }));
   await page.goto('/?lang=pt-BR');
-  await page.evaluate(() => window.showPhonePage('audio'));
+  await page.locator('.tab[data-page="audio"]').click();
   const select = page.locator('#audio-input-device');
   const toggle = page.locator('#chk-audio-enable');
   await expect(select).toHaveValue('');

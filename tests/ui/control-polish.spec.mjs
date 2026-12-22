@@ -45,7 +45,7 @@ test('snapshot time uses a custom fader in Free and Sync without losing keyboard
 });
 
 test('all three VID cards keep capture and delete-last words on two unclipped lines', async ({ page }) => {
-  await page.evaluate(() => window.showPhonePage('video'));
+  await page.locator('.tab[data-page="video"]').click();
   for (const viewport of [{ width: 568, height: 320 }, { width: 851, height: 393 }, { width: 1280, height: 960 }]) {
     await page.setViewportSize(viewport);
     const labels = await page.locator('.vision-slot-learn, .vision-slot-retake').evaluateAll((buttons) => buttons.map((button) => {
@@ -66,7 +66,7 @@ test('all three VID cards keep capture and delete-last words on two unclipped li
 });
 
 test('AUD frees the Follow layout while the feature is withheld', async ({ page }) => {
-  await page.evaluate(() => window.showPhonePage('audio'));
+  await page.locator('.tab[data-page="audio"]').click();
   for (const viewport of [{ width: 568, height: 320 }, { width: 851, height: 300 }, { width: 851, height: 393 },
     { width: 1000, height: 650 }, { width: 1280, height: 960 }]) {
     await page.setViewportSize(viewport);
