@@ -248,6 +248,18 @@ camera attempt rolls back its changes. Recalibrating replaces the previous
 calibration on that page. No button opens the microphone or camera permissions
 automatically. The calibration does not measure latency.
 
+### RC Surface on the home screen
+
+The page can open like an app, in landscape and without the browser bar.
+Connect the phone once, then:
+
+- **iPhone:** Share, then **Add to Home Screen**.
+- **Android:** browser menu, then **Add to Home screen** or **Install app**.
+
+Install the certificate first (Network tab of the panel), or the app may not
+open. The icon keeps the address of this computer and the control session of
+the phone: if the computer gets another address, add it again from the QR.
+
 ### FULLSCREEN
 
 Toggles **Fullscreen Mode**.

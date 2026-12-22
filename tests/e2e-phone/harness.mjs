@@ -129,13 +129,13 @@ export function dropAllSockets() {
   for (const client of trackedClients.values()) { try { client.ws?.terminate?.(); } catch { /* gone */ } }
 }
 
-export async function openPhone(browser, model, { path = '/', waitConnected = true, port = actualPort } = {}) {
+export async function openPhone(browser, model, { port = actualPort, waitConnected = true, url = `http://127.0.0.1:${port}/?token=${getControllerToken()}` } = {}) {
   const ctx = await browser.newContext({ ...PHONES[model], serviceWorkers: 'block' });
   const page = await ctx.newPage();
   page.setDefaultTimeout(9000);
   const errors = [];
   page.on('pageerror', (e) => errors.push(String(e.message).slice(0, 200)));
-  await page.goto(`http://127.0.0.1:${port}${path}?token=${getControllerToken()}`, { waitUntil: 'domcontentloaded' });
+  await page.goto(url, { waitUntil: 'domcontentloaded' });
   const phone = {
     page, ctx, errors, port,
     session: () => page.evaluate(() => window.RCSurface?.getPhoneSession?.() ?? null),

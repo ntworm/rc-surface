@@ -19,7 +19,8 @@ import { getPublishedLan } from "./lan-runtime.js";
 import { buildServerAccessUrls } from "./access-urls.js";
 import { getLocalCaFingerprint } from "./cert.js";
 
-const MIME_TYPES: Record<string, string> = {
+export const MIME_TYPES: Readonly<Record<string, string>> = {
+  ".webmanifest": "application/manifest+json",
   ".html": "text/html; charset=utf-8",
   ".js": "application/javascript; charset=utf-8",
   ".mjs": "application/javascript; charset=utf-8",
@@ -143,6 +144,26 @@ function staticFilePath(staticDir: string, reqUrl: string): string | null {
   } catch {
     return null;
   }
+}
+
+const PHONE_MANIFEST_PATH = "/static/phone-v3/manifest.webmanifest";
+
+/**
+ * The install manifest of the phone page. An app on the iPhone home screen has
+ * a cookie store of its own, so it would open without the session and connect
+ * as a viewer. A phone that already holds the controller session gets a start
+ * address that carries it; "/" moves it into a cookie again on every opening.
+ * Nobody else gets one, and no other origin may read the answer.
+ */
+async function servePhoneManifest(req: http.IncomingMessage, res: http.ServerResponse): Promise<void> {
+  const file = path.join(resolveStaticDir(), "phone-v3", "manifest.webmanifest");
+  const manifest = JSON.parse(await fs.readFile(file, "utf8")) as Record<string, unknown>;
+  if (authenticateRequest(req) === "controller") {
+    manifest["start_url"] = `/?token=${encodeURIComponent(getControllerToken())}`;
+    manifest["id"] = "/";
+  }
+  res.writeHead(200, { "Content-Type": "application/manifest+json", "Cache-Control": "no-store" });
+  res.end(JSON.stringify(manifest));
 }
 
 async function serveStaticFile(
@@ -549,6 +570,11 @@ export async function handleHttp(req: http.IncomingMessage, res: http.ServerResp
     }
     res.writeHead(200, { "Content-Type": "text/html; charset=utf-8" });
     res.end(TEST_PAGE_HTML);
+    return;
+  }
+
+  if (rawPath === PHONE_MANIFEST_PATH) {
+    await servePhoneManifest(req, res);
     return;
   }
 

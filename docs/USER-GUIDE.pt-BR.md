@@ -245,6 +245,18 @@ câmera anteriores à calibração. Falha/cancelamento do vídeo desfaz seus aju
 Recalibrar substitui a calibração anterior daquela aba. O botão não ativa
 microfone/câmera sozinho. Isso não é calibração de latência.
 
+### RC Surface na tela inicial
+
+A página pode abrir como um app, na horizontal e sem a barra do navegador.
+Conecte o celular uma vez e depois:
+
+- **iPhone:** Compartilhar, **Adicionar à Tela de Início**.
+- **Android:** menu do navegador, **Adicionar à tela inicial** ou **Instalar app**.
+
+Instale antes o certificado (aba Network do painel), senão o app pode não
+abrir. O ícone guarda o endereço deste computador e a sessão de controle do
+celular: se o computador mudar de endereço, adicione de novo pelo QR.
+
 ### TELA CHEIA
 
 Alterna o **modo tela cheia**:
