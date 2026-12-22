@@ -56,8 +56,55 @@
     return `${morphDurationSec.toFixed(1)}s`;
   }
 
+  // Song Tempo lives in the host, not in the control. A fader mapped to it
+  // keeps whatever local position it had — the CFG reset default 0.85 when
+  // nobody touched it — while the session tempo moves on its own. The host
+  // reads a fader position as 20..300 BPM, so a snapshot that stores the
+  // local position restores 258 BPM instead of the tempo the session had.
+  // Capture the real tempo instead, normalised the way the host reads it
+  // back ((tempo - 20) / 280).
+  const TEMPO_MIN = 20;
+  const TEMPO_MAX = 300;
+
+  function sessionTempoNormalized() {
+    const bpm = Number(window.lastSessionBpm);
+    if (!Number.isFinite(bpm)) return null;
+    return Math.min(1, Math.max(0, (bpm - TEMPO_MIN) / (TEMPO_MAX - TEMPO_MIN)));
+  }
+
+  // The mapping editor owns the table: mapping-mode.js exports its state as
+  // window.mobileMappingState, whose currentMappings holds one target list
+  // per control. window.currentControlMappings is the older mirror of the
+  // same table.
+  function mappingTargetsForControl(control) {
+    const tables = [
+      window.mobileMappingState?.currentMappings,
+      window.currentControlMappings,
+    ];
+    for (const table of tables) {
+      if (!table || typeof table !== 'object') continue;
+      if (Array.isArray(table[control]) && table[control].length > 0) return table[control];
+      // Legacy per-client keys: "<clientId>::<control>".
+      for (const [key, targets] of Object.entries(table)) {
+        if (!key.endsWith(`::${control}`)) continue;
+        if (Array.isArray(targets) && targets.length > 0) return targets;
+      }
+    }
+    return null;
+  }
+
   function cloneControlStates() {
     const states = JSON.parse(JSON.stringify(window.currentControlStates || {}));
+    // A control mapped to Song Tempo stores the session tempo, not the
+    // position its fader happens to sit at.
+    const tempoValue = sessionTempoNormalized();
+    if (tempoValue !== null) {
+      for (const name of Object.keys(states)) {
+        const targets = mappingTargetsForControl(name);
+        if (!targets) continue;
+        if (targets.some((target) => target && target.type === 'tempo')) states[name] = tempoValue;
+      }
+    }
     for (const [name, state] of window.modulatorStates || []) {
       states[name] = state.active ? 1 : 0;
       for (const key of ['rate','depth','count']) states[`${name}.${key}`] = state[key];
