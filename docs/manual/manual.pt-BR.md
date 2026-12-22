@@ -11,7 +11,7 @@ Você precisa do Ableton Live 12.4.5 Suite (Beta) ou mais novo, em Windows ou ma
 1. Baixe o arquivo `RC-Surface-<versão>.ablx` na página da [versão mais recente](https://github.com/ntworm/rc-surface/releases/latest).
 2. Dê dois cliques no arquivo. O instalador de extensões do Live abre e você confirma a instalação.
 3. Reinicie o Live, se ele estava aberto.
-4. No Live, abra o menu **Extensions** e escolha RC Surface. Se o painel não mostrar o QR code, clique em **Iniciar**.
+4. No Live, abra o menu **Extensions** e escolha RC Surface. Se o painel não mostrar o QR code, clique em **Iniciar**, no rodapé.
 
 ![Painel do RC Surface no Ableton Live, com o QR code para o celular](img/painel-live.png)
 
@@ -35,13 +35,13 @@ Você precisa do LUNA 3.1.3 ou mais novo, do celular e do computador na mesma re
 
 ![Janela do add-on no LUNA, antes de ativar a chave](img/addon-ativar.png)
 
-A janela do add-on e a página do celular aparecem em inglês no LUNA. Este manual usa os nomes em português, como no Live. Para achar um botão no LUNA, veja o mesmo trecho na versão em inglês do manual.
+A janela do add-on e a página do celular aparecem em inglês no LUNA. No Live, tudo começa em inglês: toque em **PT**, no alto do painel, para passar o painel e o celular para o português. Este manual usa os nomes em português. Para achar um botão no LUNA, veja o mesmo trecho na versão em inglês do manual.
 
 ## Conectar o celular {#celular}
 
 ### No Live {#celular-live}
 
-O painel do Live mostra o QR code de performance e, ao lado, o endereço da página do celular.
+O painel do Live mostra o QR code de performance e, abaixo, o endereço da página do celular.
 
 1. Aponte a câmera do celular para o QR code. A página abre no navegador padrão.
 2. Na primeira vez, o navegador avisa que a conexão não é particular. Isso acontece porque o certificado do painel é assinado por uma autoridade criada neste computador. Para seguir, no Chrome do Android, toque em Avançado e depois em Ir para o site. No Safari do iPhone, toque em Mostrar detalhes, depois em visitar este site e em Visitar.
@@ -94,7 +94,7 @@ No alto ficam as abas. Ao lado do BPM ficam o marcador anterior, o play e o pró
 
 **SYNC** prende os LFOs e as durações ao tempo da DAW; tocando de novo, passa para **FREE**, com tempo próprio. O ícone de expandir liga a tela cheia.
 
-A engrenagem abre os ajustes da aba atual: em PERF, o Deep Sync; em VID, o reconhecimento e a perda de tracking; em AUD, a entrada e a análise; em SNS, as capacidades dos sensores. **CALIBRAR** aparece em SNS, AUD e VID, e cada aba tem a sua calibração, que vale até você recarregar a página.
+A engrenagem aparece em PERF, VID, AUD e SNS e abre os ajustes da aba: em PERF, o Deep Sync; em VID, o reconhecimento e a perda de tracking; em AUD, a entrada e a análise; em SNS, as capacidades dos sensores. **CALIBRAR** aparece em SNS, AUD e VID, e cada aba tem a sua calibração, que vale até você recarregar a página.
 
 | Aba | O que você faz |
 | --- | --- |

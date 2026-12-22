@@ -11,7 +11,7 @@ You need Ableton Live 12.4.5 Suite (Beta) or newer, on Windows or macOS, and a p
 1. Download the `RC-Surface-<version>.ablx` file from the [latest release](https://github.com/ntworm/rc-surface/releases/latest) page.
 2. Double-click the file. The Live extension installer opens and you confirm the install.
 3. Restart Live, if it was open.
-4. In Live, open the **Extensions** menu and choose RC Surface. If the panel shows no QR code, click **Start**.
+4. In Live, open the **Extensions** menu and choose RC Surface. If the panel shows no QR code, click **Start**, in the footer.
 
 ![RC Surface panel in Ableton Live, with the QR code for the phone](img/painel-live.png)
 
@@ -35,13 +35,13 @@ You need LUNA 3.1.3 or newer, the phone and the computer on the same Wi-Fi netwo
 
 ![LUNA add-on window, before you activate the key](img/addon-ativar.png)
 
-In LUNA, the add-on window and the phone page are in English. In Live, the panel and the phone also have Portuguese.
+In LUNA, the add-on window and the phone page are in English. In Live, the **EN** and **PT** buttons at the top of the panel change the language of the panel and the phone.
 
 ## Connect the phone {#celular}
 
 ### In Live {#celular-live}
 
-The Live panel shows the performance QR code and, next to it, the phone page address.
+The Live panel shows the performance QR code and, below it, the phone page address.
 
 1. Point the phone camera at the QR code. The page opens in the default browser.
 2. The first time, the browser warns that the connection is not private. This happens because the panel certificate is signed by an authority created on this computer. To continue, on Chrome for Android, tap Advanced and then Proceed to site. On Safari for iPhone, tap Show details, then visit this website and Visit.
@@ -94,7 +94,7 @@ The tabs sit at the top. Next to the BPM are the previous marker, play and the n
 
 **SYNC** locks the LFOs and the durations to the DAW tempo; tap it again to switch to **FREE**, with its own tempo. The expand icon turns on full screen.
 
-The gear opens the settings of the current tab: in PERF, Deep Sync; in VID, recognition and tracking loss; in AUD, the input and the analysis; in SNS, the sensor capabilities. **CALIBRATE** shows in SNS, AUD and VID, and each tab has its own calibration, which lasts until you reload the page.
+The gear shows in PERF, VID, AUD and SNS and opens the settings of the tab: in PERF, Deep Sync; in VID, recognition and tracking loss; in AUD, the input and the analysis; in SNS, the sensor capabilities. **CALIBRATE** shows in SNS, AUD and VID, and each tab has its own calibration, which lasts until you reload the page.
 
 | Tab | What you do |
 | --- | --- |
