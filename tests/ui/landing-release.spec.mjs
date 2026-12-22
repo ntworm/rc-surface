@@ -106,7 +106,7 @@ test('eleven plans including REC and overlays plus six control families remain r
         await expect(sheet).toBeVisible();
         await expect(page.locator('.surface-tab-input:checked')).toHaveValue(tab);
         await expect(sheet.locator('svg.surface-diagram').first()).toBeVisible();
-        await expect(sheet.locator('[data-plan-header="seven-pages"]').first().locator('[data-page-tab]')).toHaveCount(7);
+        await expect(sheet.locator('[data-plan-header="seven-pages"]').first().locator('[data-page-tab]')).toHaveCount(5);
         if (['perf', 'aut'].includes(tab)) {
           await expect(sheet.locator('[data-header-mode="aut"]')).toHaveText('AUT');
         }

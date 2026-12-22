@@ -27,8 +27,10 @@ test('both landing editions expose seven real pages plus overlays, with matching
       assert.ok(html.includes('#surface-select-'+id+':checked ~ .surface-deck [data-surface-plan="'+id+'"]'));
       const sheet=figure(html,id);assert.ok(sheet,id);
       const tabs=[...sheet.matchAll(/data-page-tab="([^"]+)"/g)].map(match=>match[1]);
-      assert.deepEqual(tabs.slice(0, 7),pages);
-      if (id === 'rec') assert.equal(tabs.length, 14); else assert.equal(tabs.length, 7);
+      // The bar draws five tabs: SNS, AUD and VID share the SNS tab and the rail of their figures names the three.
+      assert.deepEqual(tabs.slice(0, 5),['perf','mix','snp','sns','rec']);
+      assert.equal(/data-source-rail="(sns|aud|vid)"/.test(sheet), ['sns','aud','vid'].includes(id), id + ' rail');
+      if (id === 'rec') assert.equal(tabs.length, 10); else assert.equal(tabs.length, 5);
       if (['perf', 'aut'].includes(id)) {
         assert.match(sheet,/data-header-mode="aut">AUT<\/text>/);
       }
