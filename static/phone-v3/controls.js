@@ -1579,34 +1579,6 @@
         if (performanceVisible) paintModulatorValue(el,state.value);
       }
     }
-
-    // 5. Run Playhead Simulation
-    let playheadTimeMs = window.playheadBaseTimeMs || 0;
-    if (window.playheadActive) {
-      playheadTimeMs += (Date.now() - (window.playheadStartTime || Date.now()));
-    }
-
-    const beatsTotal = (playheadTimeMs / 1000) * (window.currentBpm / 60);
-    const beatsPerBar = window.currentNumerator || 4;
-    const subdivsPerBeat = 4;
-    
-    const currentBar = Math.floor(beatsTotal / beatsPerBar) + 1;
-    const currentBeat = Math.floor(beatsTotal % beatsPerBar) + 1;
-    const currentSixteenth = Math.floor((beatsTotal * subdivsPerBeat) % subdivsPerBeat) + 1;
-    
-    const playheadEl = document.getElementById('live-playhead');
-    if (playheadEl) {
-      paintText(playheadEl,`${currentBar}.${currentBeat}.${currentSixteenth}`);
-    }
-    
-    const elapsedSec = playheadTimeMs / 1000;
-    const mins = Math.floor(elapsedSec / 60);
-    const secs = Math.floor(elapsedSec % 60);
-    const tenths = Math.floor((playheadTimeMs % 1000) / 100);
-    const timeEl = document.getElementById('live-time');
-    if (timeEl) {
-      paintText(timeEl,`${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`);
-    }
   }
 
   // Extracted to modules/sync.js — delegates to window.RCSurface.setupSync()

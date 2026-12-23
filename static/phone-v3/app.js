@@ -20,7 +20,6 @@
 
   const TICK_MS = 33;          // ~30 Hz
   const KEYFRAME_MS = 1000;    // the whole control list, once a second
-  const DEBUG_LEN = 240;       // single-line debug; truncate
 
   // A saved posture is not evidence of calibration in a new browser session.
   const calibration = { offsets: { alpha: 0, beta: 0, gamma: 0 }, active: false };
@@ -1069,7 +1068,6 @@
           },
         };
         _ws.send(JSON.stringify(msg));
-        renderDebug(msg.data);
         renderSensorReadout();
       }
     }, TICK_MS);
@@ -1101,15 +1099,6 @@
     }
 
     // Heartbeat ping is now handled by modules/session.js
-  }
-
-  function fmtVec(v, decimals = 1) {
-    if (!v) return '-';
-    return `${v.x.toFixed(decimals)}/${v.y.toFixed(decimals)}/${v.z.toFixed(decimals)}`;
-  }
-  function fmtNum(n, decimals = 0) {
-    if (n === null || n === undefined || Number.isNaN(n)) return '-';
-    return n.toFixed(decimals);
   }
 
   function setSensorVisual(key, value) {
@@ -1144,35 +1133,6 @@
       orbit.classList.add('active');
       if (card) card.classList.add('active');
     });
-  }
-
-  function renderDebug(d) {
-    const s = d.sensors || {};
-    const ctx = s.context || {};
-    const net = s.network || {};
-    const mR = s.motion_reading || null;
-    const oR = s.orientation_reading || null;
-
-    const aig = mR && mR.acceleration_including_gravity;
-    const rot = mR && mR.rotation_rate;
-    const intervalSeg = (mR && mR.interval !== null && mR.interval !== undefined)
-      ? ` Î”${fmtNum(mR.interval, 0)}ms` : '';
-    const mSeg = aig
-      ? `ax:${fmtNum(aig.x, 1)} ay:${fmtNum(aig.y, 1)} az:${fmtNum(aig.z, 1)}`
-        + (rot ? ` rot:${fmtVec(rot, 1)}` : '') + intervalSeg
-      : '-';
-    const oSeg = oR
-      ? `${fmtNum(oR.alpha, 0)}/${fmtNum(oR.beta, 0)}/${fmtNum(oR.gamma, 0)}`
-      : '-';
-    const ctxSeg = `ctx:${ctx.secure_context ? 'secure' : 'http'} ${ctx.scheme || ''}`.trim();
-    const netType = net.online ? (net.type || 'on') : 'off';
-    const netSeg = `net:${netType}${net.downlink ? ` ${net.downlink}Mb` : ''}${net.rtt ? ` ${net.rtt}ms` : ''}`;
-    const tSeg = d.touches && d.touches.length > 0 ? `t:${d.touches.length}` : 't:-';
-
-    const line = `m:${s.motion || '?'} ${mSeg} | ori:${s.orientation || '?'} ${oSeg} | ${tSeg} | ${ctxSeg} | ${netSeg}`;
-    const el = document.getElementById('debug');
-    if (!el) return;
-    el.textContent = line.length > DEBUG_LEN ? line.slice(0, DEBUG_LEN - 1) + 'â€¦' : line;
   }
 
   // ---- Sensor readout on Sensors page ----

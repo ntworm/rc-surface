@@ -384,7 +384,7 @@
   },
   "static/phone-v3/app.js": {
     "complexity": {
-      "count": 37
+      "count": 36
     },
     "max-lines": {
       "count": 1
