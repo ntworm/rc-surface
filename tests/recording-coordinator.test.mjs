@@ -2111,3 +2111,23 @@ test('REC the phone refuses to record when the chosen end marker is gone',async 
   assert.equal(phone.node('rec-range-note').textContent,'rec.reason.END_MISSING');
   assert.equal(phone.calls.filter(call=>call.name==='recordingRecord').length,0);
 });
+
+test('REC starts from a stop position that Live rounds in its cue, and reuses a cue that is already there',async t=>{
+  const start=5.343999862670898,rounded=5.3439997502497505;
+  const f=captureFixture(t),create=f.song.createCuePoint;f.song.cuePoints=[];
+  f.song.createCuePoint=()=>create(rounded);
+  const range={start:{source:'cursor',time:start},end:null,loop:false};
+  await f.coordinator.record([recordingTrack],range,f.context,0,null);
+  assert.equal(f.values.record,true);assert.equal(f.values.insertion,rounded);
+  assert.deepEqual(f.cueWrites.map(item=>item[0]),['create','delete']);assert.deepEqual(f.song.cuePoints,[]);
+  await f.coordinator.stop(f.context);
+  f.song.cuePoints=[{name:'Verse',time:rounded,handle:{id:'cue-verse'}}];f.cueWrites.length=0;
+  await f.coordinator.record([recordingTrack],range,f.context,0,null);
+  assert.equal(f.values.record,true);assert.deepEqual(f.cueWrites,[]);assert.equal(f.song.cuePoints.length,1);
+});
+test('REC refuses a cue that Live put somewhere else',async t=>{
+  const f=captureFixture(t),create=f.song.createCuePoint;f.song.cuePoints=[];
+  f.song.createCuePoint=()=>create(5.35);
+  await assert.rejects(f.coordinator.record([recordingTrack],{start:{source:'cursor',time:5.344},end:null,loop:false},f.context,0,null),/PRE_ROLL_LOCATOR/);
+  assert.equal(f.values.record,false);assert.deepEqual(f.song.cuePoints,[]);
+});

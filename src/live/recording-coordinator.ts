@@ -1257,7 +1257,10 @@ export class RecordingCoordinator extends EventEmitter {
     guard(); this.stopped();
     const song = owner.song;
     owner.cueOriginals = song.cuePoints.map(cue => ({id:String(cue.handle.id),name:cue.name,time:cue.time}));
-    const existing = song.cuePoints.find(cue => cue.time === owner.start);
+    // OSC reports the position as a 32-bit number and Live rounds the time of a
+    // cue on its own: 5.34399986 comes back as 5.34399975.
+    const atStart = (cue: {time: number}) => Math.abs(cue.time - owner.start) < .001;
+    const existing = song.cuePoints.find(atStart);
     if (existing) owner.cue = {object:existing,id:String(existing.handle.id),time:existing.time,owned:false};
     else {
       owner.cueCreating = song.createCuePoint(owner.start).then(cue => {
@@ -1271,7 +1274,7 @@ export class RecordingCoordinator extends EventEmitter {
       });
       await this.cueDeadline(owner.cueCreating);
       guard(); this.stopped();
-      if (owner.cue!.time !== owner.start) fail('PRE_ROLL_LOCATOR');
+      if (!atStart(owner.cue!)) fail('PRE_ROLL_LOCATOR');
       owner.cue!.object.name = 'RC pre-roll';
     }
     const ref = owner.cue!;
