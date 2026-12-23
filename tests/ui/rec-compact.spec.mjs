@@ -60,20 +60,23 @@ const CELLS = { record: ['rec-start', 'rec-stop', 'rec-pre-roll-inline', 'rec-pa
 const MODES = ['record', 'arrangement', 'clip', 'record'];
 
 /** The native geometry of the band: one row of 44 on a wide surface and two
- * rows of 44 on a narrow one, in every destination. A landscape phone has
- * the two rows at every width: REC and STOP take both of them, 120 wide. */
-function expectBandGeometry(boxes, wide, label, phone = false) {
+ * rows of 44 on a narrow one, in every destination. A landscape phone 700
+ * wide or more has one row; a narrower one has two. */
+// REC and STOP are two normal keys, side by side, of one size.
+function expectTakeKeys(box, label) {
+  for (const id of ['rec-start', 'rec-stop']) {
+    expect(box[id].width, label + ' ' + id).toBeCloseTo(120, 1);
+    expect(box[id].height, label + ' ' + id).toBeCloseTo(44, 1);
+  }
+  expect(box['rec-stop'].top, label + ' one row').toBeCloseTo(box['rec-start'].top, 1);
+}
+
+function expectBandGeometry(boxes, wide, label, phone = false, oneRow = false) {
   for (const [index, mode] of MODES.entries()) {
-    expect(boxes[index]['rec-capture-band'].height, label + ' ' + mode + ' band').toBeCloseTo(wide ? 44 : 92, 1);
+    expect(boxes[index]['rec-capture-band'].height, label + ' ' + mode + ' band').toBeCloseTo(wide || oneRow ? 44 : 92, 1);
     for (const id of NATIVE[mode]) expect(boxes[index][id].height, label + ' ' + mode + ' ' + id).toBeGreaterThanOrEqual(44);
     if (wide) for (const id of CELLS[mode]) expect(boxes[index][id].width, label + ' ' + mode + ' ' + id).toBeCloseTo(88, 1);
-    if (phone) {
-      // REC alone takes the two rows, 244 wide; STOP is the quiet key at
-      // the head of the arming row until a take runs.
-      expect(boxes[index]['rec-start'].width, label + ' ' + mode + ' rec-start').toBeCloseTo(244, 1);
-      expect(boxes[index]['rec-start'].height, label + ' ' + mode + ' rec-start').toBeCloseTo(92, 1);
-      expect(boxes[index]['rec-stop'].width, label + ' ' + mode + ' rec-stop').toBeCloseTo(78, 1);
-    }
+    if (phone) expectTakeKeys(boxes[index], label + ' ' + mode);
   }
 }
 
@@ -308,13 +311,15 @@ test('REC the capture controls stay fixed, reachable and large enough', async ({
     expect(box.right).toBeLessThanOrEqual(boxes.viewport.width);
   }
 
-  // REC is the key of the page: the two rows of the band. STOP is quiet
-  // under it until a take runs. The two settings of the capture share the first row.
+  // REC and STOP are two normal keys of one size, side by side at the head
+  // of the band. The two settings of the capture share their row.
   const capture = ['rec-start', 'rec-stop', 'rec-pre-roll-inline', 'rec-passages'].map(id => boxes[id]);
-  expect(capture[0].height).toBeCloseTo(92, 1);
-  expect(capture[0].width).toBeCloseTo(244, 1);
-  expect(capture[1].height).toBeGreaterThanOrEqual(44);
-  expect(capture[1].top, 'STOP sits under REC, at the head of the arming row').toBeGreaterThanOrEqual(capture[0].bottom);
+  expect(capture[0].height).toBeCloseTo(44, 1);
+  expect(capture[0].width).toBeCloseTo(120, 1);
+  expect(capture[1].height).toBeCloseTo(capture[0].height, 1);
+  expect(capture[1].width).toBeCloseTo(capture[0].width, 1);
+  expect(capture[1].top, 'STOP sits beside REC').toBeCloseTo(capture[0].top, 1);
+  expect(capture[1].left).toBeGreaterThanOrEqual(capture[0].right);
   expect(capture[3].height).toBeCloseTo(capture[2].height, 1);
   expect(capture[3].width).toBeCloseTo(capture[2].width, 1);
   expect(capture[2].top).toBeCloseTo(capture[0].top, 1);
@@ -341,7 +346,7 @@ test('REC the three destinations share one geometry', async ({ page }) => {
       }
       // The native geometry of the band: one row of 44 on a wide surface and
       // two rows of 44 on a narrow one, in every destination.
-      expectBandGeometry(boxes, viewport.width >= 851 && viewport.height > 520, label, viewport.height <= 520);
+      expectBandGeometry(boxes, viewport.width >= 851 && viewport.height > 520, label, viewport.height <= 520, viewport.height <= 520 && viewport.width >= 700);
       expect(commands.filter(command => WRITE_COMMANDS.includes(command.cmd)), 'a local destination never writes').toEqual([]);
       await surface.close();
     }

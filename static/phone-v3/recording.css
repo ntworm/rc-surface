@@ -703,20 +703,11 @@ body[data-page="recording"] { touch-action:pan-y pan-x; }
 @media (max-height: 520px) and (orientation: landscape) {
   #page-recording .rec-workspace { position: relative; }
   #page-recording .rec-main > .rec-start, #page-recording .rec-main > .rec-stop { box-sizing: border-box; }
-  #page-recording:not([data-rec-live="true"]) .rec-workspace:not([data-focus="open"]) .rec-main > .rec-start,
-  #page-recording[data-rec-live="true"] .rec-workspace:not([data-focus="open"]) .rec-main > .rec-stop { display: flex; flex-direction: row; flex-wrap: wrap; align-content: center; column-gap: 14px; grid-column: 1 / span 2; grid-row: 1 / span 2; font-size: 32px; letter-spacing: .16em; }
-  /* The dot of REC, as in the LUNA edition. */
-  #page-recording:not([data-rec-live="true"]) .rec-workspace:not([data-focus="open"]) .rec-main > .rec-start::before { content: ""; flex: none; width: 18px; height: 18px; border-radius: 50%; background: currentColor; }
-  #page-recording[data-rec-live="true"] .rec-workspace:not([data-focus="open"]) .rec-main > .rec-stop[data-readout]::after { flex: 0 0 100%; text-align: center; margin-top: 6px; }
-  #page-recording:not([data-rec-live="true"]) .rec-workspace:not([data-focus="open"]) .rec-main > .rec-stop,
-  #page-recording[data-rec-live="true"] .rec-workspace:not([data-focus="open"]) .rec-main > .rec-start { display: flex; position: absolute; left: 0; top: 96px; width: 78px; min-width: 0; height: var(--rec-ruler-h); min-height: 44px; font-size: 14px; letter-spacing: .04em; animation: none; }
   /* REC is the key of the page: red on a red ground. STOP is quiet until a
      take runs. */
   #page-recording .rec-main > .rec-start { border: 2px solid #ff5555; background: rgba(255, 85, 85, .14); color: #ff5555; }
   #page-recording:not([data-rec-live="true"]) .rec-main > .rec-stop { background: var(--surface-soft); border-color: var(--border); color: #ff5555; }
   #page-recording[data-rec-live="true"] .rec-main > .rec-start { border-width: 1px; background: var(--surface-soft); }
-  #page-recording[data-rec-live="true"] .rec-workspace:not([data-focus="open"]) .rec-main > .rec-stop[data-readout]::after { font-size: 22px; }
-  #page-recording .rec-workspace:not([data-focus="open"]) .rec-combined-controls { box-sizing: border-box; padding-left: 82px; }
   #page-recording #rec-arm-all, #page-recording #rec-arm-mode { flex: 1 1 0; font-size: 11px; padding: 2px; white-space: normal; line-height: 1.15; }
   #page-recording .rec-capture-band { margin-bottom: 0; }
 }
@@ -731,3 +722,41 @@ body[data-page="recording"] { touch-action:pan-y pan-x; }
 .rec-workspace .rec-marker:disabled { opacity: 1; color: var(--text3); border-left-color: var(--border); }
 .rec-workspace .rec-marker:disabled .rec-marker-position { color: var(--text3); }
 .rec-workspace .rec-marker[aria-pressed="true"]:disabled { color: color-mix(in srgb, var(--accent) 55%, var(--surface-soft)); border-left-color: color-mix(in srgb, var(--accent) 55%, var(--surface-soft)); }
+
+/* ---- REC, third pass: every key a normal key -----------------------------------
+   REC and STOP are two keys of the size of the others, side by side at the
+   head of the capture band, above the two arming keys: 120 by 44 each, the
+   size REC has in the LUNA edition. Nothing moves and nothing grows when a
+   take starts: REC dims, STOP wears red, the page wears a red line and the
+   line of the state is red. A phone 700 wide or more takes the band as one
+   row; the height it gives back goes to the tracks. */
+@media (max-height: 520px) and (orientation: landscape) {
+  #page-recording .rec-capture-band { grid-template-columns: 120px 120px repeat(6, minmax(0, 1fr)); grid-template-rows: 44px 44px; }
+  #page-recording .rec-main > .rec-start, #page-recording[data-rec-live="true"] .rec-main > .rec-start,
+  #page-recording .rec-main > .rec-stop, #page-recording[data-rec-live="true"] .rec-main > .rec-stop { display: flex; flex-direction: row; position: static; grid-row: 1; width: auto; height: 44px; min-height: 44px; gap: 8px; font-size: 18px; letter-spacing: .1em; animation: none; }
+  #page-recording .rec-main > .rec-start, #page-recording[data-rec-live="true"] .rec-main > .rec-start { grid-column: 1; }
+  #page-recording .rec-main > .rec-stop, #page-recording[data-rec-live="true"] .rec-main > .rec-stop { grid-column: 2; }
+  #page-recording .rec-main > .rec-start::before { content: ""; flex: none; width: 11px; height: 11px; border-radius: 50%; background: currentColor; }
+  #page-recording[data-rec-live="true"] .rec-main > .rec-stop[data-readout]::after,
+  #page-recording[data-rec-live="true"] .rec-main > .rec-stop[data-readout][data-pass]::after { content: none; }
+  #page-recording .rec-main > .rec-cycle, #page-recording .rec-main > .rec-slot-select,
+  #page-recording .rec-capture-band:has(.rec-bta-slot > button:not([hidden])) .rec-main > .rec-cycle,
+  #page-recording .rec-capture-band:has(.rec-bta-slot > button:not([hidden])) .rec-main > .rec-slot-select { grid-row: 1; grid-column: span 3; }
+  #page-recording .rec-capture-band:has(.rec-bta-slot > button:not([hidden])) .rec-main > .rec-cycle,
+  #page-recording .rec-capture-band:has(.rec-bta-slot > button:not([hidden])) .rec-main > .rec-slot-select { grid-column: span 2; }
+  #page-recording #rec-range-row > .rec-slot { grid-row: 2; grid-column: span 2; }
+  #page-recording #rec-range-row > .rec-slot:first-child { grid-column: 1 / span 2; }
+  #page-recording #rec-range-row > .rec-slot:nth-child(2) { grid-column: span 3; }
+  #page-recording #rec-range-row > .rec-slot-zoom { grid-column: span 3; }
+  #page-recording #rec-scene-row { grid-row: 2; grid-column: 1 / -1; }
+}
+@media (max-height: 520px) and (orientation: landscape) and (min-width: 700px) {
+  #page-recording .rec-capture-band { grid-template-columns: 120px 120px; grid-template-rows: 44px; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
+  #page-recording .rec-main > .rec-cycle, #page-recording .rec-main > .rec-slot-select, #page-recording .rec-bta-slot,
+  #page-recording .rec-capture-band:has(.rec-bta-slot > button:not([hidden])) .rec-main > .rec-cycle,
+  #page-recording .rec-capture-band:has(.rec-bta-slot > button:not([hidden])) .rec-main > .rec-slot-select,
+  #page-recording #rec-range-row > .rec-slot, #page-recording #rec-range-row > .rec-slot:first-child,
+  #page-recording #rec-range-row > .rec-slot:nth-child(2), #page-recording #rec-range-row > .rec-slot-zoom { grid-row: 1; grid-column: auto; }
+  #page-recording #rec-scene-row { grid-row: 1; grid-column: span 2; }
+  #page-recording .rec-slot-select select { font-size: 11px; }
+}

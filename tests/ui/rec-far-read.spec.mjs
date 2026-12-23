@@ -2,8 +2,8 @@
 // SPDX-License-Identifier: PolyForm-Noncommercial-1.0.0
 //
 // The REC page read from across the room, on a landscape phone: REC and
-// STOP take the two rows of the capture band; while a take runs STOP takes
-// the room of REC and carries the position and the pass; the Record mode
+// STOP are two normal keys of one size, side by side; a running take moves
+// no key and grows no key, STOP wears red; the Record mode
 // lists the tracks in two columns; a page that lost Live says so.
 //
 // The page is the real one of this repository and the host is a WebSocket
@@ -45,23 +45,22 @@ async function openRec(page, world, viewport = { width: 780, height: 360 }) {
 
 const box = (page, selector) => page.locator(selector).evaluate(node => node.getBoundingClientRect().toJSON());
 
-test('REC is the key of the page and STOP is quiet at the head of the arming row', async ({ page }) => {
+test('REC and STOP are two normal keys of one size, side by side', async ({ page }) => {
   await openRec(page, {});
   await expect(page.locator('#page-recording')).toHaveAttribute('data-rec-live', 'false');
   const start = await box(page, '#rec-start'), stop = await box(page, '#rec-stop');
   const band = await box(page, '#rec-capture-band'), arm = await box(page, '#rec-combined-controls');
-  expect(start.width).toBeCloseTo(244, 0);
-  expect(start.height).toBeCloseTo(92, 0);
-  expect(band.height).toBeCloseTo(92, 0);
+  for (const key of [start, stop]) { expect(key.width).toBeCloseTo(120, 0); expect(key.height).toBeCloseTo(44, 0); }
+  expect(band.height).toBeCloseTo(44, 0);
+  expect(stop.top).toBeCloseTo(start.top, 0);
+  expect(stop.left).toBeGreaterThanOrEqual(start.right);
+  // The two keys sit over the two arming keys.
   expect(start.left).toBeCloseTo(arm.left, 0);
-  expect(start.right).toBeCloseTo(arm.right, 0);
-  expect(stop.left).toBeCloseTo(arm.left, 0);
-  expect(stop.top).toBeCloseTo(arm.top, 0);
-  expect(stop.height).toBeGreaterThanOrEqual(44);
-  expect((await box(page, '#rec-arm-all')).left).toBeGreaterThanOrEqual(stop.right);
+  expect(stop.right).toBeCloseTo(arm.right, 0);
+  expect(start.bottom).toBeLessThanOrEqual(arm.top);
   // STOP wears no red ground until a take runs.
-  const grounds = await page.evaluate(() => ['rec-start', 'rec-stop'].map(id => getComputedStyle(document.getElementById(id)).backgroundColor));
-  expect(grounds[1]).not.toBe('rgb(255, 85, 85)');
+  const ground = await page.evaluate(() => getComputedStyle(document.getElementById('rec-stop')).backgroundColor);
+  expect(ground).not.toBe('rgb(255, 85, 85)');
   // The line of the state shares the row of the destinations.
   const line = await box(page, '#rec-header-modes'), state = await box(page, '#rec-status');
   expect(state.top).toBeGreaterThanOrEqual(line.top - 1);
@@ -69,35 +68,30 @@ test('REC is the key of the page and STOP is quiet at the head of the arming row
   expect(state.left).toBeGreaterThan((await box(page, '#rec-clip-mode')).right);
   // No cell is kept for a way back the host does not offer.
   await expect(page.locator('.rec-bta-slot')).toBeHidden();
-  const passes = await box(page, '#rec-passages');
-  expect(passes.right).toBeCloseTo(band.right, 0);
 });
 
-test('a running take gives the room of REC to STOP, with the position and the pass', async ({ page }) => {
+test('a running take moves no key and grows no key: STOP wears red', async ({ page }) => {
   const world = {};
   await openRec(page, world);
+  const ids = ['#rec-start', '#rec-stop', '#rec-pre-roll-inline', '#rec-passages', '#rec-arm-all', '#rec-combined-editor', '#rec-track-grid'];
+  const shot = async () => Object.fromEntries(await Promise.all(ids.map(async id => [id, await box(page, id)])));
+  const ready = await shot();
   Object.assign(world, { record: true, beats: 22, capture: { phase: 'recording', pass: 2, total: 3 } });
   await expect(page.locator('#page-recording')).toHaveAttribute('data-rec-live', 'true');
-  // The two keys trade places: STOP where REC was, REC quiet under it.
-  const stop = await box(page, '#rec-stop'), arm = await box(page, '#rec-combined-controls');
-  const quiet = await box(page, '#rec-start');
-  expect(quiet.top).toBeCloseTo(arm.top, 0);
-  expect(quiet.width).toBeCloseTo(78, 0);
+  const live = await shot();
+  for (const id of ids) for (const edge of ['left', 'top', 'width', 'height']) {
+    expect(live[id][edge], id + ' ' + edge).toBeCloseTo(ready[id][edge], 0);
+  }
   await expect(page.locator('#rec-start')).toBeDisabled();
-  expect(stop.left).toBeCloseTo(arm.left, 0);
-  expect(stop.width).toBeCloseTo(244, 0);
-  expect(stop.height).toBeCloseTo(92, 0);
   await expect(page.locator('#rec-stop')).toHaveText('STOP');
-  await expect(page.locator('#rec-stop')).toHaveAttribute('data-pass', '2/3');
-  await expect(page.locator('#rec-stop')).toHaveAttribute('data-readout', /^6\.3/);
-  const readout = await page.locator('#rec-stop').evaluate(node => getComputedStyle(node, '::after').content);
-  expect(readout).toContain('2/3');
-  // The take ends: REC is back in its own place.
+  await expect.poll(() => page.locator('#rec-stop').evaluate(node => getComputedStyle(node).backgroundColor)).toBe('rgb(255, 85, 85)');
+  expect(await page.locator('#rec-stop').evaluate(node => getComputedStyle(node, '::after').content)).toBe('none');
+  // The position and the pass are in the line of the state.
+  await expect(page.locator('#rec-combined-footer')).toContainText('2/3');
   Object.assign(world, { record: false, capture: null });
   await expect(page.locator('#page-recording')).toHaveAttribute('data-rec-live', 'false');
-  expect((await box(page, '#rec-start')).width).toBeCloseTo(244, 0);
-  expect((await box(page, '#rec-stop')).width).toBeCloseTo(78, 0);
-  await expect(page.locator('#rec-stop')).not.toHaveAttribute('data-pass');
+  const after = await shot();
+  for (const id of ids) expect(after[id].width, id).toBeCloseTo(ready[id].width, 0);
 });
 
 test('the Record mode shows six tracks at once, each key a finger wide', async ({ page }) => {
