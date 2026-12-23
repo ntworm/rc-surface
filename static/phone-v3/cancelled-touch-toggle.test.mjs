@@ -106,3 +106,32 @@ test('toggle C: a touch the browser cancels is not a tap, so a running LFO keeps
   assert.equal(state.active, true, 'a cancelled touch must not stop the LFO');
   assert.equal(page.modulatorStates.at(-1).active, true, 'and the host must not be told it stopped');
 });
+
+test('toggle B: a touch the browser cancels does not reset a latched LFO, and does not latch one that was off', () => {
+  const toggle = makeElement({ name: 'toggle-2' });
+  const page = makeContext({ '.toggle': [toggle] });
+  page.context.RcControlConfig.set('toggle-2', { mode: 'B' });
+  const state = page.context.modulatorStates.get('toggle-2');
+  const send = (type, y = 100) => toggle.listeners[type](pointer(1, y));
+
+  // A touch that is cancelled before any drag leaves the LFO off.
+  send('pointerdown');
+  send('pointercancel');
+  assert.equal(state.active, false, 'a cancelled touch latches nothing');
+
+  // A drag latches it.
+  send('pointerdown', 100);
+  send('pointermove', 40);
+  send('pointerup', 40);
+  assert.equal(state.active, true, 'a drag latches the LFO');
+
+  // A finger on the latched toggle, taken away by the browser: no tap.
+  send('pointerdown', 100);
+  send('pointercancel', 100);
+  assert.equal(state.active, true, 'a cancelled touch does not reset the latch');
+
+  // A completed tap still releases the latch.
+  send('pointerdown', 100);
+  send('pointerup', 100);
+  assert.equal(state.active, false, 'a tap releases the latch');
+});

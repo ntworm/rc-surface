@@ -906,7 +906,7 @@
       value: 0, burstUntil: 0, pendingToggleOff: false, moved: false };
     modulatorStates.set(name, state);
     for (const key of ['rate','depth','count']) window.currentControlStates[`${name}.${key}`] = state[key];
-    let activeId = null, gestureMode = null, startX = 0, startY = 0, startDepth = .5, lastX = 0;
+    let activeId = null, gestureMode = null, wasActive = false, startX = 0, startY = 0, startDepth = .5, lastX = 0;
     const advance = now => state.kind === 'lfo' ? advanceLfoPhase(state, now) : advancePulsePhase(state, now);
     const clearDrag = () => {
       for (const key of ['--lfo-drag-y','--lfo-drag-x','--stut-drag-y','--stut-drag-x']) el.style.removeProperty(key);
@@ -931,6 +931,7 @@
       if (activeId !== null) return;
       activeId = t.pointerId; gestureMode = modeFor(name);
       startX = lastX = t.clientX; startY = t.clientY; startDepth = state.depth; state.moved = false;
+      wasActive = state.active;
       if (gestureMode === 'C' && state.active) state.pendingToggleOff = true;
       else activate(gestureMode === 'D');
     }
@@ -967,7 +968,7 @@
       const mode = gestureMode || modeFor(name); gestureMode = null;
       // A touch the browser takes away is not a tap: a running toggle keeps running.
       if (mode === 'A' || (mode === 'C' && state.pendingToggleOff && !state.moved && !cancelled)
-        || (mode === 'B' && (state.depth < .02 || !state.moved))) deactivate();
+        || (mode === 'B' && (cancelled && !state.moved ? !wasActive : state.depth < .02 || !state.moved))) deactivate();
       clearDrag();
       if (state.moved) window.RcControlConfig?.set(name, {rate: state.rate, depth: state.depth});
     }
