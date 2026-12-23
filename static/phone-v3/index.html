@@ -90,6 +90,14 @@
       <button id="rec-record-mode" type="button" class="rec-header-mode" aria-pressed="true">Record</button>
       <button id="rec-arrangement-mode" type="button" class="rec-header-mode" aria-pressed="false">ARRANGEMENT</button>
       <button id="rec-clip-mode" type="button" class="rec-header-mode" aria-pressed="false">CLIP</button>
+      <!-- The line of the state shares the row of the destinations: the
+           position of the host, what the page waits for and the note of
+           the range. The page under it keeps its whole height for the keys. -->
+      <div id="rec-combined-footer" class="rec-combined-footer">
+        <output id="rec-position" class="rec-position">?</output>
+        <span id="rec-status" class="rec-status" role="status" aria-live="polite" data-i18n="rec.unknown">Waiting for Live</span>
+        <output id="rec-range-note" class="rec-range-note" role="status" aria-live="polite"></output>
+      </div>
     </div>
 
     <div class="sync-mode-block" style="gap: 6px;">
@@ -657,9 +665,10 @@
         <button id="rec-session-next" type="button" data-i18n-aria-label="rec.nextScenes">&gt;</button>
       </div>
       </div>
-      <!-- The combined band: one row of 44 with the arming controls on the
-           left and the ruler of the capture on the right, and a footer of
-           12 with the position, the status and the note of the range. It
+      <!-- The combined band: one row with the arming controls on the left
+           and the ruler of the capture on the right. The position, the
+           status and the note of the range live in the row of the
+           destinations, in the header. It
            sits outside the editor content: the transport, the arming
            controls and the ruler never scroll with the editor, and the
            ruler starts above the axis of the audio lanes. -->
@@ -685,11 +694,6 @@
               <output id="rec-session-target">—</output>
             </div>
           </div>
-        </div>
-        <div id="rec-combined-footer" class="rec-combined-footer">
-          <output id="rec-position" class="rec-position">?</output>
-          <span id="rec-status" class="rec-status" role="status" aria-live="polite" data-i18n="rec.unknown">Waiting for Live</span>
-          <output id="rec-range-note" class="rec-range-note" role="status" aria-live="polite"></output>
         </div>
       </div>
       <!-- The editor content: the Arrangement owns the only vertical

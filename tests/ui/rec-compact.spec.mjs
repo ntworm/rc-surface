@@ -67,9 +67,12 @@ function expectBandGeometry(boxes, wide, label, phone = false) {
     expect(boxes[index]['rec-capture-band'].height, label + ' ' + mode + ' band').toBeCloseTo(wide ? 44 : 92, 1);
     for (const id of NATIVE[mode]) expect(boxes[index][id].height, label + ' ' + mode + ' ' + id).toBeGreaterThanOrEqual(44);
     if (wide) for (const id of CELLS[mode]) expect(boxes[index][id].width, label + ' ' + mode + ' ' + id).toBeCloseTo(88, 1);
-    if (phone) for (const id of ['rec-start', 'rec-stop']) {
-      expect(boxes[index][id].width, label + ' ' + mode + ' ' + id).toBeCloseTo(120, 1);
-      expect(boxes[index][id].height, label + ' ' + mode + ' ' + id).toBeCloseTo(92, 1);
+    if (phone) {
+      // REC alone takes the two rows, 244 wide; STOP is the quiet key at
+      // the head of the arming row until a take runs.
+      expect(boxes[index]['rec-start'].width, label + ' ' + mode + ' rec-start').toBeCloseTo(244, 1);
+      expect(boxes[index]['rec-start'].height, label + ' ' + mode + ' rec-start').toBeCloseTo(92, 1);
+      expect(boxes[index]['rec-stop'].width, label + ' ' + mode + ' rec-stop').toBeCloseTo(78, 1);
     }
   }
 }
@@ -305,12 +308,13 @@ test('REC the capture controls stay fixed, reachable and large enough', async ({
     expect(box.right).toBeLessThanOrEqual(boxes.viewport.width);
   }
 
-  // REC and STOP are the two keys of the page: one box, the two rows of
-  // the band. The two settings of the capture share the first row.
+  // REC is the key of the page: the two rows of the band. STOP is quiet
+  // under it until a take runs. The two settings of the capture share the first row.
   const capture = ['rec-start', 'rec-stop', 'rec-pre-roll-inline', 'rec-passages'].map(id => boxes[id]);
-  expect(capture[1].height).toBeCloseTo(capture[0].height, 1);
-  expect(capture[1].width).toBeCloseTo(capture[0].width, 1);
   expect(capture[0].height).toBeCloseTo(92, 1);
+  expect(capture[0].width).toBeCloseTo(244, 1);
+  expect(capture[1].height).toBeGreaterThanOrEqual(44);
+  expect(capture[1].top, 'STOP sits under REC, at the head of the arming row').toBeGreaterThanOrEqual(capture[0].bottom);
   expect(capture[3].height).toBeCloseTo(capture[2].height, 1);
   expect(capture[3].width).toBeCloseTo(capture[2].width, 1);
   expect(capture[2].top).toBeCloseTo(capture[0].top, 1);

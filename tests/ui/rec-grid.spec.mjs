@@ -73,6 +73,7 @@ async function bandGeometry(page) {
     const editor = box('rec-combined-editor'), footer = box('rec-combined-footer');
     return { bandHeight: band.height, bandLeft: band.left, controlsWidth: controls.width,
       controlsHeight: controls.height, editorLeft: editor.left, footerHeight: footer.height,
+      footerInHeader: (line => footer.top >= line.top - 1 && footer.bottom <= line.bottom + 1)(box('rec-header-modes')),
       rulerHeight: box('rec-timeline').height, sessionHeight: box('rec-combined-session').height };
   });
 }
@@ -95,16 +96,15 @@ for (const viewport of VIEWPORTS) {
         await expect(page.locator('#page-recording')).toHaveAttribute('data-rec-mode', mode);
         await page.waitForTimeout(150);
         const band = await bandGeometry(page);
-        // The band is the ruler of the capture and the line of the state:
-        // the ruler is taller than a finger row and a short surface keeps a
-        // shorter one. A landscape phone reads the state from far away: its
-        // line is 20 high, 12 on a taller surface.
-        const ruler = viewport.height <= 400 ? 56 : 64;
-        const footer = viewport.height <= 520 ? 20 : 12;
-        expect(band.bandHeight, label + ' ' + mode + ' band').toBeCloseTo(ruler + footer, 0);
+        // The band is the ruler of the capture: a finger tall on a short
+        // surface, taller on the others. The line of the state left the
+        // band: it shares the row of the destinations, in the header.
+        const ruler = viewport.height <= 400 ? 44 : 64;
+        expect(band.bandHeight, label + ' ' + mode + ' band').toBeCloseTo(ruler, 0);
         expect(band.controlsWidth, label + ' ' + mode + ' control column').toBeCloseTo(244, 0);
         expect(band.controlsHeight, label + ' ' + mode + ' control column').toBeGreaterThanOrEqual(44);
-        expect(band.footerHeight, label + ' ' + mode + ' footer').toBeCloseTo(footer, 0);
+        expect(band.footerHeight, label + ' ' + mode + ' line of the state').toBeCloseTo(22, 0);
+        expect(band.footerInHeader, label + ' ' + mode + ' the state shares the row of the destinations').toBe(true);
         expect(band.editorLeft, label + ' ' + mode + ' the ruler starts after the controls')
           .toBeGreaterThan(band.bandLeft + 244);
         // One context per destination: the ruler of the Record and of the
@@ -152,7 +152,9 @@ test('REC the fixed bands and the list fit in the height of the surface', async 
   // page keeps two gaps of 4 between its three bands.
   const fixed = budget.padding + budget.config + budget.band + 8;
   expect(fixed + 48, 'the fixed bands and the shortest list').toBeLessThanOrEqual(236);
-  expect(fixed + 48, 'the page keeps its budget').toBeGreaterThanOrEqual(217);
+  // The line of the state left the page and the ruler is a finger tall:
+  // the fixed bands of the phone are 26 shorter than they were.
+  expect(fixed + 48, 'the page keeps its budget').toBeGreaterThanOrEqual(190);
   expect(budget.available, 'the space under the global header').toBeLessThanOrEqual(236);
 });
 

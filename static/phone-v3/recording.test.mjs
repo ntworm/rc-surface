@@ -778,6 +778,10 @@ test('REC pre-roll segment wiring persists only a browser preference, sends its 
   assert.equal(client.view().busy,false,'host monitoring does not hold the command callback for the whole lead-in');
   assert.equal(node('rec-status').textContent,'rec.preRolling');assert.equal(node('rec-pre-roll-inline').disabled,true);assert.equal(node('rec-stop').disabled,false);
   before=calls.length;node('rec-pre-roll-inline').listeners.get('click')();assert.equal(calls.length,before);assert.equal(saved.length,3);
+  // A second tap of the finger that started the take is never a stop: the
+  // key answers once the guard of a double tap is over.
+  before=calls.length;node('rec-stop').listeners.get('click')();assert.equal(calls.length,before,'the double tap of REC stops nothing');
+  await new Promise(resolve=>setTimeout(resolve,380));
   node('rec-stop').listeners.get('click')();assert.equal(calls.at(-1).name,'recordingStop');calls.at(-1).cb({ok:true,result:state});
   await new Promise(resolve=>setImmediate(resolve));client.session(false);client.session(true,'controller');
   assert.equal(calls.at(-1).name,'recordingStop','session reset does not replay the browser preference as a command');

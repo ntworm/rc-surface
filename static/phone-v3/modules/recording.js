@@ -1287,6 +1287,8 @@
         if(el('stop').dataset.readout!==label)el('stop').dataset.readout=label;
       } else if(el('stop').dataset.readout)delete el('stop').dataset.readout;
     }
+    const START_GUARD_MS=350;
+    let startTappedAt=0;
     function render(view) {
       const state=view.state, transport=state?.transport;
       if(state?.session?.songId && displaySongId!==state.session.songId){displaySongId=state.session.songId;displayMeter=null;retireSelection();passes=1;markerSignature='';rangeSignature='';}
@@ -1312,9 +1314,12 @@
       // room of REC to STOP and the status reads from across the room.
       const taking=String(Boolean(known&&transport.recordMode.value===true)||state?.capture?.phase==='recording'||Boolean(state?.session?.owned?.some(item=>item.state==='recording')));
       if(page.dataset.recLive!==taking)page.dataset.recLive=taking;
+      const stateLine=el('combined-footer');
+      if(stateLine&&stateLine.dataset.live!==taking)stateLine.dataset.live=taking;
       // A page that lost Live says so in the line of the state.
       const link=known?'on':'off';
       if(page.dataset.recLink!==link)page.dataset.recLink=link;
+      if(stateLine&&stateLine.dataset.link!==link)stateLine.dataset.link=link;
       const passOf=destination!=='clip'&&state?.capture?.phase==='recording'?state.capture.pass+'/'+(state.capture.total??'∞'):'';
       if((el('stop').dataset.pass||'')!==passOf){if(passOf)el('stop').dataset.pass=passOf;else delete el('stop').dataset.pass;}
       if(destination==='clip'&&el('stop').dataset.readout)delete el('stop').dataset.readout;
@@ -1573,13 +1578,18 @@
       }
     });
     el('start').addEventListener('click',()=>{
+      startTappedAt=Date.now();
       if(destination==='clip') {
         const view=client.view(),targets=sessionTargets(view);if(!el('start').disabled&&targets)invoke('recordingSessionRecord',{songId:view.state.session.songId,scene:sceneTarget,targets,bars:Number(el('session-bars').value),quantization:el('session-quantization').value});return;
       }
       const view=client.view(),tracks=armedTracks(view),current=resolved(),end=current.end;
       if(!el('start').disabled&&canControl(view,'arm')&&tracks.length&&current.valid) invoke('recordingRecord',{tracks:tracks.map(track=>({index:track.index,id:track.id,name:track.name})),range:{start:current.start,end:end||null,loop:Boolean(end)&&passes!==1},preRollBars,passes:end?passes:null});
     });
-    el('stop').addEventListener('click',()=>invoke(destination==='clip'||client.view().state?.session?.active?'recordingSessionStop':'recordingStop'));
+    el('stop').addEventListener('click',()=>{
+      // A second tap of the finger that started the take is never a stop.
+      if(page.dataset.recLive==='true'&&Date.now()-startTappedAt<START_GUARD_MS)return;
+      invoke(destination==='clip'||client.view().state?.session?.active?'recordingSessionStop':'recordingStop');
+    });
     el('click').addEventListener('click',()=>{
       // The handler checks the same observation the button is built from: a
       // click never inverts a metronome the host did not observe.

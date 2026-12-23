@@ -685,3 +685,41 @@ body[data-page="recording"] { touch-action:pan-y pan-x; }
 }
 @keyframes rec-live-key { 0%, 100% { background: #ff5555; } 50% { background: #c63c3c; } }
 @media (prefers-reduced-motion: reduce) { #page-recording[data-rec-live="true"] .rec-main > .rec-stop { animation: none; } }
+
+/* ---- REC, second pass: the key of the take is the key of the page ------------
+   The line of the state left the page: it shares the row of the
+   destinations, in the header, so that row carries something to read and
+   the page keeps its height for the keys. */
+.rec-header-modes .rec-combined-footer { flex: 1 1 auto; min-width: 0; height: 22px; min-height: 22px; margin-left: 8px; gap: 8px; font-family: "Departure Mono", ui-monospace, "SF Mono", Menlo, monospace; text-transform: none; }
+.rec-header-modes #rec-position { font-size: 14px; line-height: 22px; color: var(--text); }
+.rec-header-modes #rec-status, .rec-header-modes .rec-range-note { font-size: 12px; line-height: 22px; min-height: 22px; max-width: none; }
+.rec-header-modes .rec-combined-footer[data-live="true"] #rec-position { color: #ff5555; }
+.rec-header-modes .rec-combined-footer[data-link="off"] #rec-status { color: var(--flux, #c8be50); font-size: 14px; }
+/* A landscape phone: REC alone takes the two rows of the capture band, 244
+   by 92, the same place and the same size it has in the LUNA edition. STOP
+   is a quiet key at the head of the arming row and only wears red while a
+   take runs, when it takes the place of REC and REC takes its quiet cell.
+   The ruler is one finger tall, so three whole rows of tracks fit under it. */
+@media (max-height: 520px) and (orientation: landscape) {
+  #page-recording .rec-workspace { position: relative; }
+  #page-recording .rec-main > .rec-start, #page-recording .rec-main > .rec-stop { box-sizing: border-box; }
+  #page-recording:not([data-rec-live="true"]) .rec-workspace:not([data-focus="open"]) .rec-main > .rec-start,
+  #page-recording[data-rec-live="true"] .rec-workspace:not([data-focus="open"]) .rec-main > .rec-stop { display: flex; flex-direction: row; flex-wrap: wrap; align-content: center; column-gap: 14px; grid-column: 1 / span 2; grid-row: 1 / span 2; font-size: 32px; letter-spacing: .16em; }
+  /* The dot of REC, as in the LUNA edition. */
+  #page-recording:not([data-rec-live="true"]) .rec-workspace:not([data-focus="open"]) .rec-main > .rec-start::before { content: ""; flex: none; width: 18px; height: 18px; border-radius: 50%; background: currentColor; }
+  #page-recording[data-rec-live="true"] .rec-workspace:not([data-focus="open"]) .rec-main > .rec-stop[data-readout]::after { flex: 0 0 100%; text-align: center; margin-top: 6px; }
+  #page-recording:not([data-rec-live="true"]) .rec-workspace:not([data-focus="open"]) .rec-main > .rec-stop,
+  #page-recording[data-rec-live="true"] .rec-workspace:not([data-focus="open"]) .rec-main > .rec-start { display: flex; position: absolute; left: 0; top: 96px; width: 78px; min-width: 0; height: var(--rec-ruler-h); min-height: 44px; font-size: 14px; letter-spacing: .04em; animation: none; }
+  /* REC is the key of the page: red on a red ground. STOP is quiet until a
+     take runs. */
+  #page-recording .rec-main > .rec-start { border: 2px solid #ff5555; background: rgba(255, 85, 85, .14); color: #ff5555; }
+  #page-recording:not([data-rec-live="true"]) .rec-main > .rec-stop { background: var(--surface-soft); border-color: var(--border); color: #ff5555; }
+  #page-recording[data-rec-live="true"] .rec-main > .rec-start { border-width: 1px; background: var(--surface-soft); }
+  #page-recording[data-rec-live="true"] .rec-workspace:not([data-focus="open"]) .rec-main > .rec-stop[data-readout]::after { font-size: 22px; }
+  #page-recording .rec-workspace:not([data-focus="open"]) .rec-combined-controls { box-sizing: border-box; padding-left: 82px; }
+  #page-recording #rec-arm-all, #page-recording #rec-arm-mode { flex: 1 1 0; font-size: 11px; padding: 2px; white-space: normal; line-height: 1.15; }
+  #page-recording .rec-capture-band { margin-bottom: 0; }
+}
+@media (max-height: 400px) and (orientation: landscape) {
+  #page-recording { --rec-ruler-h: 44px; }
+}

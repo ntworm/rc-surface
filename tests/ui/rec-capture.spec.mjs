@@ -27,9 +27,11 @@ for(const locale of ['en','pt-BR'])test(`REC free cursor, optional end and total
   await expect(page.locator('#rec-end-marker option:checked')).toHaveText(locale==='pt-BR'?'Até STOP':'Until STOP');
   await page.locator('#rec-start').click();await expect.poll(()=>writes.filter(m=>m.cmd==='recordingRecord').length).toBe(1);
   expect(writes.at(-1).args).toMatchObject({range:{start:{source:'cursor',time:16},end:null,loop:false},passes:null});
-  await expect(page.locator('#rec-stop')).toBeEnabled();await page.locator('#rec-stop').click();await expect(page.locator('#rec-start')).toBeEnabled();
+  // The key that stops the take is where REC was: a stop is taken once
+  // the guard of a double tap is over.
+  await expect(page.locator('#rec-stop')).toBeEnabled();await page.waitForTimeout(400);await page.locator('#rec-stop').click();await expect(page.locator('#rec-start')).toBeEnabled();
   await page.locator('#rec-start').click();expect(writes.at(-1).args.range.start.time).toBe(16);
-  await page.locator('#rec-stop').click();await expect(page.locator('#rec-start')).toBeEnabled();
+  await page.waitForTimeout(400);await page.locator('#rec-stop').click();await expect(page.locator('#rec-start')).toBeEnabled();
   await page.locator('#rec-end-marker').selectOption('1');await expect(page.locator('#rec-passages-value')).toHaveText('1');
   // The PASSES button cycles 1, 2, 3 and unlimited.
   await page.locator('#rec-passages').click();await expect(page.locator('#rec-passages-value')).toHaveText('2');
