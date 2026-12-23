@@ -370,7 +370,7 @@ Live 12 Suite, at beta version 12.4.5 or newer. That is the one that opens exten
 
 ### In Live {#atualizar-live}
 
-To update, download the newest `RC-Surface-<version>.ablx` from the [latest release](https://github.com/ntworm/rc-surface/releases/latest) page, double-click it and let Live replace the installed extension. Restart Live if it was open and reload the phone page afterwards.
+To update, download the newest `RC-Surface-<version>.ablx` from the [latest release](https://github.com/ntworm/rc-surface/releases/latest) page. Live does not install an extension over an older one: in Settings > Extensions, open **RC Surface**, press **Uninstall**, then choose the new `.ablx` and restart Live. Uninstalling keeps your mappings, presets and projects. Reload the phone page afterwards.
 
 To uninstall, in Live, open Extensions, then Manage Extensions, and remove the entry. To start from zero, delete the data folder of the extension in Preferences/Extensions: it keeps the mappings, the presets and the certificates.
 

@@ -370,7 +370,7 @@ O Live 12 Suite, na versão beta 12.4.5 ou mais nova. É ela que abre extensões
 
 ### No Live {#atualizar-live}
 
-Para atualizar, baixe o `RC-Surface-<versão>.ablx` mais recente na página da [versão mais recente](https://github.com/ntworm/rc-surface/releases/latest), dê dois cliques e deixe o Live substituir a extensão instalada. Reinicie o Live se ele estava aberto e recarregue a página do celular depois.
+Para atualizar, baixe o `RC-Surface-<versão>.ablx` mais recente na página da [versão mais recente](https://github.com/ntworm/rc-surface/releases/latest). O Live não instala uma extensão por cima da antiga: em Settings > Extensions, abra **RC Surface**, aperte **Uninstall**, depois escolha o `.ablx` novo e reinicie o Live. Desinstalar mantém seus mapeamentos, presets e projetos. Recarregue a página do celular depois.
 
 Para desinstalar, no Live, abra Extensions, depois Manage Extensions, e remova a entrada. Para começar do zero, apague a pasta de dados da extensão em Preferences/Extensions: ela guarda os mapeamentos, os presets e os certificados.
 
