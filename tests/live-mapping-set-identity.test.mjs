@@ -13,6 +13,7 @@ import path from 'node:path';
 import { clearExtensionContext, setExtensionContext } from '../src/context.ts';
 import {
   activeSmooths, applyMapping, configureMappingStorage, controlMappings, lastMappedValues, loadMappings, saveMappings,
+  startHostReconcileTimer, stopHostReconcileTimer,
 } from '../src/live/mappings.ts';
 
 let handle = 0;
@@ -200,4 +201,26 @@ test('a copy with the same name made after the mapping does not replace the dele
   set.tracks.splice(1, 1);
   await move(0.9);
   assert.deepEqual(set.tracks.map((t) => t.mixer.volume.writes.length), [0, 0]);
+});
+
+test('a track inserted beside the mapped one is seen without touching the fader, and is not written after the delete', async () => {
+  const set = song('1-Audio', '2-Audio');
+  open(set);
+  controlMappings.set('fader-1', volumeOf(1));
+  startHostReconcileTimer(10);
+  try {
+    await move(0.4);
+    const mapped = set.tracks[1], inserted = track('2-Audio');
+    mapped.name = '3-Audio';
+    set.tracks.splice(1, 0, inserted);
+    await settle();
+    set.tracks.splice(2, 1);
+    await settle();
+    await move(0.9);
+    assert.deepEqual(set.tracks.map((t) => t.mixer.volume.writes.length), [0, 0], 'the fader wrote a track nobody mapped');
+    const back = track('3-Audio');
+    set.tracks.push(back);
+    await move(0.6);
+    assert.deepEqual(set.tracks.map((t) => t.mixer.volume.writes.length > 0), [false, false, true], 'undo did not bring the fader back');
+  } finally { stopHostReconcileTimer(); }
 });

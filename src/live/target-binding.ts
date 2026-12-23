@@ -70,8 +70,8 @@ function positionOf(list: readonly any[], index: number, tie: Tie): number {
 }
 
 /** The tie after an item was found: its name and neighbours may be new. */
-function retie(list: readonly any[], position: number, tie: Tie): Tie {
-  if (idOf(list[position]) !== tie.id || list.length !== tie.size) return tieAt(list, position) ?? tie;
+function retie(list: readonly any[], position: number, index: number, tie: Tie): Tie {
+  if (position !== index || idOf(list[position]) !== tie.id || list.length !== tie.size) return tieAt(list, position) ?? tie;
   tie.name = nameOf(list[position]);
   return tie;
 }
@@ -103,7 +103,7 @@ export function boundTrack(song: any, target: BindableTarget): any | undefined {
   binding.lost = position < 0;
   if (binding.lost) return undefined;
   if (position !== index) target.trackIndex = position;
-  binding.track = retie(list, position, binding.track);
+  binding.track = retie(list, position, index, binding.track);
   return list[position];
 }
 
@@ -121,7 +121,7 @@ export function boundDevice(track: any, target: BindableTarget): any | undefined
     return undefined;
   }
   if (position !== index) target.deviceIndex = position;
-  binding.device = retie(list, position, binding.device);
+  binding.device = retie(list, position, index, binding.device);
   return list[position];
 }
 

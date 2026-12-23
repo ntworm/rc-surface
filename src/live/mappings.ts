@@ -991,10 +991,12 @@ const mappedSignatures = new WeakMap<MappingTarget, SemanticTargetSignature>();
 
 /** Ties every mapping to its track and device, or moves it to where they are now. */
 function followMappedTargets(mappings: ReadonlyMap<string, MappingTarget[]> = controlMappings): void {
-  const song = getExtensionContext()?.application.song;
+  const song: any = getExtensionContext()?.application.song;
   if (!song) return;
+  // One reading of the Set for all mappings.
+  const read = { tracks: song.tracks, returnTracks: song.returnTracks, mainTrack: song.mainTrack };
   for (const targets of mappings.values()) for (const target of targets) {
-    followTarget(song, target);
+    followTarget(read, target);
     // A later save must describe what was mapped, not the item now at its place.
     const signature = mappedSignatures.get(target);
     if (isTargetLost(target)) {
@@ -1139,6 +1141,8 @@ let hostReconcileTimer: NodeJS.Timeout | null = null;
 export function startHostReconcileTimer(intervalMs = 500): void {
   if (hostReconcileTimer) return;
   hostReconcileTimer = setInterval(() => {
+    // Seen while it happens, an inserted track is never mistaken for a deleted one that came back.
+    try { if (controlMappings.size) followMappedTargets(); } catch { /* the Set is changing: next round */ }
     for (const client of trackedClients.values()) {
       if (!client.isAdmin) void reconcileMappedHostValues(client.id);
     }
