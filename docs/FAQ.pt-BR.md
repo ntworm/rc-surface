@@ -68,9 +68,10 @@ consistente, e teste exatamente a sua montagem antes do show.
 
 ### Como eu atualizo para uma versão nova?
 
-Baixe o `.ablx` mais recente na página de Releases do projeto, dê dois cliques
-e deixe o Live substituir a extensão instalada. Reinicie o Live se ele estava
-aberto durante a atualização.
+Baixe o `.ablx` mais novo na página de Releases do projeto. O Live não
+instala uma extensão por cima da antiga: em *Settings → Extensions*, abra
+**RC Surface**, aperte **Uninstall**, depois escolha o `.ablx` novo e
+reinicie o Live. Desinstalar mantém seus mapeamentos, presets e projetos.
 
 ### Preciso de internet?
 
