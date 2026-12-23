@@ -1,6 +1,6 @@
 # Changelog
 
-## 2.1.2 — 2026-12-22
+## 2.1.2 — 2026-12-24
 
 - Opening the page no longer moves Live. Loading or reloading the phone page could send every mapped fader and knob to its default position. The page now shows the values of Live and waits for your hand.
 - A mapping stays with its Set and its track. A Set you never mapped opens without the mappings of another one. Insert, move or delete tracks and devices: the control follows what you mapped, and stops when it is gone.
