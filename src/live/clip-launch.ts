@@ -538,6 +538,10 @@ export class ClipLaunchEngine {
     });
     oscTransport.on("update", (state: any) => this.onTransport(state));
     oscTransport.on("link-lost", () => {
+      // The link is down: the engine has to see it go from up to down, or the
+      // next connection is not read as a new one and the routing table is
+      // never built again.
+      this.wasConnected = false;
       this.forgetLiveState();
       this.broadcastAll();
     });
