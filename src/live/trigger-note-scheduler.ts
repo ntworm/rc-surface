@@ -29,9 +29,13 @@ interface ScheduledEntry {
   request: PendingTrigger;
   targetBeat: number;
   epoch: number;
+  bpm: number;
   expectedFireTime: number;
   timerId: unknown;
 }
+
+/** How far from its beat a note may sit and still count as due. */
+const DUE_TOLERANCE_BEATS = 0.05;
 
 const defaultTimers: SchedulerTimers = {
   set: (fn, ms) => setTimeout(fn, ms),
@@ -115,6 +119,7 @@ export class TriggerNoteScheduler {
       request,
       targetBeat,
       epoch: snap.epoch,
+      bpm: snap.bpm,
       expectedFireTime,
       timerId: null,
     };
@@ -152,6 +157,20 @@ export class TriggerNoteScheduler {
       this.pendingByLane.delete(lane);
       entry.request.feedback("cancelled", entry.targetBeat, "epoch_changed");
       return;
+    }
+
+    // A tempo change moves the beat the note was given: the wall-clock time
+    // it was planned for belongs to the old tempo. Re-time the note on the
+    // tempo that plays now, so it still lands on its beat.
+    if (snap.bpm !== entry.bpm) {
+      const remainingBeats = entry.targetBeat - snap.beat;
+      entry.bpm = snap.bpm;
+      if (remainingBeats > DUE_TOLERANCE_BEATS) {
+        const delayMs = remainingBeats * (60000 / snap.bpm);
+        entry.expectedFireTime = this.now() + delayMs;
+        entry.timerId = this.timers.set(() => this.onTimerFired(lane, entry), delayMs);
+        return;
+      }
     }
 
     if (!entry.request.isCurrent()) {
