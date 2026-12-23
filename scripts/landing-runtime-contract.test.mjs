@@ -736,6 +736,17 @@ test('the sheet sends readers to the documents in their own language', () => {
   for (const key of marcados) {
     const entry = catalog[key];
     assert.ok(entry, `${key} must exist in the catalog`);
+    // The manual is a page of the site: same section, one page per language.
+    const manual = /^\.\/manual\/(#[a-z0-9-]+)?$/.exec(entry.en);
+    if (manual) {
+      const anchor = manual[1] || '';
+      assert.equal(entry['pt-BR'], `./manual/pt-br.html${anchor}`, `${key} pt-BR`);
+      for (const page of ['index.html', 'pt-br.html']) {
+        const html = fs.readFileSync(path.join(import.meta.dirname, '..', 'docs', 'manual', page), 'utf8');
+        if (anchor) assert.ok(html.includes(`id="${anchor.slice(1)}"`), `${key}: ${page} has no ${anchor}`);
+      }
+      continue;
+    }
     assert.match(entry.en, /^\.\/[A-Z-]+\.md$/, `${key} en`);
     assert.equal(entry['pt-BR'], entry.en.replace(/\.md$/, '.pt-BR.md'), `${key} pt-BR`);
     // And the file it promises has to be there.

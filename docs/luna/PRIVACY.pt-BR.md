@@ -3,7 +3,7 @@
 ## Conexões de rede
 
 - O Worker do hub troca apenas mensagens de sinalização para estabelecer a conexão WebRTC entre o celular e o complemento. Ele não armazena áudio nem dados da sessão.
-- O complemento contata o Worker de licenças para ativação e renovação. Cada chave vale para um computador, identificado por um ID aleatório. Atualizar ou reinstalar o complemento nesse computador mantém a licença e não pede a chave de novo. Passar a chave para outro computador consome uma das três reativações. Solicite a reativação pelo e-mail gabwormtrad@gmail.com.
+- O complemento contata o Worker de licenças para ativação e renovação. Cada chave vale para um computador, identificado por um ID aleatório. Atualizar ou reinstalar o complemento nesse computador mantém a licença e não pede a chave de novo. Para trocar de computador, ative a mesma chave no novo. As três primeiras trocas não têm espera, e depois é uma a cada 30 dias. Se precisar antes, escreva para gabwormtrad@gmail.com.
 - O Worker de relatórios (app-reports.app-reports-worker.workers.dev) verifica se há uma versão mais recente. Os avisos de atualização levam à biblioteca do Gumroad (licença paga) ou à página do teste. Os links Buy, Get a trial e de atualização abrem no navegador padrão.
 
 ## Guardado no computador

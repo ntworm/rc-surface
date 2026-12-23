@@ -417,20 +417,20 @@
       'pt-BR': 'Documentos de referência',
     },
     'lp.docs.003': {
-      en: 'Read INSTALL.md',
-      'pt-BR': 'Ler INSTALL.md',
+      en: 'Read the installation steps',
+      'pt-BR': 'Ler os passos de instalação',
     },
     'lp.docs.004': {
-      en: 'Read USER-GUIDE.md',
-      'pt-BR': 'Ler USER-GUIDE.md',
+      en: 'Read the manual',
+      'pt-BR': 'Ler o manual',
     },
     'lp.docs.005': {
       en: 'Read CUSTOMIZATION.md',
       'pt-BR': 'Ler CUSTOMIZATION.md',
     },
     'lp.docs.006': {
-      en: 'Read FAQ.md',
-      'pt-BR': 'Ler FAQ.md',
+      en: 'Read the questions',
+      'pt-BR': 'Ler as dúvidas',
     },
     'lp.docs.007': {
       en: 'Read SECURITY.md',
@@ -1732,20 +1732,20 @@
       'pt-BR': "Os controles são agrupados a 30 Hz; o áudio tem caminho próprio e limitado. Meça ponta a ponta na sua rede.",
     },
     'lp.docs.021': {
-      en: "./INSTALL.md",
-      'pt-BR': "./INSTALL.pt-BR.md",
+      en: "./manual/#instalar",
+      'pt-BR': "./manual/pt-br.html#instalar",
     },
     'lp.docs.022': {
-      en: "./USER-GUIDE.md",
-      'pt-BR': "./USER-GUIDE.pt-BR.md",
+      en: "./manual/",
+      'pt-BR': "./manual/pt-br.html",
     },
     'lp.docs.023': {
       en: "./CUSTOMIZATION.md",
       'pt-BR': "./CUSTOMIZATION.pt-BR.md",
     },
     'lp.docs.024': {
-      en: "./FAQ.md",
-      'pt-BR': "./FAQ.pt-BR.md",
+      en: "./manual/#duvidas",
+      'pt-BR': "./manual/pt-br.html#duvidas",
     },
     'lp.docs.025': {
       en: "./SECURITY.md",

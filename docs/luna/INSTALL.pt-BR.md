@@ -10,6 +10,6 @@ Requer LUNA 3.1.3 ou posterior (acesso aos fones de ouvido exige 3.1.4 ou poster
 
 O RC Surface suporta um controlador por vez: opere a performance pelo celular ou desktop, nunca ambos simultaneamente.
 
-Se o celular não conectar, veja a seção de solução de problemas do [guia do usuário](USER-GUIDE.pt-BR.md). Uma chave vale para um computador; atualizar ou reinstalar o complemento nele mantém a licença, e passar a chave para outro computador usa uma das três reativações (veja as [perguntas frequentes](FAQ.pt-BR.md)).
+Se o celular não conectar, veja a seção de solução de problemas do [guia do usuário](USER-GUIDE.pt-BR.md). Uma chave vale para um computador; atualizar ou reinstalar o complemento nele mantém a licença, e para trocar de computador, ative a mesma chave no novo (veja as [perguntas frequentes](FAQ.pt-BR.md)).
 
 [Guia do usuário](USER-GUIDE.pt-BR.md) · [Privacidade](PRIVACY.pt-BR.md)

@@ -1,0 +1,375 @@
+<!doctype html>
+<html lang="pt-BR" class="no-js">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RC Surface: manual do usuário</title>
+<meta name="description" content="O RC Surface põe pads, knobs, faders, LFOs, sensores, câmera e gravação da sua DAW na tela do celular, pelo navegador. Existem duas edições: a extensão do Ableton Live, gratuita, e o add-on do LUNA, pago. Onde os passos mudam, este manual separa No Live e No LUNA.">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#141414">
+<link rel="canonical" href="https://ntworm.github.io/rc-surface/manual/pt-br.html">
+<link rel="alternate" hreflang="en" href="https://ntworm.github.io/rc-surface/manual/">
+<link rel="alternate" hreflang="pt-BR" href="https://ntworm.github.io/rc-surface/manual/pt-br.html">
+<link rel="icon" type="image/svg+xml" href="../favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="../favicon-32.png">
+<link rel="apple-touch-icon" href="../apple-touch-icon.png">
+<link rel="stylesheet" href="../assets/manual.css">
+<script>document.documentElement.className = 'js';</script>
+</head>
+<body class="m">
+<a class="skip" href="#m-text">Ir para o texto</a>
+<div class="sheet">
+<header class="m-top">
+<div class="mast">
+<a class="m-brand" href="../pt-br.html" aria-label="RC Surface para Ableton Live"><img src="../rc-mark.svg" alt="RC " width="40" height="32">Surface</a>
+<span class="m-what">Manual</span>
+<span class="grow"></span>
+<span class="m-ed" role="group" aria-label="Edições"><a href="../pt-br.html" title="RC Surface para Ableton Live">Live</a><a href="../luna/pt-br.html" title="RC Surface para LUNA">LUNA</a></span>
+<span class="m-lang" role="group" aria-label="Idioma"><a href="./" data-other="./" lang="en" hreflang="en" title="English" aria-label="English">EN</a><b aria-current="true" lang="pt-BR">PT</b></span>
+</div>
+</header>
+<p class="m-print">RC Surface: manual do usuário</p>
+<div class="m-wrap">
+<nav class="m-toc" aria-label="Conteúdo">
+<details id="m-toc" open>
+<summary><span class="m-toc-l">Conteúdo</span><span class="m-toc-now" aria-hidden="true"></span><span class="m-toc-x" aria-hidden="true"></span></summary>
+<div class="m-toc-b">
+<p class="m-filter" hidden><label for="m-q">Filtrar títulos</label><input id="m-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"></p>
+<ol class="m-list">
+<li><a href="#instalar"><i>01</i><span>Instalar</span></a><ol><li><a href="#live">No Live</a></li><li><a href="#luna">No LUNA</a></li></ol></li>
+<li><a href="#celular"><i>02</i><span>Conectar o celular</span></a><ol><li><a href="#celular-live">No Live</a></li><li><a href="#celular-luna">No LUNA</a></li></ol></li>
+<li><a href="#primeiro"><i>03</i><span>Primeiro mapeamento</span></a></li>
+<li><a href="#tela"><i>04</i><span>A tela do celular</span></a></li>
+<li><a href="#perf"><i>05</i><span>Performance</span></a></li>
+<li><a href="#mix"><i>06</i><span>Mixer</span></a></li>
+<li><a href="#notas"><i>07</i><span>Trigger Note</span></a><ol><li><a href="#notas-live">No Live</a></li><li><a href="#notas-luna">No LUNA</a></li></ol></li>
+<li><a href="#snapshots"><i>08</i><span>Snapshots</span></a></li>
+<li><a href="#sensores"><i>09</i><span>Sensores</span></a><ol><li><a href="#sensores-sns">SNS</a></li><li><a href="#sensores-aud">AUD</a></li><li><a href="#sensores-vid">VID</a></li></ol></li>
+<li><a href="#gravar"><i>10</i><span>Gravar e transporte</span></a><ol><li><a href="#gravar-live">No Live</a></li><li><a href="#gravar-luna">No LUNA</a></li><li><a href="#gravar-trn">Transporte</a></li></ol></li>
+<li><a href="#aut"><i>11</i><span>Loops de movimento</span></a></li>
+<li><a href="#ativar"><i>12</i><span>Ativar a licença</span></a></li>
+<li><a href="#problemas"><i>13</i><span>Problemas</span></a><ol><li><a href="#problemas-conectar-live">O celular não conecta no Live</a></li><li><a href="#problemas-conectar-luna">O celular não conecta no LUNA</a></li><li><a href="#problemas-certificado">O navegador avisa sobre o certificado</a></li><li><a href="#problemas-extensao">A extensão não aparece no Live</a></li><li><a href="#problemas-osc">REC ou TRN não faz nada no Live</a></li><li><a href="#problemas-sensor">O sensor não dá sinal</a></li><li><a href="#problemas-nota">A nota não toca no Live</a></li><li><a href="#problemas-ativacao">A ativação é recusada</a></li></ol></li>
+<li><a href="#duvidas"><i>14</i><span>Dúvidas</span></a><ol><li><a href="#duvidas-trocar">Posso trocar de computador?</a></li><li><a href="#duvidas-teste">Como funciona o teste?</a></li><li><a href="#duvidas-dois-celulares">Dois celulares ao mesmo tempo?</a></li><li><a href="#duvidas-iphone">Funciona no iPhone?</a></li><li><a href="#duvidas-internet">Precisa de internet?</a></li><li><a href="#duvidas-desfazer">Como desfaço uma mudança?</a></li><li><a href="#duvidas-privacidade">O áudio e a câmera saem do celular?</a></li><li><a href="#duvidas-edicao">Qual edição do Ableton Live eu preciso?</a></li></ol></li>
+<li><a href="#atualizar"><i>15</i><span>Atualizar e desinstalar</span></a><ol><li><a href="#atualizar-live">No Live</a></li><li><a href="#atualizar-luna">No LUNA</a></li></ol></li>
+<li><a href="#ajuda"><i>16</i><span>Ajuda</span></a></li>
+</ol>
+<p class="m-none" hidden>Nenhum título tem essas letras.</p>
+</div>
+</details>
+</nav>
+<main class="m-text" id="m-text">
+<header class="m-head">
+<h1>RC Surface: manual do usuário</h1>
+<p>O RC Surface põe pads, knobs, faders, LFOs, sensores, câmera e gravação da sua DAW na tela do celular, pelo navegador. Existem duas edições: a extensão do Ableton Live, gratuita, e o add-on do LUNA, pago. Onde os passos mudam, este manual separa <b>No Live</b> e <b>No LUNA</b>.</p>
+</header>
+<section class="m-sec" id="instalar">
+<h2><i>01</i><span>Instalar</span></h2>
+<h3 id="live">No Live</h3>
+<p>Você precisa do Ableton Live 12.4.5 Suite (Beta) ou mais novo, em Windows ou macOS, e de um celular com navegador atual, na mesma rede Wi-Fi do computador.</p>
+<ol><li><span>Baixe o arquivo <code>RC-Surface-&lt;versão&gt;.ablx</code> na página da <a href="https://github.com/ntworm/rc-surface/releases/latest">versão mais recente</a>.</span></li><li><span>Dê dois cliques no arquivo. O instalador de extensões do Live abre e você confirma a instalação.</span></li><li><span>Reinicie o Live, se ele estava aberto.</span></li><li><span>No Live, abra o menu <b>Extensions</b> e escolha RC Surface. Se o painel não mostrar o QR code, clique em <b>Iniciar</b>, no rodapé.</span></li></ol>
+<figure class="larga"><img src="img/pt-BR/painel-live.png" width="1120" height="1120" loading="lazy" alt="Painel do RC Surface no Ableton Live, com o QR code para o celular"><figcaption>Painel do RC Surface no Ableton Live, com o QR code para o celular</figcaption></figure>
+<p>Dois complementos são opcionais:</p>
+<ul><li><span><b>AbletonOSC</b>, para usar REC, TRN, Launch Clip, AUT em SYNC, Deep Sync e notas em <b>Próx. Tempo</b> ou <b>Compasso</b>. Baixe o <a href="https://github.com/ideoforms/AbletonOSC">AbletonOSC</a>, ponha a pasta em Remote Scripts, dentro da User Library, e escolha AbletonOSC como Control Surface nas preferências <b>Link/Tempo/MIDI</b> do Live, com Input e Output em None.</span></li><li><span><b>RC-Midi-Receiver</b>, para tocar notas MIDI pelo celular. Copie o <code>RC-Midi-Receiver.amxd</code> para a User Library e arraste para a track MIDI de destino, um por track.</span></li></ul>
+<p>A extensão é gratuita. Quem quiser apoiar o projeto pode pagar o que quiser.</p>
+<h3 id="luna">No LUNA</h3>
+<p>Você precisa do LUNA 3.1.3 ou mais novo, do celular e do computador na mesma rede Wi-Fi e de internet nos dois aparelhos.</p>
+<ol><li><span>Pegue a chave. O teste de 30 dias fica em <a href="https://gabworm.gumroad.com/l/rc-surface-luna-trial">gabworm.gumroad.com/l/rc-surface-luna-trial</a> e a versão paga, de US$ 19,90 com um pagamento só, em <a href="https://gabworm.gumroad.com/l/rc-surface-luna">gabworm.gumroad.com/l/rc-surface-luna</a>.</span></li><li><span>Baixe o <code>RC-Surface-LUNA-&lt;versão&gt;.lunaaddon</code> e dê dois cliques. O LUNA instala o add-on.</span></li><li><span>Abra uma sessão no LUNA e abra RC Surface pelo menu Add Ons.</span></li><li><span>O LUNA pede para permitir dois servidores: <code>rc-surface-hub.app-reports-worker.workers.dev</code>, que serve a página do celular, e <code>app-reports.app-reports-worker.workers.dev</code>, que trata a licença e a busca de atualizações. Permita os dois, senão o add-on não alcança o celular nem o servidor de licenças. O caminho é Settings &gt; Add Ons &gt; SERVERS.</span></li><li><span>Na janela do add-on, cole a chave no campo de licença e aperte <b>Activate</b>. A ativação precisa de internet.</span></li><li><span>Leia o QR code da janela com o celular.</span></li></ol>
+<figure class="alta"><img src="img/pt-BR/addon-ativar.png" width="1040" height="1280" loading="lazy" alt="Janela do add-on no LUNA, antes de ativar a chave"><figcaption>Janela do add-on no LUNA, antes de ativar a chave</figcaption></figure>
+<p>A janela do add-on e a página do celular aparecem em inglês no LUNA. No Live, tudo começa em inglês: toque em <b>PT</b>, no alto do painel, para passar o painel e o celular para o português. Este manual usa os nomes em português. Para achar um botão no LUNA, veja o mesmo trecho na versão em inglês do manual.</p>
+</section>
+<section class="m-sec" id="celular">
+<h2><i>02</i><span>Conectar o celular</span></h2>
+<h3 id="celular-live">No Live</h3>
+<p>O painel do Live mostra o QR code de performance e, abaixo, o endereço da página do celular.</p>
+<ol><li><span>Aponte a câmera do celular para o QR code. A página abre no navegador padrão.</span></li><li><span>Na primeira vez, o navegador avisa que a conexão não é particular. Isso acontece porque o certificado do painel é assinado por uma autoridade criada neste computador. Para seguir, no Chrome do Android, toque em Avançado e depois em Ir para o site. No Safari do iPhone, toque em Mostrar detalhes, depois em visitar este site e em Visitar.</span></li><li><span>Segure o celular na horizontal, com os dois polegares na tela.</span></li></ol>
+<p>Para o aviso não aparecer mais, abra a aba <b>Rede</b> do painel, vá até <b>Certificado</b> e siga os três passos para instalar a autoridade <b>RC Surface local CA</b> no celular.</p>
+<p>Se a página não abrir, use <b>ACHAR CONFIGURAÇÃO</b>, na aba <b>Rede</b>: o painel mostra um QR code por endereço do computador, um de cada vez. Leia cada um até o celular conectar. O endereço que funcionou fica guardado para aquela rede.</p>
+<figure class="larga"><img src="img/pt-BR/painel-rede.png" width="1120" height="1120" loading="lazy" alt="Aba Rede do painel, com o endereço usado no QR code"><figcaption>Aba Rede do painel, com o endereço usado no QR code</figcaption></figure>
+<h3 id="celular-luna">No LUNA</h3>
+<ol><li><span>Abra o add-on RC Surface no LUNA.</span></li><li><span>Aponte a câmera do celular para o QR code da janela do add-on. A página do celular abre no navegador.</span></li><li><span>Se a câmera não ler o código, abra no celular o endereço que aparece em <b>LINK</b>.</span></li><li><span>Segure o celular na horizontal. A janela do add-on passa a mostrar <b>1 PHONE CONNECTED</b>.</span></li></ol>
+<p>O celular e o computador precisam estar no mesmo Wi-Fi, os dois com internet, porque a página do celular vem do servidor do RC Surface.</p>
+<figure class="alta"><img src="img/pt-BR/addon-luna.png" width="1040" height="1280" loading="lazy" alt="Janela do add-on com um celular conectado"><figcaption>Janela do add-on com um celular conectado</figcaption></figure>
+<p>Use um controlador por vez, nas duas edições: o celular ou o navegador do computador, nunca os dois ao mesmo tempo.</p>
+</section>
+<section class="m-sec" id="primeiro">
+<h2><i>03</i><span>Primeiro mapeamento</span></h2>
+<p>Para ligar um controle do celular a um parâmetro da DAW:</p>
+<ol><li><span>Na DAW, escolha um parâmetro fácil de ver, como o volume de uma track.</span></li><li><span>No celular, abra a aba MIX e toque em <b>MAP</b>, perto do BPM. Os controles que podem ser ligados ganham contorno azul.</span></li><li><span>Toque num deles, como o knob 1.</span></li><li><span>Toque em <b>Bind</b>.</span></li><li><span>Abra <b>Tracks</b>, escolha a track e toque no volume dela, em <b>Mixer</b>. Para um parâmetro de plug-in, abra o device dentro da track. O <b>Tempo</b> fica em <b>Song / Main / Master</b>.</span></li><li><span>Toque em <b>MAP</b> outra vez para sair e mexa no controle. O parâmetro da DAW acompanha.</span></li></ol>
+<p>No editor do MAP você ainda encontra <b>Atualizar</b>, para quando as tracks ou os devices mudaram, <b>Desfazer o bind</b>, que tira o destino do controle, <b>Limpar o controle</b>, <b>Limpar todos os mapeamentos</b> e os <b>Presets</b>.</p>
+<figure class="larga"><img src="img/pt-BR/map.png" width="1560" height="720" loading="lazy" alt="Aba MIX com o MAP ligado: o contorno azul marca o que pode ser ligado"><figcaption>Aba MIX com o MAP ligado: o contorno azul marca o que pode ser ligado</figcaption></figure>
+<figure class="larga"><img src="img/pt-BR/bind.png" width="1560" height="720" loading="lazy" alt="Editor do knob 1, com Bind e Trigger Note"><figcaption>Editor do knob 1, com Bind e Trigger Note</figcaption></figure>
+</section>
+<section class="m-sec" id="tela">
+<h2><i>04</i><span>A tela do celular</span></h2>
+<p>No alto ficam as abas. Ao lado do BPM ficam o marcador anterior, o play e o próximo marcador, e quatro botões:</p>
+<ul><li><span><b>TRN</b> abre o transporte.</span></li><li><span><b>MAP</b> liga os controles do celular aos parâmetros da DAW.</span></li><li><span><b>AUT</b> grava loops de movimento nos pads XY. Aparece na aba PERF.</span></li><li><span><b>CFG</b> abre os ajustes do controle que você tocar. Aparece em PERF e MIX.</span></li></ul>
+<p><b>SYNC</b> prende os LFOs e as durações ao tempo da DAW; tocando de novo, passa para <b>FREE</b>, com tempo próprio. O ícone de expandir liga a tela cheia.</p>
+<p>A engrenagem aparece em PERF, VID, AUD e SNS e abre os ajustes da aba: em PERF, o Deep Sync; em VID, o reconhecimento e a perda de tracking; em AUD, a entrada e a análise; em SNS, as capacidades dos sensores. <b>CALIBRAR</b> aparece em SNS, AUD e VID, e cada aba tem a sua calibração, que vale até você recarregar a página.</p>
+<div class="tabela"><table><thead><tr><th>Aba</th><th>O que você faz</th></tr></thead><tbody><tr><td data-h="Aba">PERF</td><td data-h="O que você faz">Toca pads, LFOs e os dois pads XY.</td></tr><tr><td data-h="Aba">MIX</td><td data-h="O que você faz">Mexe em oito knobs e oito faders do mixer.</td></tr><tr><td data-h="Aba">SNP</td><td data-h="O que você faz">Guarda e interpola snapshots.</td></tr><tr><td data-h="Aba">SNS</td><td data-h="O que você faz">Lê movimento e orientação do aparelho.</td></tr><tr><td data-h="Aba">AUD</td><td data-h="O que você faz">Analisa o som do microfone com doze descritores.</td></tr><tr><td data-h="Aba">VID</td><td data-h="O que você faz">Usa a câmera, o rastreio da mão e as poses aprendidas.</td></tr><tr><td data-h="Aba">REC</td><td data-h="O que você faz">Arma, grava e confere takes. A tela é diferente em cada edição.</td></tr><tr><td data-h="Aba">PLG</td><td data-h="O que você faz">Só no LUNA: mostra os parâmetros do plug-in que está com a janela aberta.</td></tr></tbody></table></div>
+</section>
+<section class="m-sec" id="perf">
+<h2><i>05</i><span>Performance</span></h2>
+<p>A aba PERF tem doze pads à esquerda, dois pads XY no meio e oito LFOs, de T1 a T8, à direita.</p>
+<p>O seletor de modo fica no meio da aba, com quatro botões: A, B, C e D. O modo escolhido vale para os pads e os LFOs, menos os que tiverem um modo próprio no <b>CFG</b>.</p>
+<ul><li><span>Modo A, momentâneo: o valor começa em zero, sobe conforme você arrasta para cima e volta a zero quando você solta. Um pad de nota dispara no toque, e um LFO fica ligado enquanto você segura.</span></li><li><span>Modo B, hold: arraste e solte, e o valor fica onde você deixou. Num LFO, um toque sem arrastar desliga. Para o toque também zerar um pad, escolha <b>Zerar</b> em <b>Toque sem arrasto</b>, no <b>CFG</b>.</span></li><li><span>Modo C, toggle: um toque liga e outro toque desliga. Arrastar na vertical remodula o valor sem desligar.</span></li><li><span>Modo D, burst: o toque dispara um envelope de uma vez só, com pico em 1. Arraste na vertical para mudar o pico entre 0,15 e 1.</span></li></ul>
+<p>Cada LFO tem onda, modo e tempo. No <b>CFG</b>, escolha <b>Senoide</b>, <b>Triangular</b>, <b>Rampa ↑</b>, <b>Rampa ↓</b> ou <b>Quadrada</b>. Cada slot mostra o nome curto da onda e o modo efetivo. Arraste na horizontal para mudar a velocidade e na vertical para mudar a profundidade.</p>
+<figure class="larga"><img src="img/pt-BR/cfg.png" width="1560" height="720" loading="lazy" alt="Ajustes de um controle, abertos pelo botão CFG"><figcaption>Ajustes de um controle, abertos pelo botão CFG</figcaption></figure>
+<p>Os dois pads XY, <b>XY 1</b> e <b>XY 2</b>, ficam parados onde você solta ou continuam em movimento, conforme o <b>CFG</b>: <b>Estático</b> ou <b>Física</b>. Em Física você ajusta a velocidade, o atrito e o quique. Cada eixo é mapeado separado, como X e Y.</p>
+<p>O bloco <b>UTIL</b>, no canto direito, é o atalho dos snapshots: toque em <b>CAP</b> e num slot de 1 a 4 para guardar o estado atual, e toque só no slot para voltar a ele. <b>OFF</b> desliga pads e LFOs, para os loops de AUT e devolve os XY ao centro. Os loops gravados continuam guardados.</p>
+<figure class="larga"><img src="img/pt-BR/perf.png" width="1560" height="720" loading="lazy" alt="Aba PERF com pads, pads XY e LFOs"><figcaption>Aba PERF com pads, pads XY e LFOs</figcaption></figure>
+</section>
+<section class="m-sec" id="mix">
+<h2><i>06</i><span>Mixer</span></h2>
+<p>A aba MIX tem oito knobs, <b>KNOBS</b>, e oito faders, <b>FADERS</b>.</p>
+<ul><li><span>Arraste na vertical para definir o valor.</span></li><li><span>O duplo toque no fader volta ao valor inicial: 85%, ou 50% em parâmetros bipolares, como o pan. Você pode mudar esse valor no <b>CFG</b>.</span></li><li><span>O duplo toque no knob volta a 50%.</span></li><li><span>Um fader ligado a um parâmetro bipolar preenche a partir do centro, porque o meio é o repouso dele.</span></li></ul>
+<p>Na aba MIX você liga volume, pan, sends, EQ e macros da DAW.</p>
+<figure class="larga"><img src="img/pt-BR/mix.png" width="1560" height="720" loading="lazy" alt="Aba MIX com knobs e faders"><figcaption>Aba MIX com knobs e faders</figcaption></figure>
+</section>
+<section class="m-sec" id="notas">
+<h2><i>07</i><span>Trigger Note</span></h2>
+<h3 id="notas-live">No Live</h3>
+<p>Para tocar uma nota MIDI em vez de mexer num parâmetro:</p>
+<ol><li><span>No celular, entre em <b>MAP</b> e escolha um pad, um LFO, um eixo de XY, um knob ou um fader.</span></li><li><span>Toque em <b>Trigger Note</b>.</span></li><li><span>Escolha a track MIDI de destino.</span></li><li><span>Se o <code>RC-Midi-Receiver.amxd</code> não estiver na track, coloque a cópia da sua User Library nessa track MIDI e tente de novo. O Live não consegue inserir esse device sozinho.</span></li><li><span>Escolha a <b>Nota</b> e a <b>Oitava</b>, ajuste a <b>Velocity</b> e saia do modo MAP.</span></li></ol>
+<p>Em <b>Disparo</b>, <b>Quando</b> define o momento: <b>Agora</b>, <b>Próx. Tempo</b> ou <b>Compasso</b>. A duração é <b>Curta</b>, em compassos, de 1/16 a 4, ou em milissegundos, ou <b>Enquanto Pressionado</b>, que só funciona com <b>Agora</b>. <b>Avançado</b> guarda o <b>Limiar de disparo</b>.</p>
+<p><b>Próx. Tempo</b>, <b>Compasso</b> e a duração em compassos usam o tempo do AbletonOSC. Os dois primeiros também pedem o Live tocando. Sem ele, use <b>Agora</b> e a duração em milissegundos.</p>
+<p>O mesmo editor oferece mais dois destinos no Live: <b>Launch Clip</b>, que dispara um clip da Session, e <b>Ir para marcador</b>, que leva a agulha a um marcador.</p>
+<h3 id="notas-luna">No LUNA</h3>
+<p>O editor é o mesmo, e não é preciso instalar nada na faixa.</p>
+<ol><li><span>No celular, entre em <b>MAP</b> e escolha um controle.</span></li><li><span>Toque em <b>Trigger Note</b>.</span></li><li><span>Escolha a faixa MIDI, a nota e a intensidade.</span></li><li><span>Saia do <b>MAP</b> e teste com volume baixo. Para a nota parar quando você solta, use um pad no modo A, com <b>Agora</b> e <b>Enquanto Pressionado</b>.</span></li></ol>
+<p>Momento, duração e <b>Limiar de disparo</b> funcionam como no Live. <b>Launch Clip</b> não funciona no LUNA, que não tem Session.</p>
+</section>
+<section class="m-sec" id="snapshots">
+<h2><i>08</i><span>Snapshots</span></h2>
+<p>A aba SNP guarda o estado de todos os controles de performance num instante e deixa você misturar entre os snapshots.</p>
+<ol><li><span>Coloque os controles no estado que quer guardar.</span></li><li><span>Aperte <b>CAPTURAR</b>.</span></li><li><span>Toque num slot vazio. O slot passa a guardar o estado atual.</span></li></ol>
+<p>São oito slots, de 1 a 8, e os quatro primeiros são os mesmos do bloco <b>UTIL</b>. <b>Limpar slots</b> apaga os oito na hora, sem confirmar e sem volta.</p>
+<p>Em <b>Grade (1-8)</b>, tocar num slot leva os controles do estado atual até o dele. O <b>Tempo de transição</b> define quanto isso demora: em <b>Free</b>, de 0,1 s a 5,0 s; em <b>Sync</b>, uma duração musical.</p>
+<p>Em <b>Vetor XY (1-4)</b>, aparece um pad com quatro cantos, um para cada snapshot, e você arrasta o ponto para misturar os quatro.</p>
+<p>Os parâmetros mapeados na DAW acompanham o morph durante a transição.</p>
+<figure class="larga"><img src="img/pt-BR/snp.png" width="1560" height="720" loading="lazy" alt="Aba SNP com os oito slots de snapshot"><figcaption>Aba SNP com os oito slots de snapshot</figcaption></figure>
+</section>
+<section class="m-sec" id="sensores">
+<h2><i>09</i><span>Sensores</span></h2>
+<h3 id="sensores-sns">SNS</h3>
+<p>A aba SNS mostra as leituras do aparelho. Cada leitura pode ser ligada a um parâmetro da DAW pelo <b>MAP</b>.</p>
+<p><b>MOVIMENTO</b> traz seis eixos: <b>GX</b>, <b>GY</b> e <b>GZ</b> do giroscópio, e <b>AX</b>, <b>AY</b> e <b>AZ</b> do acelerômetro. <b>ORIENTAÇÃO</b> traz três ângulos: <b>YAW</b>, <b>PITCH</b> e <b>ROLL</b>. As duas chaves de <b>VISÃO LOCAL</b> mostram e escondem os painéis; elas não cortam a transmissão do sensor.</p>
+<p>Se as leituras não se mexerem, abra a engrenagem da aba SNS, toque em <b>Ativar sensores</b> e aceite o pedido do navegador.</p>
+<figure class="larga"><img src="img/pt-BR/sns.png" width="1560" height="720" loading="lazy" alt="Aba SNS com as leituras de movimento e orientação"><figcaption>Aba SNS com as leituras de movimento e orientação</figcaption></figure>
+<h3 id="sensores-aud">AUD</h3>
+<p>A aba AUD abre o microfone. Ligue <b>Entrada de áudio</b>; o seletor começa em <b>Padrão do navegador</b> e lista as entradas disponíveis.</p>
+<p>Doze leituras formam quatro grupos: <b>Ataques</b>, com <b>Transiente</b>, <b>Kick</b> e <b>Snare</b>; <b>Timbre</b>, com <b>Brilho</b>, <b>Centroide</b> e <b>Rolloff 95%</b>; <b>Textura</b>, com <b>Fluxo</b>, <b>Flatness</b> e <b>Dispersão</b>; e <b>Bandas</b>, com <b>Graves</b>, <b>Médios</b> e <b>Agudos</b>.</p>
+<p>A aba abre em <b>Amplitude</b>. Toque num grupo, na barra do gráfico, para ver os knobs dele, como <b>SENS</b>, <b>RELEASE</b>, <b>CURVA</b>, <b>SUAVE</b> e <b>GANHO</b>.</p>
+<p>Para modular por áudio, entre no <b>MAP</b>, escolha uma leitura e use <b>Bind</b> num parâmetro. Comece com uma faixa de saída pequena.</p>
+<figure class="larga"><img src="img/pt-BR/aud.png" width="1560" height="720" loading="lazy" alt="Aba AUD com o gráfico e as leituras do som"><figcaption>Aba AUD com o gráfico e as leituras do som</figcaption></figure>
+<h3 id="sensores-vid">VID</h3>
+<p>A aba VID usa a câmera para acompanhar uma mão na frente do celular. Ligue <b>CÂMERA</b> e aceite o pedido do navegador.</p>
+<p>Para ensinar uma pose, toque em <b>CAPTURAR POSE</b> e segure a mão parada até salvar. Repita até ter três exemplos e toque em <b>TESTE</b> para ver o reconhecimento. <b>APAGAR ÚLTIMA</b> tira o exemplo mais novo, <b>LIMPAR</b> apaga todos e <b>+ ADICIONAR POSE</b> cria poses novas.</p>
+<p>A faixa de baixo mostra a posição da mão (<b>X</b>, <b>Y</b> e <b>Z</b>), o tamanho da palma (<b>PALM</b>) e para onde ela aponta (<b>FACE</b>). Todas podem ser mapeadas.</p>
+<figure class="larga"><img src="img/pt-BR/vid.png" width="1560" height="720" loading="lazy" alt="Aba VID com a câmera e o banco de poses"><figcaption>Aba VID com a câmera e o banco de poses</figcaption></figure>
+</section>
+<section class="m-sec" id="gravar">
+<h2><i>10</i><span>Gravar e transporte</span></h2>
+<h3 id="gravar-live">No Live</h3>
+<p>REC e TRN dependem do AbletonOSC. Sem ele, os botões não têm efeito. Para conferir, abra <b>TRN</b> e procure <b>SINCRONIZADO</b>.</p>
+<ol><li><span>Pare a reprodução e abra a aba REC, em <b>Gravar</b>.</span></li><li><span>Toque em <b>ARM</b> nas tracks que vão gravar. <b>ARMAR TODAS</b> arma todas, ou desarma se já estiverem armadas.</span></li><li><span>Em <b>INÍCIO</b>, escolha <b>Aqui</b>, <b>Usar cursor atual</b> ou um marcador.</span></li><li><span>Em <b>FIM</b>, escolha um marcador, ou <b>Até STOP</b> para parar à mão. Com um marcador final, <b>PASSAGENS</b> grava 1, 2, 3 ou sem limite de vezes.</span></li><li><span>Em <b>PRÉ-ROLL</b>, escolha 1, 2 ou 4 compassos de preparação, ou OFF.</span></li><li><span>Toque em <b>REC</b>. <b>STOP</b> encerra.</span></li></ol>
+<p>Em <b>ARRANGEMENT</b>, <b>CARREGAR</b> mostra os clips na linha do tempo, com <b>ZOOM</b>. Em <b>TAKES</b>, com o transporte parado, marcar um take como <b>BOA</b> ou <b>REVISAR</b> renomeia o clip dele no Set.</p>
+<p>Em <b>CLIP</b>, você grava na Session: arme as tracks, escolha uma <b>CENA</b> com slot vazio em todas elas, ajuste <b>DURAÇÃO</b> e <b>QUANTIZAÇÃO</b> e toque em <b>REC</b>. <b>VOLTAR AO ARR</b> volta ao Arrangement.</p>
+<h3 id="gravar-luna">No LUNA</h3>
+<p>A aba REC do LUNA é outra tela, com os nomes em inglês, e não precisa do AbletonOSC. A linha do tempo mostra os marcadores da sessão, com <b>START</b> e <b>END</b> nas pontas do trecho.</p>
+<ol><li><span>Pare a reprodução no LUNA e abra <b>REC</b> no celular.</span></li><li><span>Em <b>UNTIL</b>, escolha <b>→ MARKER</b> para gravar um trecho, ou <b>NO END</b> para gravar até você parar. Para o trecho, toque em <b>START</b> ou em <b>END</b> e depois no marcador que você quer. O botão <b>+</b> cria um marcador na posição atual.</span></li><li><span>Toque em <b>ARM</b> na faixa que vai gravar. O <b>+</b> ao lado das faixas cria outra: vazia (<b>EMPTY</b>), cópia (<b>DUPLICATE</b>) ou cópia com os takes (<b>DUPLICATE + TAKES</b>).</span></li><li><span>Ajuste a preparação: <b>PRE-ROLL</b> toca 1, 2 ou 4 compassos antes, ou nenhum em <b>OFF</b>, e <b>COUNT-IN</b> conta antes de começar.</span></li><li><span>Com <b>→ MARKER</b>, <b>LOOPS</b> repete o trecho: 1, 2, 3 ou sem limite.</span></li><li><span>Toque em <b>REC</b>. O mesmo botão vira <b>CANCEL</b> durante a contagem e <b>STOP</b> durante a gravação.</span></li></ol>
+<p><b>REHEARSE</b> toca o trecho sem gravar. <b>UNDO</b> desfaz a última ação que o LUNA permite desfazer. <b>PRE-ROLL</b>, <b>COUNT-IN</b> e <b>LOOPS</b> só mudam com o transporte parado.</p>
+<figure class="larga"><img src="img/pt-BR/rec.png" width="1560" height="720" loading="lazy" alt="Aba REC no LUNA, com o trecho entre START e END"><figcaption>Aba REC no LUNA, com o trecho entre START e END</figcaption></figure>
+<p>Na página <b>TAKES</b>, as gravações aparecem da mais nova para a mais antiga. Toque numa para escolher. Para comparar duas do mesmo trecho e das mesmas faixas, marque <b>A</b> e <b>B</b> e toque em <b>COMPARE A/B</b>, com o transporte parado.</p>
+<h3 id="gravar-trn">Transporte</h3>
+<p><b>TRN</b> abre <b>PLAY</b>, <b>STOP</b>, os marcadores anterior e próximo, o <b>CLICK</b> e a lista <b>LOCATORS</b>, com os marcadores e uma busca.</p>
+<figure class="larga"><img src="img/pt-BR/trn.png" width="1560" height="720" loading="lazy" alt="Transporte aberto pelo botão TRN"><figcaption>Transporte aberto pelo botão TRN</figcaption></figure>
+</section>
+<section class="m-sec" id="aut">
+<h2><i>11</i><span>Loops de movimento</span></h2>
+<p><b>AUT</b> grava o movimento de um dos pads XY e o repete em loop.</p>
+<ol><li><span>Na aba PERF, ligue <b>AUT</b> no cabeçalho.</span></li><li><span>Dê play na DAW. Para gravar com ela parada, segure o dedo no XY e escolha <b>FREE</b>.</span></li><li><span>Dê um toque curto no XY e mova quando aparecer <b>REC</b>.</span></li><li><span>O movimento entra em loop sozinho quando a captura termina.</span></li></ol>
+<p>O tempo do loop é <b>SYNC</b> ou <b>FREE</b>. Em SYNC você escolhe de 1 a 5 compassos; em FREE, de 1 a 30 segundos, em passos de um segundo. Os ajustes do XY, com Gravar / substituir, Reproduzir loop, Parar loop e Apagar loop, abrem com um toque longo no XY.</p>
+<p>Segure e mova o XY durante a reprodução para tomar conta do loop na mão. Ao soltar, ele volta à fase do loop.</p>
+<p>O <b>AUT</b> repete o movimento do XY, e os pads e LFOs não entram na gravação. No Live, ele não escreve automação no Set. No LUNA, com o XY ligado a um parâmetro e um loop gravado, segure o dedo no XY e toque em <b>Write to LUNA</b> para escrever o loop como automação.</p>
+</section>
+<section class="m-sec" id="ativar">
+<h2><i>12</i><span>Ativar a licença</span></h2>
+<p>Esta seção vale só para a edição do LUNA. A extensão do Live é gratuita e não tem licença, chave nem ativação.</p>
+<p>Na janela do add-on, cole a chave no campo de licença e aperte <b>Activate</b>. O estado da licença aparece acima do formulário, com os dias que faltam do teste ou, na licença paga, os dias que ela vale sem internet. O botão <b>Buy RC Surface</b> leva à loja e o <b>Get a trial</b> ao teste de 30 dias.</p>
+<p>O teste começa na primeira ativação e dura 30 dias. A licença custa US$ 19,90, um pagamento só. As duas valem para um computador.</p>
+<p>Para trocar de computador, veja <a href="#duvidas-trocar">Posso trocar de computador?</a>.</p>
+</section>
+<section class="m-sec" id="problemas">
+<h2><i>13</i><span>Problemas</span></h2>
+<h3 id="problemas-conectar-live">O celular não conecta no Live</h3>
+<p>Celular e computador precisam estar no mesmo Wi-Fi. Rede de convidados e isolamento de clientes no roteador cortam a conexão, e a página do celular não abre. Na aba <b>Rede</b> do painel, <b>Diagnóstico</b> mostra o certificado e o firewall sem alterar nada, e <b>ACHAR CONFIGURAÇÃO</b> tenta um endereço por vez. Se o computador tiver só IP público, o painel só mostra o QR depois que você clica em <b>USAR</b> no endereço.</p>
+<h3 id="problemas-conectar-luna">O celular não conecta no LUNA</h3>
+<p>Abra o add-on no LUNA e confira a internet nos dois aparelhos. Celular e computador precisam estar na mesma rede. Recarregue a página do celular e refaça a conexão pelo add-on. Se o add-on pedir de novo a permissão dos dois servidores, aceite.</p>
+<h3 id="problemas-certificado">O navegador avisa sobre o certificado</h3>
+<p>É o aviso esperado na primeira conexão do Live, porque o certificado é assinado por uma autoridade criada no seu computador. No Chrome do Android, toque em Avançado e depois em Ir para o site. No Safari do iPhone, toque em Mostrar detalhes, depois em visitar este site e em Visitar. Para não ver o aviso de novo, instale a autoridade <b>RC Surface local CA</b> pela aba <b>Rede</b> do painel, na seção <b>Certificado</b>. No iOS 14.5 e anteriores o aviso não tem saída, e a conexão é bloqueada.</p>
+<h3 id="problemas-extensao">A extensão não aparece no Live</h3>
+<p>Abra o menu <b>Extensions</b> do Live e procure RC Surface. Se o menu não existir, o seu Live não é o 12.4.5 Suite (Beta) ou mais novo. Se o menu existir mas a extensão não estiver nele, confira se o <code>RC-Surface-&lt;versão&gt;.ablx</code> está em User Library &gt; Extensions, instale de novo com dois cliques e reinicie o Live.</p>
+<h3 id="problemas-osc">REC ou TRN não faz nada no Live</h3>
+<p>REC, TRN, Launch Clip, AUT em SYNC e Deep Sync dependem do AbletonOSC. Instale-o nas Remote Scripts da User Library, cadastre-o como Control Surface em <b>Link/Tempo/MIDI</b> com Input e Output em None, e reinicie o Live. Para conferir, abra <b>TRN</b> e procure <b>SINCRONIZADO</b>.</p>
+<h3 id="problemas-sensor">O sensor não dá sinal</h3>
+<p>Autorize o movimento no navegador e reabra a aba SNS. Se o acesso exigir um toque, use a engrenagem da aba SNS e <b>Ativar sensores</b>. Depois calibre com <b>CALIBRAR</b>, com o aparelho parado numa posição neutra. Em um computador sem sensores de movimento, a aba fica esperando a primeira leitura e não é um erro de permissão. Câmera e microfone pedem permissões próprias.</p>
+<h3 id="problemas-nota">A nota não toca no Live</h3>
+<p>No Live, o <code>RC-Midi-Receiver.amxd</code> precisa estar na track MIDI de destino. Use o Receiver v2 (SDK / LOCAL MAX, NO UDP) e deixe só um por track. Se o dispositivo for antigo, a extensão recusa e pede a troca. Depois de escolher a faixa, saia do <b>MAP</b> e toque o controle para conferir. <b>Enquanto Pressionado</b> só funciona com tempo <b>Agora</b>.</p>
+<h3 id="problemas-ativacao">A ativação é recusada</h3>
+<p>Confira a internet dos dois aparelhos, cole a chave completa sem espaços extras e aperte <b>Activate</b> outra vez. Se o erro persistir, envie a mensagem de erro para o suporte, sem a chave.</p>
+</section>
+<section class="m-sec" id="duvidas">
+<h2><i>14</i><span>Dúvidas</span></h2>
+<h3 id="duvidas-trocar">Posso trocar de computador?</h3>
+<p>No LUNA, sim. Cole a chave paga no computador novo e aperte <b>Activate</b>: a licença passa para ele, e o antigo para de funcionar em até 14 dias. As três primeiras trocas podem ser feitas quando você quiser; depois delas, uma a cada 30 dias. Se precisar antes disso, escreva para <a href="mailto:gabwormtrad@gmail.com">gabwormtrad@gmail.com</a>. O teste não troca de computador.</p>
+<p>No Live não há licença: é só instalar a extensão no outro computador.</p>
+<h3 id="duvidas-teste">Como funciona o teste?</h3>
+<p>O teste é da edição do LUNA: 30 dias com todas as funções, contados da primeira ativação, em um computador. Depois disso, o celular só volta a conectar com uma chave paga.</p>
+<h3 id="duvidas-dois-celulares">Dois celulares ao mesmo tempo?</h3>
+<p>Não. O RC Surface suporta um controlador por vez. Com o celular e o navegador do computador abertos ao mesmo tempo, um atropela o outro.</p>
+<h3 id="duvidas-iphone">Funciona no iPhone?</h3>
+<p>Sim, com Safari 15.4 ou mais novo no Live. Em iOS 14.5 e anteriores o celular não aceita o certificado do painel, e a conexão é bloqueada. No LUNA, a página do celular vem da internet, então o aviso de certificado não aparece.</p>
+<h3 id="duvidas-internet">Precisa de internet?</h3>
+<p>No Live, não. O painel e o celular só precisam estar na mesma rede local, e os dados do Set não saem dela. No LUNA, sim, nos dois aparelhos: a página do celular, o começo da conexão e a licença passam pelos servidores do RC Surface. Depois disso, os controles vão direto de um aparelho ao outro. O rastreio de mãos e os detectores de áudio rodam no navegador do celular, offline.</p>
+<h3 id="duvidas-desfazer">Como desfaço uma mudança?</h3>
+<p>No <b>MAP</b>, toque num controle: <b>Desfazer o bind</b> tira o destino escolhido, <b>Limpar o controle</b> tira todos os destinos dele, e <b>Limpar todos os mapeamentos</b> apaga tudo. Nenhum dos três tem volta no app. O que já mudou na DAW se desfaz na própria DAW. Antes de mudar os mapeamentos, salve um preset em <b>Presets</b>, no mesmo editor. Para voltar aos valores dos controles, use um snapshot.</p>
+<h3 id="duvidas-privacidade">O áudio e a câmera saem do celular?</h3>
+<p>Não. A imagem e o som são analisados no navegador do celular, e só os números e os comandos saem dele. No LUNA, relatos de falha só são enviados se você autorizar, no primeiro aviso ou em <b>Send failure reports</b>, na janela do add-on.</p>
+<h3 id="duvidas-edicao">Qual edição do Ableton Live eu preciso?</h3>
+<p>O Live 12 Suite, na versão beta 12.4.5 ou mais nova. É ela que abre extensões. O Live Standard, o Intro e o Lite não servem. Para o LUNA, a partir do 3.1.3, existe o add-on.</p>
+</section>
+<section class="m-sec" id="atualizar">
+<h2><i>15</i><span>Atualizar e desinstalar</span></h2>
+<h3 id="atualizar-live">No Live</h3>
+<p>Para atualizar, baixe o <code>RC-Surface-&lt;versão&gt;.ablx</code> mais recente na página da <a href="https://github.com/ntworm/rc-surface/releases/latest">versão mais recente</a>, dê dois cliques e deixe o Live substituir a extensão instalada. Reinicie o Live se ele estava aberto e recarregue a página do celular depois.</p>
+<p>Para desinstalar, no Live, abra Extensions, depois Manage Extensions, e remova a entrada. Para começar do zero, apague a pasta de dados da extensão em Preferences/Extensions: ela guarda os mapeamentos, os presets e os certificados.</p>
+<h3 id="atualizar-luna">No LUNA</h3>
+<p>Quando sai uma versão nova, a janela do add-on mostra o link <b>Update</b>, com o número dela. Baixe o arquivo novo na sua <a href="https://app.gumroad.com/library">biblioteca do Gumroad</a> ou, no teste, na <a href="https://gabworm.gumroad.com/l/rc-surface-luna-trial">página do teste</a>, dê dois cliques e deixe o LUNA instalar por cima. A licença continua, e você não precisa ativar de novo. Recarregue a página do celular depois.</p>
+<p>Para desinstalar, remova o add-on pelo menu de Add Ons do LUNA. A licença fica registrada no servidor; se você voltar a instalar, cole a chave de novo e aperte <b>Activate</b>.</p>
+</section>
+<section class="m-sec" id="ajuda">
+<h2><i>16</i><span>Ajuda</span></h2>
+<p>Dúvidas e problemas de licença: escreva para <a href="mailto:gabwormtrad@gmail.com">gabwormtrad@gmail.com</a>. Inclua a mensagem de erro do programa e o nome da versão, mas não a chave de licença.</p>
+<p>A extensão do Live e as notas de versão ficam em <a href="https://github.com/ntworm/rc-surface">github.com/ntworm/rc-surface</a>. A edição do LUNA fica na <a href="https://gabworm.gumroad.com/l/rc-surface-luna">loja</a>, e o teste, na <a href="https://gabworm.gumroad.com/l/rc-surface-luna-trial">página do teste</a>.</p>
+</section>
+</main>
+</div>
+<footer class="m-foot">
+<span>Feito por <b>Gabriel Worm</b></span>
+<span>Suporte: <a href="mailto:gabwormtrad@gmail.com">gabwormtrad@gmail.com</a></span>
+<span><a href="../pt-br.html">RC Surface para Ableton Live</a></span>
+<span><a href="../luna/pt-br.html">RC Surface para LUNA</a></span>
+<span class="note">Projeto independente · sem vínculo com a Ableton AG nem com a Universal Audio. Ableton e Live são marcas da Ableton AG. LUNA é marca da Universal Audio, Inc.</span>
+</footer>
+</div>
+<dialog class="m-zoom" aria-label="Figura em tamanho real"><img alt=""><form method="dialog"><button>Fechar</button></form></dialog>
+<script>
+(function () {
+  var d = document, toc = d.getElementById('m-toc'), nav = toc.parentNode, box = toc.querySelector('.m-toc-b');
+  var wide = matchMedia('(min-width: 960px)'), now = toc.querySelector('.m-toc-now');
+  var links = [].slice.call(box.querySelectorAll('.m-list a'));
+  var marks = links.map(function (a) { return d.getElementById(a.getAttribute('href').slice(1)); });
+  var cur = -1, pin = -1, wait = 0;
+  function each(list, fn) { [].forEach.call(list, fn); }
+
+  // Contents: always open beside the text, an opener above it on a narrow screen.
+  function fit() { toc.open = wide.matches; }
+  fit();
+  wide.addEventListener('change', fit);
+  toc.addEventListener('toggle', function () { if (wide.matches && !toc.open) toc.open = true; });
+  box.addEventListener('click', function (e) {
+    var a = e.target.closest && e.target.closest('a');
+    if (!a) return;
+    pin = links.indexOf(a);
+    if (!wide.matches) toc.open = false;
+  });
+  d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !wide.matches && toc.open) { toc.open = false; toc.firstElementChild.focus(); } });
+  d.addEventListener('click', function (e) { if (!wide.matches && toc.open && !nav.contains(e.target)) toc.open = false; });
+  each(['wheel', 'touchmove', 'keydown'], function (n) { addEventListener(n, function () { pin = -1; }, { passive: true }); });
+
+  // Which title is being read.
+  function spy() {
+    wait = 0;
+    var line = parseFloat(getComputedStyle(d.documentElement).scrollPaddingTop) + 12 || 80, k = -1, i;
+    for (i = 0; i < marks.length; i++) if (marks[i].getBoundingClientRect().top <= line) k = i;
+    if (pin >= 0 && innerHeight + scrollY >= d.documentElement.scrollHeight - 4) k = pin;
+    if (k === cur) return;
+    if (cur >= 0) links[cur].removeAttribute('aria-current');
+    each(box.querySelectorAll('.in'), function (a) { a.classList.remove('in'); });
+    cur = k;
+    var name = '';
+    if (k >= 0) {
+      var a = links[k], top = a.closest('.m-list > li').firstElementChild;
+      a.setAttribute('aria-current', 'true');
+      if (top !== a) top.classList.add('in');
+      name = [].map.call(top.children, function (c) { return c.textContent; }).join(' ');
+      if (wide.matches) {
+        var r = a.getBoundingClientRect(), b = nav.getBoundingClientRect();
+        if (r.top < b.top + 48 || r.bottom > b.bottom - 16) nav.scrollTop += r.top - b.top - b.height / 3;
+      }
+    }
+    now.textContent = name;
+  }
+  function soon() { if (!wait) wait = requestAnimationFrame(spy); }
+  addEventListener('scroll', soon, { passive: true });
+  addEventListener('resize', soon);
+  addEventListener('hashchange', soon);
+  spy();
+
+  // The other language opens at the section being read.
+  each(d.querySelectorAll('a[data-other]'), function (a) {
+    a.addEventListener('click', function () {
+      var id = cur >= 0 ? marks[cur].id : location.hash.slice(1);
+      a.href = a.getAttribute('data-other') + (id ? '#' + id : '');
+    });
+  });
+
+  // Filter over the titles of the contents list. It does not search the text.
+  var q = d.getElementById('m-q'), none = box.querySelector('.m-none');
+  function plain(s) { return s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, ''); }
+  q.parentNode.hidden = false;
+  q.addEventListener('input', function () {
+    var v = plain(q.value.trim()), any = false;
+    each(box.querySelectorAll('.m-list > li'), function (li) {
+      var own = plain(li.firstElementChild.textContent).indexOf(v) >= 0, hit = own;
+      each(li.querySelectorAll('li'), function (s) {
+        var ok = own || plain(s.textContent).indexOf(v) >= 0;
+        s.hidden = !ok;
+        if (ok) hit = true;
+      });
+      li.hidden = !hit;
+      if (hit) any = true;
+    });
+    none.hidden = any;
+  });
+  q.addEventListener('keydown', function (e) {
+    if (e.key !== 'Enter') return;
+    var first = links.filter(function (a) { return a.offsetParent; })[0];
+    if (first) { e.preventDefault(); first.click(); }
+  });
+
+  // A picture drawn smaller than it is opens at full size.
+  var dlg = d.querySelector('.m-zoom');
+  if (dlg.showModal) {
+    var pics = d.querySelectorAll('.m-text figure img');
+    function mark() { each(pics, function (im) { im.classList.toggle('m-big', im.clientWidth > 0 && +im.getAttribute('width') > im.clientWidth + 8); }); }
+    each(pics, function (im) {
+      im.addEventListener('load', mark);
+      im.addEventListener('click', function () {
+        if (!im.classList.contains('m-big')) return;
+        var big = dlg.querySelector('img');
+        big.src = im.currentSrc || im.src;
+        big.alt = im.alt;
+        dlg.showModal();
+      });
+    });
+    dlg.addEventListener('click', function () { dlg.close(); });
+    addEventListener('resize', mark);
+    mark();
+  }
+
+  addEventListener('beforeprint', function () { toc.open = true; });
+})();
+</script>
+</body>
+</html>

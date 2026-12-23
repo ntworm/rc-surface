@@ -3,7 +3,7 @@
 ## Network connections
 
 - The hub Worker exchanges signaling messages to establish the WebRTC connection between your phone and the add-on. It stores no audio or session data.
-- The add-on contacts the license Worker for activation and renewal. One key works on one computer, identified by a random ID. Updating or reinstalling the add-on on that computer keeps the license and does not ask for the key again. Moving the key to another computer uses one of three reseats. Request a reseat at gabwormtrad@gmail.com.
+- The add-on contacts the license Worker for activation and renewal. One key works on one computer, identified by a random ID. Updating or reinstalling the add-on on that computer keeps the license and does not ask for the key again. To move to another computer, activate the same key there. The first three moves have no waiting time, and after that it is one every 30 days. If you need it sooner, write to gabwormtrad@gmail.com.
 - The reports Worker (app-reports.app-reports-worker.workers.dev) checks for a newer version. Update notices link to the Gumroad library (paid) or the trial page. The Buy, Get a trial and update links open in your default browser.
 
 ## Stored on the computer

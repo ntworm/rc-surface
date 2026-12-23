@@ -2,7 +2,7 @@
 
 ## Quanto custa?
 
-Teste por 30 dias no [Gumroad](https://gabworm.gumroad.com/l/rc-surface-luna-trial). O complemento custa US$ 19,90. Cada chave vale para um computador, identificado por um ID aleatório. Atualizar ou reinstalar o complemento nesse computador mantém a licença e não pede a chave de novo. Passar a chave para outro computador consome uma das três reativações. Solicite a reativação pelo e-mail gabwormtrad@gmail.com.
+Teste por 30 dias no [Gumroad](https://gabworm.gumroad.com/l/rc-surface-luna-trial). O complemento custa US$ 19,90. Cada chave vale para um computador, identificado por um ID aleatório. Atualizar ou reinstalar o complemento nesse computador mantém a licença e não pede a chave de novo. Para trocar de computador, ative a mesma chave no novo. As três primeiras trocas não têm espera, e depois é uma a cada 30 dias. Se precisar antes, escreva para gabwormtrad@gmail.com.
 
 ## Por que o celular não conecta?
 
