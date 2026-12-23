@@ -597,3 +597,15 @@ body[data-page="recording"] { touch-action:pan-y pan-x; }
    8px on a phone. */
 .rec-workspace .rec-cycle .rec-cycle-label,
 .rec-workspace .rec-grid .rec-grid-bar { font-size: 9px; }
+
+/* ---- REC: labels of 10px -----------------------------------------------------
+   The labels of the cycle, of START, END and ZOOM, the bar numbers of the
+   ruler, the position, the status line and the three keys of a track were
+   9px. The label of ZOOM stays 9px: its slider shares the slot with it and
+   would give up its own width. The blocks of the page stay where they are. */
+.page-recording .rec-cycle .rec-cycle-label,
+.page-recording .rec-slot:not(.rec-zoom) > .rec-slot-label,
+.page-recording .rec-grid .rec-grid-bar,
+.page-recording #rec-position,
+.page-recording #rec-status,
+.page-recording .rec-track-row button { font-size: 10px; }
