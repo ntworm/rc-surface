@@ -70,6 +70,7 @@ import {
 } from "./snapshot-controls.js";
 import { sendWithBackpressure } from "./backpressure.js";
 import { getQueryParam } from "../util/url.js";
+import { isPlainObject } from "../util/helpers.js";
 import { noteControllerConnection } from "./lan-runtime.js";
 
 export type ClientMode = "performance" | "admin";
@@ -926,6 +927,14 @@ async function sendHello(ws: WebSocket, info: TrackedClient, path: string): Prom
       } catch {
         initValues = {};
       }
+      // The surface state is kept for whoever connects next (see
+      // recordSurfaceValue): a phone that joins late must not open on a
+      // picture of the surface that nobody else has. The host values win —
+      // they are the live truth of the mapped parameters.
+      for (const [name, value] of surfaceControlValues) {
+        if (Object.hasOwn(initValues, name)) continue;
+        initValues[name] = value;
+      }
     }
   } catch {
     // ignore; hello still carries safe defaults
@@ -1007,12 +1016,18 @@ interface TypedMessageResult {
 }
 
 function handleTypedPhoneMessage(ws: WebSocket, info: TrackedClient, raw: string): TypedMessageResult {
-  let parsed: Record<string, any>;
+  let parsedValue: unknown;
   try {
-    parsed = JSON.parse(raw) as Record<string, any>;
+    parsedValue = JSON.parse(raw);
   } catch (err) {
     return { handled: false, pushClientUpdate: false, error: err };
   }
+  // A JSON document that is not an object carries no message: ignore it the
+  // way invalid JSON is ignored, instead of throwing inside the listener.
+  if (!isPlainObject(parsedValue)) {
+    return { handled: true, pushClientUpdate: false };
+  }
+  const parsed = parsedValue as Record<string, any>;
   const t = parsed["type"];
   if (t === "snapshot") {
     if (!isRoleAuthorized(info.role, "live-write")) {
@@ -1022,8 +1037,8 @@ function handleTypedPhoneMessage(ws: WebSocket, info: TrackedClient, raw: string
     if (typeof snapDisplayName === "string" && snapDisplayName !== info.displayName) {
       info.displayName = sanitizeClientName(snapDisplayName);
     }
-    const snapData = parsed["data"] as Record<string, any> | undefined;
-    if (snapData) {
+    const snapData: unknown = parsed["data"];
+    if (isPlainObject(snapData)) {
       // A keyframe is the snapshot that carries the whole control list. The
       // decision is made on the raw field: an absent list and an empty list
       // are both no keyframe.
