@@ -53,6 +53,15 @@ If the page does not open, use **FIND SETUP**, in the **Network** tab: the panel
 
 ![Network tab of the panel, with the address used in the QR code](img/painel-rede.png)
 
+### In Live, as an app on the home screen {#celular-icone}
+
+The page can open like an app, in landscape and without the browser bar. Install the certificate first, or the app may not open.
+
+1. Connect the phone once.
+2. On iPhone, tap Share and then Add to Home Screen. On Android, open the browser menu and tap Add to Home screen or Install app.
+
+The icon keeps the address of this computer. If the address changes, read the QR code and add the page again.
+
 ### In LUNA {#celular-luna}
 
 1. Open the RC Surface add-on in LUNA.
@@ -124,13 +133,13 @@ Each LFO has a wave, a mode and a timing. In **CFG**, choose **Sine**, **Triangl
 
 The two XY pads, **XY 1** and **XY 2**, stay where you release them or keep moving, depending on the **CFG**: **Static** or **Physics**. In Physics you adjust the speed, the friction and the bounce. Each axis is mapped separately, as X and Y.
 
-The **UTIL** block, in the right corner, is the snapshot shortcut: tap **CAP** and a slot from 1 to 4 to store the current state, and tap only the slot to go back to it. **OFF** turns off pads and LFOs, stops the AUT loops and returns the XY pads to the center. The recorded loops stay saved.
+The block in the right corner is the snapshot shortcut: tap **CAP** and a slot from 1 to 4 to store the current state, and tap only the slot to go back to it. **OFF** turns off pads and LFOs, stops the AUT loops and returns the XY pads to the center. The recorded loops stay saved.
 
 ![PERF tab with pads, XY pads and LFOs](img/perf.png)
 
 ## Mixer {#mix}
 
-The MIX tab has eight knobs, **KNOBS**, and eight faders, **FADERS**.
+The MIX tab has eight knobs, on the left, and eight faders, on the right.
 
 - Drag vertically to set the value.
 - A double tap on the fader restores the starting value: 85%, or 50% on bipolar parameters such as pan. You can change this value in **CFG**.
@@ -178,7 +187,7 @@ The SNP tab stores the state of all the performance controls at one instant and 
 2. Press **CAPTURE**.
 3. Tap an empty slot. The slot now holds the current state.
 
-There are eight slots, from 1 to 8, and the first four are the same as in the **UTIL** block. **Clear Slots** erases all eight right away, with no confirmation and no way back.
+There are eight slots, from 1 to 8, and the first four are the same as in the right corner of PERF. **Clear Slots** erases all eight right away, with no confirmation and no way back.
 
 In **Grid (1-8)**, tapping a slot moves the controls from the current state to its state. **Transition Time** sets how long that takes: in **Free**, from 0.1 s to 5.0 s; in **Sync**, a musical length.
 
@@ -194,7 +203,7 @@ The parameters bound in the DAW follow the morph during the transition.
 
 The SNS tab shows the readings of the device. Each reading can be bound to a DAW parameter with **MAP**.
 
-**MOTION** brings six axes: **GX**, **GY** and **GZ** from the gyroscope, and **AX**, **AY** and **AZ** from the accelerometer. **ORIENTATION** brings three angles: **YAW**, **PITCH** and **ROLL**. The two switches of **LOCAL VIEW** show and hide the panels; they do not cut the sensor transmission.
+The motion reading has six axes: **GX**, **GY** and **GZ** from the gyroscope, and **AX**, **AY** and **AZ** from the accelerometer. The orientation reading has three angles: **YAW**, **PITCH** and **ROLL**. The switches **Motion visible** and **Orientation visible** show and hide the panels; they do not cut the sensor transmission.
 
 If the readings do not move, open the gear of the SNS tab, tap **Enable sensors** and accept the browser prompt.
 

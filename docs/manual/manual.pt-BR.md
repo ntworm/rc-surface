@@ -53,6 +53,15 @@ Se a página não abrir, use **ACHAR CONFIGURAÇÃO**, na aba **Rede**: o painel
 
 ![Aba Rede do painel, com o endereço usado no QR code](img/painel-rede.png)
 
+### No Live, como app na tela inicial {#celular-icone}
+
+A página pode abrir como um app, na horizontal e sem a barra do navegador. Instale o certificado antes, ou o app pode não abrir.
+
+1. Conecte o celular uma vez.
+2. No iPhone, toque em Compartilhar e depois em Adicionar à Tela de Início. No Android, abra o menu do navegador e toque em Adicionar à tela inicial ou em Instalar app.
+
+O ícone guarda o endereço deste computador. Se o endereço mudar, leia o QR code e adicione a página de novo.
+
 ### No LUNA {#celular-luna}
 
 1. Abra o add-on RC Surface no LUNA.
@@ -124,13 +133,13 @@ Cada LFO tem onda, modo e tempo. No **CFG**, escolha **Senoide**, **Triangular**
 
 Os dois pads XY, **XY 1** e **XY 2**, ficam parados onde você solta ou continuam em movimento, conforme o **CFG**: **Estático** ou **Física**. Em Física você ajusta a velocidade, o atrito e o quique. Cada eixo é mapeado separado, como X e Y.
 
-O bloco **UTIL**, no canto direito, é o atalho dos snapshots: toque em **CAP** e num slot de 1 a 4 para guardar o estado atual, e toque só no slot para voltar a ele. **OFF** desliga pads e LFOs, para os loops de AUT e devolve os XY ao centro. Os loops gravados continuam guardados.
+O bloco do canto direito é o atalho dos snapshots: toque em **CAP** e num slot de 1 a 4 para guardar o estado atual, e toque só no slot para voltar a ele. **OFF** desliga pads e LFOs, para os loops de AUT e devolve os XY ao centro. Os loops gravados continuam guardados.
 
 ![Aba PERF com pads, pads XY e LFOs](img/perf.png)
 
 ## Mixer {#mix}
 
-A aba MIX tem oito knobs, **KNOBS**, e oito faders, **FADERS**.
+A aba MIX tem oito knobs, à esquerda, e oito faders, à direita.
 
 - Arraste na vertical para definir o valor.
 - O duplo toque no fader volta ao valor inicial: 85%, ou 50% em parâmetros bipolares, como o pan. Você pode mudar esse valor no **CFG**.
@@ -178,7 +187,7 @@ A aba SNP guarda o estado de todos os controles de performance num instante e de
 2. Aperte **CAPTURAR**.
 3. Toque num slot vazio. O slot passa a guardar o estado atual.
 
-São oito slots, de 1 a 8, e os quatro primeiros são os mesmos do bloco **UTIL**. **Limpar slots** apaga os oito na hora, sem confirmar e sem volta.
+São oito slots, de 1 a 8, e os quatro primeiros são os mesmos do canto direito da PERF. **Limpar slots** apaga os oito na hora, sem confirmar e sem volta.
 
 Em **Grade (1-8)**, tocar num slot leva os controles do estado atual até o dele. O **Tempo de transição** define quanto isso demora: em **Free**, de 0,1 s a 5,0 s; em **Sync**, uma duração musical.
 
@@ -194,7 +203,7 @@ Os parâmetros mapeados na DAW acompanham o morph durante a transição.
 
 A aba SNS mostra as leituras do aparelho. Cada leitura pode ser ligada a um parâmetro da DAW pelo **MAP**.
 
-**MOVIMENTO** traz seis eixos: **GX**, **GY** e **GZ** do giroscópio, e **AX**, **AY** e **AZ** do acelerômetro. **ORIENTAÇÃO** traz três ângulos: **YAW**, **PITCH** e **ROLL**. As duas chaves de **VISÃO LOCAL** mostram e escondem os painéis; elas não cortam a transmissão do sensor.
+A leitura de movimento tem seis eixos: **GX**, **GY** e **GZ** do giroscópio, e **AX**, **AY** e **AZ** do acelerômetro. A leitura de orientação tem três ângulos: **YAW**, **PITCH** e **ROLL**. As chaves **Movimento visível** e **Orientação visível** mostram e escondem os painéis; elas não cortam a transmissão do sensor.
 
 Se as leituras não se mexerem, abra a engrenagem da aba SNS, toque em **Ativar sensores** e aceite o pedido do navegador.
 

@@ -37,7 +37,7 @@
 <p class="m-filter" hidden><label for="m-q">Filter titles</label><input id="m-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"></p>
 <ol class="m-list">
 <li><a href="#instalar"><i>01</i><span>Install</span></a><ol><li><a href="#live">In Live</a></li><li><a href="#luna">In LUNA</a></li></ol></li>
-<li><a href="#celular"><i>02</i><span>Connect the phone</span></a><ol><li><a href="#celular-live">In Live</a></li><li><a href="#celular-luna">In LUNA</a></li></ol></li>
+<li><a href="#celular"><i>02</i><span>Connect the phone</span></a><ol><li><a href="#celular-live">In Live</a></li><li><a href="#celular-icone">In Live, as an app on the home screen</a></li><li><a href="#celular-luna">In LUNA</a></li></ol></li>
 <li><a href="#primeiro"><i>03</i><span>First mapping</span></a></li>
 <li><a href="#tela"><i>04</i><span>The phone screen</span></a></li>
 <li><a href="#perf"><i>05</i><span>Performance</span></a></li>
@@ -85,6 +85,10 @@
 <p>To stop seeing the warning, open the <b>Network</b> tab of the panel, go to <b>Certificate</b> and follow the three steps to install the <b>RC Surface local CA</b> authority on the phone.</p>
 <p>If the page does not open, use <b>FIND SETUP</b>, in the <b>Network</b> tab: the panel shows one QR code per computer address, one at a time. Read each one until the phone connects. The address that worked is kept for that network.</p>
 <figure class="larga"><img src="img/en/painel-rede.png" width="1120" height="1120" loading="lazy" alt="Network tab of the panel, with the address used in the QR code"><figcaption>Network tab of the panel, with the address used in the QR code</figcaption></figure>
+<h3 id="celular-icone">In Live, as an app on the home screen</h3>
+<p>The page can open like an app, in landscape and without the browser bar. Install the certificate first, or the app may not open.</p>
+<ol><li><span>Connect the phone once.</span></li><li><span>On iPhone, tap Share and then Add to Home Screen. On Android, open the browser menu and tap Add to Home screen or Install app.</span></li></ol>
+<p>The icon keeps the address of this computer. If the address changes, read the QR code and add the page again.</p>
 <h3 id="celular-luna">In LUNA</h3>
 <ol><li><span>Open the RC Surface add-on in LUNA.</span></li><li><span>Point the phone camera at the QR code in the add-on window. The phone page opens in the browser.</span></li><li><span>If the camera does not read the code, open on the phone the address that appears in <b>LINK</b>.</span></li><li><span>Hold the phone in landscape. The add-on window shows <b>1 PHONE CONNECTED</b>.</span></li></ol>
 <p>The phone and the computer need to be on the same Wi-Fi, both with internet, because the phone page comes from the RC Surface server.</p>
@@ -96,8 +100,8 @@
 <p>To bind one phone control to a DAW parameter:</p>
 <ol><li><span>In the DAW, pick a parameter you can easily see, such as the volume of a track.</span></li><li><span>On the phone, open the MIX tab and tap <b>MAP</b>, near the BPM. The controls that can be bound get a blue outline.</span></li><li><span>Tap one of them, such as knob 1.</span></li><li><span>Tap <b>Bind</b>.</span></li><li><span>Open <b>Tracks</b>, choose the track and tap its volume, under <b>Mixer</b>. For a plug-in parameter, open the device inside the track. <b>Tempo</b> is under <b>Song / Main / Master</b>.</span></li><li><span>Tap <b>MAP</b> again to leave, then move the control. The DAW parameter follows.</span></li></ol>
 <p>In the MAP editor you also find <b>Refresh</b>, for when the tracks or the devices changed, <b>Unbind Target</b>, which removes the destination from the control, <b>Clear Control</b>, <b>Clear All Mappings</b> and the <b>Presets</b>.</p>
-<figure class="larga"><img src="img/en/map.png" width="1560" height="720" loading="lazy" alt="MIX tab with MAP on: the blue outline marks what can be bound"><figcaption>MIX tab with MAP on: the blue outline marks what can be bound</figcaption></figure>
-<figure class="larga"><img src="img/en/bind.png" width="1560" height="720" loading="lazy" alt="Editor for knob 1, with Bind and Trigger Note"><figcaption>Editor for knob 1, with Bind and Trigger Note</figcaption></figure>
+<figure class="larga"><img src="img/en/map.png" width="1600" height="738" loading="lazy" alt="MIX tab with MAP on: the blue outline marks what can be bound"><figcaption>MIX tab with MAP on: the blue outline marks what can be bound</figcaption></figure>
+<figure class="larga"><img src="img/en/bind.png" width="1600" height="738" loading="lazy" alt="Editor for knob 1, with Bind and Trigger Note"><figcaption>Editor for knob 1, with Bind and Trigger Note</figcaption></figure>
 </section>
 <section class="m-sec" id="tela">
 <h2><i>04</i><span>The phone screen</span></h2>
@@ -113,17 +117,17 @@
 <p>The mode selector sits in the middle of the tab, with four buttons: A, B, C and D. The chosen mode applies to the pads and the LFOs, except the ones with a mode of their own in <b>CFG</b>.</p>
 <ul><li><span>Mode A, momentary: the value starts at zero, rises as you drag up and returns to zero when you release. A note pad fires on touch, and an LFO stays on while you hold it.</span></li><li><span>Mode B, hold: drag and release, and the value stays where you left it. On an LFO, a tap without dragging turns it off. To make the tap reset a pad too, choose <b>Reset to zero</b> in <b>Tap without drag</b>, in <b>CFG</b>.</span></li><li><span>Mode C, toggle: one tap turns it on and another tap turns it off. A vertical drag remodulates the value without turning it off.</span></li><li><span>Mode D, burst: the tap fires a one-shot envelope, with peak at 1. Drag vertically to change the peak between 0.15 and 1.</span></li></ul>
 <p>Each LFO has a wave, a mode and a timing. In <b>CFG</b>, choose <b>Sine</b>, <b>Triangle</b>, <b>Ramp Up</b>, <b>Ramp Dn</b> or <b>Square</b>. Each slot shows the short wave name and the effective mode. Drag horizontally to change the speed and vertically to change the depth.</p>
-<figure class="larga"><img src="img/en/cfg.png" width="1560" height="720" loading="lazy" alt="Settings of one control, opened by the CFG button"><figcaption>Settings of one control, opened by the CFG button</figcaption></figure>
+<figure class="larga"><img src="img/en/cfg.png" width="1600" height="738" loading="lazy" alt="Settings of one control, opened by the CFG button"><figcaption>Settings of one control, opened by the CFG button</figcaption></figure>
 <p>The two XY pads, <b>XY 1</b> and <b>XY 2</b>, stay where you release them or keep moving, depending on the <b>CFG</b>: <b>Static</b> or <b>Physics</b>. In Physics you adjust the speed, the friction and the bounce. Each axis is mapped separately, as X and Y.</p>
-<p>The <b>UTIL</b> block, in the right corner, is the snapshot shortcut: tap <b>CAP</b> and a slot from 1 to 4 to store the current state, and tap only the slot to go back to it. <b>OFF</b> turns off pads and LFOs, stops the AUT loops and returns the XY pads to the center. The recorded loops stay saved.</p>
-<figure class="larga"><img src="img/en/perf.png" width="1560" height="720" loading="lazy" alt="PERF tab with pads, XY pads and LFOs"><figcaption>PERF tab with pads, XY pads and LFOs</figcaption></figure>
+<p>The block in the right corner is the snapshot shortcut: tap <b>CAP</b> and a slot from 1 to 4 to store the current state, and tap only the slot to go back to it. <b>OFF</b> turns off pads and LFOs, stops the AUT loops and returns the XY pads to the center. The recorded loops stay saved.</p>
+<figure class="larga"><img src="img/en/perf.png" width="1600" height="738" loading="lazy" alt="PERF tab with pads, XY pads and LFOs"><figcaption>PERF tab with pads, XY pads and LFOs</figcaption></figure>
 </section>
 <section class="m-sec" id="mix">
 <h2><i>06</i><span>Mixer</span></h2>
-<p>The MIX tab has eight knobs, <b>KNOBS</b>, and eight faders, <b>FADERS</b>.</p>
+<p>The MIX tab has eight knobs, on the left, and eight faders, on the right.</p>
 <ul><li><span>Drag vertically to set the value.</span></li><li><span>A double tap on the fader restores the starting value: 85%, or 50% on bipolar parameters such as pan. You can change this value in <b>CFG</b>.</span></li><li><span>A double tap on the knob returns it to 50%.</span></li><li><span>A fader bound to a bipolar parameter fills from the center, because the middle is its rest position.</span></li></ul>
 <p>In the MIX tab you bind the volume, pan, sends, EQ and macros of the DAW.</p>
-<figure class="larga"><img src="img/en/mix.png" width="1560" height="720" loading="lazy" alt="MIX tab with knobs and faders"><figcaption>MIX tab with knobs and faders</figcaption></figure>
+<figure class="larga"><img src="img/en/mix.png" width="1600" height="738" loading="lazy" alt="MIX tab with knobs and faders"><figcaption>MIX tab with knobs and faders</figcaption></figure>
 </section>
 <section class="m-sec" id="notas">
 <h2><i>07</i><span>Trigger Note</span></h2>
@@ -142,30 +146,30 @@
 <h2><i>08</i><span>Snapshots</span></h2>
 <p>The SNP tab stores the state of all the performance controls at one instant and lets you mix between the snapshots.</p>
 <ol><li><span>Set the controls to the state you want to store.</span></li><li><span>Press <b>CAPTURE</b>.</span></li><li><span>Tap an empty slot. The slot now holds the current state.</span></li></ol>
-<p>There are eight slots, from 1 to 8, and the first four are the same as in the <b>UTIL</b> block. <b>Clear Slots</b> erases all eight right away, with no confirmation and no way back.</p>
+<p>There are eight slots, from 1 to 8, and the first four are the same as in the right corner of PERF. <b>Clear Slots</b> erases all eight right away, with no confirmation and no way back.</p>
 <p>In <b>Grid (1-8)</b>, tapping a slot moves the controls from the current state to its state. <b>Transition Time</b> sets how long that takes: in <b>Free</b>, from 0.1 s to 5.0 s; in <b>Sync</b>, a musical length.</p>
 <p>In <b>Vector XY (1-4)</b>, a pad with four corners shows, one for each snapshot, and you drag the point to blend the four.</p>
 <p>The parameters bound in the DAW follow the morph during the transition.</p>
-<figure class="larga"><img src="img/en/snp.png" width="1560" height="720" loading="lazy" alt="SNP tab with the eight snapshot slots"><figcaption>SNP tab with the eight snapshot slots</figcaption></figure>
+<figure class="larga"><img src="img/en/snp.png" width="1600" height="738" loading="lazy" alt="SNP tab with the eight snapshot slots"><figcaption>SNP tab with the eight snapshot slots</figcaption></figure>
 </section>
 <section class="m-sec" id="sensores">
 <h2><i>09</i><span>Sensors</span></h2>
 <h3 id="sensores-sns">SNS</h3>
 <p>The SNS tab shows the readings of the device. Each reading can be bound to a DAW parameter with <b>MAP</b>.</p>
-<p><b>MOTION</b> brings six axes: <b>GX</b>, <b>GY</b> and <b>GZ</b> from the gyroscope, and <b>AX</b>, <b>AY</b> and <b>AZ</b> from the accelerometer. <b>ORIENTATION</b> brings three angles: <b>YAW</b>, <b>PITCH</b> and <b>ROLL</b>. The two switches of <b>LOCAL VIEW</b> show and hide the panels; they do not cut the sensor transmission.</p>
+<p>The motion reading has six axes: <b>GX</b>, <b>GY</b> and <b>GZ</b> from the gyroscope, and <b>AX</b>, <b>AY</b> and <b>AZ</b> from the accelerometer. The orientation reading has three angles: <b>YAW</b>, <b>PITCH</b> and <b>ROLL</b>. The switches <b>Motion visible</b> and <b>Orientation visible</b> show and hide the panels; they do not cut the sensor transmission.</p>
 <p>If the readings do not move, open the gear of the SNS tab, tap <b>Enable sensors</b> and accept the browser prompt.</p>
-<figure class="larga"><img src="img/en/sns.png" width="1560" height="720" loading="lazy" alt="SNS tab with the motion and orientation readings"><figcaption>SNS tab with the motion and orientation readings</figcaption></figure>
+<figure class="larga"><img src="img/en/sns.png" width="1600" height="738" loading="lazy" alt="SNS tab with the motion and orientation readings"><figcaption>SNS tab with the motion and orientation readings</figcaption></figure>
 <h3 id="sensores-aud">AUD</h3>
 <p>The AUD tab opens the microphone. Turn on <b>Audio input</b>; the selector starts at <b>Browser default</b> and lists the available inputs.</p>
 <p>Twelve readings form four groups: <b>Attacks</b>, with <b>Transient</b>, <b>Kick</b> and <b>Snare</b>; <b>Tone</b>, with <b>Brightness</b>, <b>Centroid</b> and <b>Rolloff 95%</b>; <b>Texture</b>, with <b>Flux</b>, <b>Flatness</b> and <b>Spread</b>; and <b>Bands</b>, with <b>Low</b>, <b>Mid</b> and <b>High</b>.</p>
 <p>The tab opens on <b>Amplitude</b>. Tap a group, in the graph bar, to see its knobs, such as <b>SENS</b>, <b>RELEASE</b>, <b>CURVE</b>, <b>SMOOTH</b> and <b>GAIN</b>.</p>
 <p>To modulate by audio, enter <b>MAP</b>, pick a reading and use <b>Bind</b> on a parameter. Start with a small output range.</p>
-<figure class="larga"><img src="img/en/aud.png" width="1560" height="720" loading="lazy" alt="AUD tab with the graph and the sound readings"><figcaption>AUD tab with the graph and the sound readings</figcaption></figure>
+<figure class="larga"><img src="img/en/aud.png" width="1600" height="738" loading="lazy" alt="AUD tab with the graph and the sound readings"><figcaption>AUD tab with the graph and the sound readings</figcaption></figure>
 <h3 id="sensores-vid">VID</h3>
 <p>The VID tab uses the camera to follow a hand in front of the phone. Turn on <b>CAMERA</b> and accept the browser request.</p>
 <p>To teach a pose, tap <b>CAPTURE POSE</b> and hold your hand still until it saves. Repeat until you have three examples and tap <b>TEST</b> to see the recognition. <b>DELETE LAST</b> removes the newest example, <b>CLR</b> clears them all and <b>+ ADD POSE</b> creates new poses.</p>
 <p>The bottom strip shows the hand position (<b>X</b>, <b>Y</b> and <b>Z</b>), the palm size (<b>PALM</b>) and where it points (<b>FACE</b>). All of them can be mapped.</p>
-<figure class="larga"><img src="img/en/vid.png" width="1560" height="720" loading="lazy" alt="VID tab with the camera and the pose bank"><figcaption>VID tab with the camera and the pose bank</figcaption></figure>
+<figure class="larga"><img src="img/en/vid.png" width="1600" height="738" loading="lazy" alt="VID tab with the camera and the pose bank"><figcaption>VID tab with the camera and the pose bank</figcaption></figure>
 </section>
 <section class="m-sec" id="gravar">
 <h2><i>10</i><span>Recording and transport</span></h2>
@@ -178,11 +182,11 @@
 <p>The REC tab in LUNA is a different screen, with names in English, and it does not need AbletonOSC. The timeline shows the session markers, with <b>START</b> and <b>END</b> at the ends of the section.</p>
 <ol><li><span>Stop the playback in LUNA and open <b>REC</b> on the phone.</span></li><li><span>In <b>UNTIL</b>, choose <b>→ MARKER</b> to record a range, or <b>NO END</b> to record until you stop. For the range, tap <b>START</b> or <b>END</b> and then the marker you want. The <b>+</b> button creates a marker at the current position.</span></li><li><span>Tap <b>ARM</b> on the track that will record. The <b>+</b> next to the tracks creates another one: <b>EMPTY</b>, <b>DUPLICATE</b> or <b>DUPLICATE + TAKES</b>.</span></li><li><span>Set the preparation: <b>PRE-ROLL</b> plays 1, 2 or 4 bars before, or none on <b>OFF</b>, and <b>COUNT-IN</b> counts before the start.</span></li><li><span>With <b>→ MARKER</b>, <b>LOOPS</b> repeats the range: 1, 2, 3 or unlimited.</span></li><li><span>Tap <b>REC</b>. The same button turns into <b>CANCEL</b> during the count and <b>STOP</b> during the recording.</span></li></ol>
 <p><b>REHEARSE</b> plays the section without recording. <b>UNDO</b> undoes the last action that LUNA lets you undo. <b>PRE-ROLL</b>, <b>COUNT-IN</b> and <b>LOOPS</b> only change with the transport stopped.</p>
-<figure class="larga"><img src="img/en/rec.png" width="1560" height="720" loading="lazy" alt="REC tab in LUNA, with the section between START and END"><figcaption>REC tab in LUNA, with the section between START and END</figcaption></figure>
+<figure class="larga"><img src="img/en/rec.png" width="1600" height="738" loading="lazy" alt="REC tab in LUNA, with the section between START and END"><figcaption>REC tab in LUNA, with the section between START and END</figcaption></figure>
 <p>On the <b>TAKES</b> page, the takes appear from the newest to the oldest. Tap one to choose it. To compare two of the same range and tracks, mark <b>A</b> and <b>B</b> and tap <b>COMPARE A/B</b>, with the transport stopped.</p>
 <h3 id="gravar-trn">Transport</h3>
 <p><b>TRN</b> opens <b>PLAY</b>, <b>STOP</b>, the previous and next markers, the <b>CLICK</b> and the <b>LOCATORS</b> list, with the markers and a search.</p>
-<figure class="larga"><img src="img/en/trn.png" width="1560" height="720" loading="lazy" alt="Transport opened by the TRN button"><figcaption>Transport opened by the TRN button</figcaption></figure>
+<figure class="larga"><img src="img/en/trn.png" width="1600" height="738" loading="lazy" alt="Transport opened by the TRN button"><figcaption>Transport opened by the TRN button</figcaption></figure>
 </section>
 <section class="m-sec" id="aut">
 <h2><i>11</i><span>Movement loops</span></h2>
