@@ -426,6 +426,14 @@ export class CueJumpEngine {
     }
     const cue = result.cue;
     if (cue) {
+      // The jump travels by name: a cue whose name another cue also carries
+      // is refused by the jump, so the status must refuse it too.
+      if (listCueTargets(song).filter((other) => other.name === cue.name).length > 1) {
+        status.state = "ambiguous";
+        status.reason = "cue";
+        status.relinkStatus = "ambiguous";
+        return status;
+      }
       status.cueName = cue.name;
       status.cueTime = cue.time;
     }
