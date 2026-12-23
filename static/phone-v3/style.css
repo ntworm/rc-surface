@@ -5418,3 +5418,15 @@ body.automation-mode .xy-pad { cursor:crosshair; }
   .page .media-card { padding: var(--frame-pad); border: 1px solid var(--border); background: var(--bg2); box-shadow: none; }
   .page .media-card-title { font-size: var(--frame-title); font-weight: 700; letter-spacing: 0.08em; line-height: 1; color: var(--text2); }
 }
+
+/* ---- PERF on the frame -----------------------------------------------------
+   The pads, the toggles and the utilities start on one line under their
+   titles: the toggles and the utilities come up 4px to the line of the pads,
+   so no key of the page gets smaller. The wave, the mode and the rate of a
+   toggle are 10px, and the letter of a pad mode 12px. */
+.page-performance .section-head { min-height: 15px; }
+.page-performance .perf-sub-col { gap: 0; }
+.page-performance .toggle .modulator-wave-label,
+.page-performance .toggle .modulator-mode-label,
+.page-performance .toggle .modulator-rate-readout { font-size: var(--frame-small); }
+.page-performance .pad-mode-btn { font-size: 12px; }
