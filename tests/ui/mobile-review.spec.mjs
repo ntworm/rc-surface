@@ -54,7 +54,10 @@ for(const locale of ['en','pt-BR'])test(`Reviewed mobile candidate preserves nat
       expect(geometry.modes.y,'the destinations live under the top bar').toBeGreaterThanOrEqual(geometry.bar.bottom-1);
       expect(geometry.click.y,'the CLICK lives in the top bar').toBeGreaterThanOrEqual(geometry.bar.y);
       expect(geometry.click.bottom,'the CLICK lives in the top bar').toBeLessThanOrEqual(geometry.bar.bottom);
-      expect(geometry.record.width).toBeLessThanOrEqual(100);expect(geometry.record.height).toBe(44);expect(geometry.markerFont).toBeGreaterThanOrEqual(11);
+      // A landscape phone gives REC the two rows of the capture band; a
+      // taller surface keeps the row of 44.
+      const phone=viewport.height<=520;
+      expect(geometry.record.width).toBeLessThanOrEqual(phone?120:100);expect(geometry.record.height).toBe(phone?92:44);expect(geometry.markerFont).toBeGreaterThanOrEqual(11);
       const row=await page.locator('#rec-pre-roll-inline').boundingBox();expect(Math.abs(row.y-geometry.record.y)).toBeLessThan(1);
     }
     await expect(page.locator('#rec-stop')).toBeInViewport();

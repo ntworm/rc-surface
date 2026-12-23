@@ -47,8 +47,11 @@ const CONTENT_MINIMUM = {
   '568x320': [50, 44],
   '667x375': [105, 99],
   '800x360': [90, 84],
-  '851x393': [184, 180],
-  '932x430': [221, 217],
+  // A landscape phone gives REC and STOP the two rows of the capture band
+  // at every width and reads the state in a line of 20: the two widest
+  // phones give 54px of the content to them.
+  '851x393': [130, 126],
+  '932x430': [167, 163],
 };
 
 /** The mock host answers the reads of the page and nothing else. */

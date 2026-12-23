@@ -60,12 +60,17 @@ const CELLS = { record: ['rec-start', 'rec-stop', 'rec-pre-roll-inline', 'rec-pa
 const MODES = ['record', 'arrangement', 'clip', 'record'];
 
 /** The native geometry of the band: one row of 44 on a wide surface and two
- * rows of 44 on a narrow one, in every destination. */
-function expectBandGeometry(boxes, wide, label) {
+ * rows of 44 on a narrow one, in every destination. A landscape phone has
+ * the two rows at every width: REC and STOP take both of them, 120 wide. */
+function expectBandGeometry(boxes, wide, label, phone = false) {
   for (const [index, mode] of MODES.entries()) {
     expect(boxes[index]['rec-capture-band'].height, label + ' ' + mode + ' band').toBeCloseTo(wide ? 44 : 92, 1);
     for (const id of NATIVE[mode]) expect(boxes[index][id].height, label + ' ' + mode + ' ' + id).toBeGreaterThanOrEqual(44);
     if (wide) for (const id of CELLS[mode]) expect(boxes[index][id].width, label + ' ' + mode + ' ' + id).toBeCloseTo(88, 1);
+    if (phone) for (const id of ['rec-start', 'rec-stop']) {
+      expect(boxes[index][id].width, label + ' ' + mode + ' ' + id).toBeCloseTo(120, 1);
+      expect(boxes[index][id].height, label + ' ' + mode + ' ' + id).toBeCloseTo(92, 1);
+    }
   }
 }
 
@@ -300,11 +305,15 @@ test('REC the capture controls stay fixed, reachable and large enough', async ({
     expect(box.right).toBeLessThanOrEqual(boxes.viewport.width);
   }
 
-  // The four capture controls share one height, and REC and STOP share one
-  // width: the transport is the same in every destination.
+  // REC and STOP are the two keys of the page: one box, the two rows of
+  // the band. The two settings of the capture share the first row.
   const capture = ['rec-start', 'rec-stop', 'rec-pre-roll-inline', 'rec-passages'].map(id => boxes[id]);
-  for (const box of capture) expect(box.height).toBeCloseTo(capture[0].height, 1);
+  expect(capture[1].height).toBeCloseTo(capture[0].height, 1);
   expect(capture[1].width).toBeCloseTo(capture[0].width, 1);
+  expect(capture[0].height).toBeCloseTo(92, 1);
+  expect(capture[3].height).toBeCloseTo(capture[2].height, 1);
+  expect(capture[3].width).toBeCloseTo(capture[2].width, 1);
+  expect(capture[2].top).toBeCloseTo(capture[0].top, 1);
 });
 
 test('REC the three destinations share one geometry', async ({ page }) => {
@@ -328,7 +337,7 @@ test('REC the three destinations share one geometry', async ({ page }) => {
       }
       // The native geometry of the band: one row of 44 on a wide surface and
       // two rows of 44 on a narrow one, in every destination.
-      expectBandGeometry(boxes, viewport.width >= 851, label);
+      expectBandGeometry(boxes, viewport.width >= 851 && viewport.height > 520, label, viewport.height <= 520);
       expect(commands.filter(command => WRITE_COMMANDS.includes(command.cmd)), 'a local destination never writes').toEqual([]);
       await surface.close();
     }

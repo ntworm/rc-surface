@@ -95,14 +95,16 @@ for (const viewport of VIEWPORTS) {
         await expect(page.locator('#page-recording')).toHaveAttribute('data-rec-mode', mode);
         await page.waitForTimeout(150);
         const band = await bandGeometry(page);
-        // The band is the ruler of the capture and the footer of 12: the
-        // ruler is taller than a finger row and a short surface keeps a
-        // shorter one.
+        // The band is the ruler of the capture and the line of the state:
+        // the ruler is taller than a finger row and a short surface keeps a
+        // shorter one. A landscape phone reads the state from far away: its
+        // line is 20 high, 12 on a taller surface.
         const ruler = viewport.height <= 400 ? 56 : 64;
-        expect(band.bandHeight, label + ' ' + mode + ' band').toBeCloseTo(ruler + 12, 0);
+        const footer = viewport.height <= 520 ? 20 : 12;
+        expect(band.bandHeight, label + ' ' + mode + ' band').toBeCloseTo(ruler + footer, 0);
         expect(band.controlsWidth, label + ' ' + mode + ' control column').toBeCloseTo(244, 0);
         expect(band.controlsHeight, label + ' ' + mode + ' control column').toBeGreaterThanOrEqual(44);
-        expect(band.footerHeight, label + ' ' + mode + ' footer').toBeCloseTo(12, 0);
+        expect(band.footerHeight, label + ' ' + mode + ' footer').toBeCloseTo(footer, 0);
         expect(band.editorLeft, label + ' ' + mode + ' the ruler starts after the controls')
           .toBeGreaterThan(band.bandLeft + 244);
         // One context per destination: the ruler of the Record and of the

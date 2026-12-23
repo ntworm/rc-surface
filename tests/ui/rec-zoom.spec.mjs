@@ -70,11 +70,15 @@ for (const locale of ['en', 'pt-BR']) {
         const slotBox = label.getBoundingClientRect();
         const captionBox = caption.getBoundingClientRect();
         const inputBox = el.getBoundingClientRect();
-        return { slotWidth: slotBox.width, slotLeft: slotBox.left, slotRight: slotBox.right,
+        return { slotWidth: slotBox.width, startWidth: document.querySelector('#rec-start-marker').closest('label').getBoundingClientRect().width,
+          slotLeft: slotBox.left, slotRight: slotBox.right,
           captionRight: captionBox.right, inputLeft: inputBox.left, inputRight: inputBox.right,
           inputWidth: inputBox.width, inputHeight: inputBox.height };
       });
-      expect(slot.slotWidth, 'the ZOOM keeps its own context cell').toBeCloseTo(112, 0);
+      // A landscape phone shares the second row of the band in three equal
+      // cells: START, END and ZOOM. A taller surface keeps the cell of 112.
+      if (viewport.height <= 520) expect(slot.slotWidth, 'the ZOOM keeps its own context cell').toBeCloseTo(slot.startWidth, 0);
+      else expect(slot.slotWidth, 'the ZOOM keeps its own context cell').toBeCloseTo(112, 0);
       expect(slot.inputWidth, 'the range keeps a real touch width').toBeGreaterThanOrEqual(44);
       expect(slot.inputHeight, 'the range keeps a full touch height').toBeGreaterThanOrEqual(44);
       expect(slot.inputLeft, 'the range sits after the caption of its slot').toBeGreaterThanOrEqual(slot.captionRight - 1);

@@ -1283,7 +1283,9 @@
       if(Number.isFinite(time)) {
         el('cursor').style.left=percent(time)+'%';
         const label=positionLabel(time,state?.meter);if(el('position').textContent!==label) el('position').textContent=label;
-      }
+        // The key that stops the take carries the position of the take.
+        if(el('stop').dataset.readout!==label)el('stop').dataset.readout=label;
+      } else if(el('stop').dataset.readout)delete el('stop').dataset.readout;
     }
     function render(view) {
       const state=view.state, transport=state?.transport;
@@ -1306,6 +1308,16 @@
       const locked=rangeLocked(view);
       const editable=view.writable && !locked && stopped;
       applyModeChrome(view);
+      // The page says that a take is running: the capture band gives the
+      // room of REC to STOP and the status reads from across the room.
+      const taking=String(Boolean(known&&transport.recordMode.value===true)||state?.capture?.phase==='recording'||Boolean(state?.session?.owned?.some(item=>item.state==='recording')));
+      if(page.dataset.recLive!==taking)page.dataset.recLive=taking;
+      // A page that lost Live says so in the line of the state.
+      const link=known?'on':'off';
+      if(page.dataset.recLink!==link)page.dataset.recLink=link;
+      const passOf=destination!=='clip'&&state?.capture?.phase==='recording'?state.capture.pass+'/'+(state.capture.total??'∞'):'';
+      if((el('stop').dataset.pass||'')!==passOf){if(passOf)el('stop').dataset.pass=passOf;else delete el('stop').dataset.pass;}
+      if(destination==='clip'&&el('stop').dataset.readout)delete el('stop').dataset.readout;
       // The take focus is a local view of the Arrangement: leaving it
       // retires the focus before the chrome of the editor is applied.
       if(destination!=='arrangement'&&focus?.isOpen?.())focus.close();
