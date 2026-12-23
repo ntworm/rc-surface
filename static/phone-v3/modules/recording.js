@@ -1004,6 +1004,13 @@
       if (!Number.isFinite(time) || !meter?.numerator || !meter?.denominator) return '?';
       const pos=beatsToPosition(time,meter);return pos.bar+'.'+pos.beat;
     };
+    // The start of the beat a time is in, rounded as beatsToPosition rounds:
+    // a hair before a beat is already that beat.
+    const wholeBeat = (time,meter) => {
+      meter=meter?.numerator&&meter?.denominator?meter:displayMeter;
+      if (!Number.isFinite(time) || !meter?.denominator) return time;
+      return Math.floor(Math.round(time*meter.denominator/4*1000)/1000)*4/meter.denominator;
+    };
     const percent = time => Math.max(0,Math.min(100,(time-bounds.start)/(bounds.end-bounds.start)*100));
     function drawGrid() {
       const grid=el('grid'),track=el('timeline-track');if(!grid||!track)return;
@@ -1282,7 +1289,10 @@
       el('cursor').hidden=!Number.isFinite(time);
       if(Number.isFinite(time)) {
         el('cursor').style.left=percent(time)+'%';
-        const label=positionLabel(time,state?.meter);if(el('position').textContent!==label) el('position').textContent=label;
+        // A running position is read by the beat: the fraction of the beat
+        // would change the text, and lay the page out, on every frame. A
+        // stopped position keeps its fraction, because a range starts there.
+        const label=positionLabel(playing?wholeBeat(time,state?.meter):time,state?.meter);if(el('position').textContent!==label) el('position').textContent=label;
         // The key that stops the take carries the position of the take.
         if(el('stop').dataset.readout!==label)el('stop').dataset.readout=label;
       } else if(el('stop').dataset.readout)delete el('stop').dataset.readout;

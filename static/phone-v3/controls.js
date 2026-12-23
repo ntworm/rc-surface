@@ -65,6 +65,17 @@
     };
     target.addEventListener('pointerdown', down);
     target.addEventListener('pointermove', move);
+    // Chrome holds pointermove until the next frame of the screen. Where the
+    // browser has pointerrawupdate, a continuous control that asks for it
+    // (raw: true) hears the finger as soon as the screen reports it, and
+    // sends the value then: its move(e, true) must not touch the page, which
+    // is still painted by the pointermove that follows, once a frame.
+    if (handlers.raw === true && typeof window !== 'undefined' && 'onpointerrawupdate' in window) {
+      target.addEventListener('pointerrawupdate', (e) => {
+        if (e.pointerId !== getActivePointerId()) return;
+        handlers.move(e, true);
+      });
+    }
     target.addEventListener('pointerup', finish);
     const cancel = e => finish(e, true);
     target.addEventListener('pointercancel', cancel);
@@ -1056,23 +1067,34 @@
       if (dot) { dot.style.left = `${state.x * 100}%`; dot.style.top = `${state.y * 100}%`; }
       if (readout) readout.textContent = `${state.x.toFixed(2)} / ${state.y.toFixed(2)}`;
     }
-    function emit() {
+    // A raw move sends the position and leaves the page for the pointermove
+    // of the same finger position, which paints it once a frame.
+    let unpainted = null, gestureRect = null;
+    function paint() { unpainted = null; render();drawTrail(performance.now(),true); }
+    function emit(raw = false) {
       window.currentControlStates[name+'.x'] = state.x;
       window.currentControlStates[name+'.y'] = state.y;
-      render();drawTrail(performance.now(),true);
+      if (!raw) paint();
       window.onControl?.({ name, x: state.x, y: state.y });
     }
-    function move(t) {
-      const rect = el.getBoundingClientRect();
+    function move(t, raw = false) {
+      const at = `${t.clientX},${t.clientY}`;
+      if (!raw && unpainted === at) { paint(); return; }
+      // The box is measured with the frame; a raw move reads the last measure.
+      const rect = raw && gestureRect ? gestureRect : el.getBoundingClientRect();
       if (!rect.width || !rect.height) return;
+      gestureRect = rect;
       engine.move(state, (t.clientX - rect.left) / rect.width, (t.clientY - rect.top) / rect.height, performance.now());
-      emit();
+      if (raw) unpainted = at;
+      emit(raw);
     }
     bindPointerGesture(el, () => activeId, {
-      start(t) { automation?.manual(name,true); activeId = t.pointerId; trail.length=0; state.dragging = true; move(t); engine.stop(state); },
+      raw: true,
+      start(t) { automation?.manual(name,true); activeId = t.pointerId; trail.length=0; state.dragging = true; gestureRect = null; move(t); engine.stop(state); },
       move,
       end(pointerId) {
         if (pointerId !== activeId) return;
+        if (unpainted) paint();
         activeId = null; engine.release(state,performance.now());
         if (xySettings(name).behavior !== 'physics' || automation?.playing(name)) engine.stop(state);
         automation?.manual(name,false);
@@ -1135,7 +1157,10 @@
       const v = window.RcControlConfig.get(name, 'knobRange', null);
       return (v !== null && v !== undefined) ? v : rangePx;
     }
+    // A raw move changes the value and leaves the dial for the next frame.
+    let unpainted = false;
     const update = () => {
+      unpainted = false;
       dial.style.transform = `rotate(${(value - 0.5) * 270}deg)`;
       el.style.setProperty('--knob-sweep', `${value * 270}deg`);
       el.setAttribute('aria-valuenow', String(value));
@@ -1146,25 +1171,30 @@
       startY = t.clientY;
       startVal = value;
     }
-    function move(t) {
+    function move(t, raw = false) {
       const dy = startY - t.clientY;
-      value = clamp(startVal + dy / perInstanceKnobRangePx(), 0, 1);
-      update();
+      const next = clamp(startVal + dy / perInstanceKnobRangePx(), 0, 1);
+      // The pointermove of a position a raw move already sent only paints.
+      if (!raw && unpainted && next === value) { update(); return; }
+      value = next;
+      if (raw) unpainted = true; else update();
       window.onControl && window.onControl({ name, value });
     }
     function end(pointerId) {
       if (activeId === null || pointerId !== activeId) return;
       activeId = null;
+      if (unpainted) update();
     }
     const taps = makeDoubleTap();
     bindPointerGesture(el, () => activeId, {
+      raw: true,
       start(e) {
         taps.down(e);
         start(e);
       },
-      move(e) {
+      move(e, raw) {
         const before = value;
-        move(e);
+        move(e, raw);
         taps.move(e, value !== before);
       },
       end(pointerId, cancelled) {
@@ -1216,7 +1246,10 @@
     // (e.g. unit tests without getBoundingClientRect) or the track element
     // is missing. Clamped to >=24 to keep the gesture usable on tiny tracks.
     let rangePx = 150;
+    // A raw move changes the value and leaves the thumb for the next frame.
+    let unpainted = false;
     const update = () => {
+      unpainted = false;
       thumb.style.top = `${(1 - value) * 100}%`;
       el.setAttribute('aria-valuenow', String(value));
       if (fill) {
@@ -1249,29 +1282,30 @@
         }
       }
     }
-    function move(t) {
+    function move(t, raw = false) {
       const dy = startY - t.clientY;
-      const raw = startVal + dy / rangePx;
-      const clamped = clamp(raw, 0, 1);
+      const clamped = clamp(startVal + dy / rangePx, 0, 1);
       if (clamped !== value) {
         value = clamped;
-        update();
+        if (raw) unpainted = true; else update();
         window.onControl && window.onControl({ name, value });
-      }
+      } else if (!raw && unpainted) update();
     }
     function end(pointerId) {
       if (activeId === null || pointerId !== activeId) return;
       activeId = null;
+      if (unpainted) update();
     }
     const taps = makeDoubleTap();
     bindPointerGesture(el, () => activeId, {
+      raw: true,
       start(e) {
         taps.down(e);
         start(e);
       },
-      move(e) {
+      move(e, raw) {
         const before = value;
-        move(e);
+        move(e, raw);
         taps.move(e, value !== before);
       },
       end(pointerId, cancelled) {

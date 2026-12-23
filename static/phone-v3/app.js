@@ -182,23 +182,33 @@
 
   // Status pills follow the tracker on every tick, not only on snapshot
   // renders: a page with no WS hello still shows honest sensor state.
+  // The pills are asked for on every frame and every sensor event; the page
+  // is written only when a status changed, so an idle SNS page lays out
+  // nothing.
+  const sensorPillShown = new WeakMap();
+  const PILL_NOT_OFF = new Set(['ready', 'waiting', 'no-readings']);
+  const PILL_WARN = new Set(['lost', 'no-readings', 'denied', 'error']);
+  function renderSensorStatusPill(pill, st, fallback) {
+    if (!pill) return;
+    const text = st || fallback || '-';
+    const shown = `${st}|${text}`;
+    if (sensorPillShown.get(pill) === shown && pill.textContent === text) return;
+    sensorPillShown.set(pill, shown);
+    pill.textContent = text;
+    pill.classList.toggle('ok', st === 'ready');
+    pill.classList.toggle('off', Boolean(st) && !PILL_NOT_OFF.has(st));
+    pill.classList.toggle('warn', PILL_WARN.has(st));
+  }
+  let sensorPills = null;
   function renderSensorStatusPills() {
-    const motionStatus = document.querySelector('[data-sensor-status="motion"]');
-    if (motionStatus) {
-      const st = motionTracker?.getState().status;
-      motionStatus.textContent = st || state.sensors.motion || '-';
-      motionStatus.classList.toggle('ok', st === 'ready');
-      motionStatus.classList.toggle('off', !!st && st !== 'ready' && st !== 'waiting' && st !== 'no-readings');
-      motionStatus.classList.toggle('warn', st === 'lost' || st === 'no-readings' || st === 'denied' || st === 'error');
+    if (!sensorPills || !sensorPills.motion?.isConnected || !sensorPills.orientation?.isConnected) {
+      sensorPills = {
+        motion: document.querySelector('[data-sensor-status="motion"]'),
+        orientation: document.querySelector('[data-sensor-status="orientation"]'),
+      };
     }
-    const orientStatus = document.querySelector('[data-sensor-status="orientation"]');
-    if (orientStatus) {
-      const st = orientationTracker?.getState().status;
-      orientStatus.textContent = st || state.sensors.orientation || '-';
-      orientStatus.classList.toggle('ok', st === 'ready');
-      orientStatus.classList.toggle('off', !!st && st !== 'ready' && st !== 'waiting' && st !== 'no-readings');
-      orientStatus.classList.toggle('warn', st === 'lost' || st === 'no-readings' || st === 'denied' || st === 'error');
-    }
+    renderSensorStatusPill(sensorPills.motion, motionTracker?.getState().status, state.sensors.motion);
+    renderSensorStatusPill(sensorPills.orientation, orientationTracker?.getState().status, state.sensors.orientation);
   }
 
   function syncSensorTrackers() {
@@ -937,6 +947,9 @@
   // The socket and the moment of the last keyframe: the snapshot that carried
   // the whole control list.
   let lastKeyframeSocket = null;
+  // What the last snapshot between keyframes said, and to which socket.
+  let lastSnapshotSocket = null;
+  let lastSnapshotSaid = null;
   let lastKeyframeAt = 0;
 
   /**
@@ -1048,7 +1061,6 @@
           type: 'snapshot',
           client_id: _clientId,
           display_name: localStorage.getItem('ableton-rc:display_name') || undefined,
-          ts: Date.now(),
           data: {
             controlsRealtime: controlStream?.isActive() === true,
             ...(withControls ? { controls: state.controls } : {}),
@@ -1059,7 +1071,17 @@
             network: state.sensors.network,
           },
         };
-        _ws.send(JSON.stringify(msg));
+        // The snapshot is what the computer shows of this phone, never what
+        // moves Live. Between two keyframes one that says exactly what the
+        // last one said is not sent again: a phone nobody is touching sends
+        // its keyframe once a second instead of thirty snapshots.
+        const said = JSON.stringify(msg);
+        if (withControls || _ws !== lastSnapshotSocket || said !== lastSnapshotSaid) {
+          lastSnapshotSocket = _ws;
+          lastSnapshotSaid = withControls ? null : said;
+          msg.ts = Date.now();
+          _ws.send(JSON.stringify(msg));
+        }
         renderSensorReadout();
       }
     }, TICK_MS);
@@ -1093,11 +1115,30 @@
     // Heartbeat ping is now handled by modules/session.js
   }
 
+  // The elements of each reading are looked up once, and a reading that did
+  // not change since the last render is not written again.
+  const sensorVisualNodes = new Map();
+  const sensorVisualShown = new Map();
+  function sensorVisualFor(key) {
+    let nodes = sensorVisualNodes.get(key);
+    if (!nodes || nodes.all.some((node) => node.isConnected === false)) {
+      const bars = [...document.querySelectorAll(`[data-sensor-bar="${key}"]`)];
+      const orbits = [...document.querySelectorAll(`[data-sensor-orbit="${key}"]`)];
+      nodes = { bars, orbits, all: [...bars, ...orbits] };
+      sensorVisualNodes.set(key, nodes);
+      sensorVisualShown.delete(key);
+    }
+    return nodes;
+  }
   function setSensorVisual(key, value) {
     const finite = typeof value === 'number' && Number.isFinite(value);
     const motionRange = key && key.startsWith('aig.') ? 20 : 1;
+    const nodes = sensorVisualFor(key);
+    const shown = finite ? value : null;
+    if (sensorVisualShown.has(key) && sensorVisualShown.get(key) === shown) return;
+    sensorVisualShown.set(key, shown);
 
-    document.querySelectorAll(`[data-sensor-bar="${key}"]`).forEach((bar) => {
+    nodes.bars.forEach((bar) => {
       const card = bar.closest('.sensor-axis-card');
       if (!finite) {
         bar.style.setProperty('--sensor-level', '0');
@@ -1111,7 +1152,7 @@
       if (card) card.classList.toggle('active', level > 0.02);
     });
 
-    document.querySelectorAll(`[data-sensor-orbit="${key}"]`).forEach((orbit) => {
+    nodes.orbits.forEach((orbit) => {
       const card = orbit.closest('.sensor-axis-card');
       if (!finite) {
         orbit.style.setProperty('--sensor-angle', '0deg');
@@ -1128,14 +1169,20 @@
   }
 
   // ---- Sensor readout on Sensors page ----
+  const sensorValueNodes = new Map();
   function renderSensorReadout() {
     const m = state.sensors.motion_reading;
     const o = state.sensors.orientation_reading;
 
     function setVal(sel, v, decimals = 2) {
-      const el = document.querySelector(sel);
-      if (!el) return;
-      el.textContent = (v === null || v === undefined || Number.isNaN(v)) ? '-' : v.toFixed(decimals);
+      let el = sensorValueNodes.get(sel);
+      if (!el || el.isConnected === false) {
+        el = document.querySelector(sel);
+        if (!el) return;
+        sensorValueNodes.set(sel, el);
+      }
+      const text = (v == null || Number.isNaN(v)) ? '-' : v.toFixed(decimals);
+      if (el.textContent !== text) el.textContent = text;
       const key = el.dataset && el.dataset.sensorVal;
       if (key) setSensorVisual(key, v);
     }
