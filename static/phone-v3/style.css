@@ -5430,3 +5430,13 @@ body.automation-mode .xy-pad { cursor:crosshair; }
 .page-performance .toggle .modulator-mode-label,
 .page-performance .toggle .modulator-rate-readout { font-size: var(--frame-small); }
 .page-performance .pad-mode-btn { font-size: 12px; }
+
+/* ---- MIX on the frame ------------------------------------------------------
+   The two grids start on the edge of their title, and the room that their
+   inner pad took goes to the knobs and the faders. The number of a knob and
+   of a fader is the label that is read while playing, so it is 13px. */
+.page-mixer .mixer-layout-container { gap: var(--frame-gap); }
+.page-mixer .mixer-section { gap: 6px; }
+.page-mixer .grid-knobs, .page-mixer .row-faders { padding: 0; }
+.page-mixer .knob .num, .page-mixer .fader .num { font-size: 13px; line-height: 1; margin-top: 6px; }
+.page-mixer .knob .sub-label, .page-mixer .fader .sub-label { font-size: var(--frame-small); line-height: 1.2; margin-top: 2px; }
