@@ -5589,3 +5589,34 @@ body.automation-mode .xy-pad { cursor:crosshair; }
 .page-audio .audio-detectors-title { min-height: 0; padding: 0; }
 .page-audio .audio-detectors:not(:has(#lbl-audio-path:not(:empty))) { grid-template-rows: 0 minmax(0, 1fr); gap: 0; }
 .page-video .vision-camera-stage > header { display: none; }
+
+/* ---- No frame around the controls -------------------------------------------
+   The room between the top bar and the controls, around the page and around
+   every panel went back to the controls: the page keeps 3px (or the safe
+   area of the phone, when it is larger), panels stand 4px apart and lose
+   their outline and their inner pad, now that they carry no title. The keys
+   keep the gaps they had between them, so two neighbours are not easier to
+   hit together. Stage mode keeps its own page pad. */
+:root { --frame-pad: 0px; --frame-gap: 4px; }
+.page:not(.page-recording) {
+  padding: 3px max(3px, env(safe-area-inset-right)) max(3px, env(safe-area-inset-bottom)) max(3px, env(safe-area-inset-left));
+  gap: var(--frame-gap);
+}
+.page-performance { gap: var(--frame-gap); }
+.page-performance .grid-right-perf { gap: var(--frame-gap); }
+.page .mixer-section,
+.page .snapshots-section,
+.page .sensor-panel { border: 0; background: none; }
+.page-snapshots .snapshots-container { gap: var(--frame-gap); }
+.page-sensors .sensor-panel-controls { padding-top: 0; }
+@media (max-width: 999px), (max-height: 649px) {
+  .page .media-card { border: 0; background: none; }
+  /* 1px stays: a row of the detector list may end half a pixel past its bank. */
+  .page-audio .media-card-audio { padding: 1px; column-gap: var(--frame-gap); }
+  .page-video .vision-workspace { gap: var(--frame-gap); }
+  .page-video .vision-right-column { gap: var(--frame-gap); padding: 0; }
+  .page-video .vision-camera-stage { border-color: var(--border); }
+}
+/* The two switches of SNS share the whole height of their column. */
+.page-sensors .sensor-toggle-list { flex: 1 1 auto; min-height: 0; }
+.page-sensors .sensor-toggle-row { flex: 1 1 44px; }
