@@ -1,4 +1,4 @@
-# FAQ — RC Surface for LUNA 1.0.0
+# FAQ — RC Surface for LUNA 1.0.1
 
 ## How much does it cost?
 
