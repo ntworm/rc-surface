@@ -1200,7 +1200,10 @@ export class RecordingCoordinator extends EventEmitter {
   private async restoreCapture(operation:Operation){
     const owner=this.capture;if(!owner?.ownedPunchOut)return;
     this.check(operation);if(this.getSong()!==owner.song||owner.generation!==this.cueGeneration)fail('IDENTITY');
-    await this.read(operation);this.check(operation);this.stopped();this.identities(owner.tracks);
+    // Punch Out belongs to the Set, not to the recorded tracks: a track that
+    // was deleted or renamed during the take must not keep it switched on, nor
+    // keep this recorder refusing every later REC with STOP_REQUIRED.
+    await this.read(operation);this.check(operation);this.stopped();
     if(this.value('punchOut')===owner.expectedPunchOut){
       owner.expectedPunchOut=owner.originalPunchOut;
       this.osc.send(REC_CAPTURE.setPunchOut,[{type:'integer',value:owner.originalPunchOut?1:0}]);
@@ -1208,17 +1211,20 @@ export class RecordingCoordinator extends EventEmitter {
     }
     owner.ownedPunchOut=false;
   }
-  private ownPreRoll(owner: PreRoll, operation = owner.operation): void {
+  /** `tracks` is false only while STOP gives back what belongs to the Set
+   * (click, loop start): that must not depend on the recorded tracks still
+   * being there under the same name. */
+  private ownPreRoll(owner: PreRoll, operation = owner.operation, tracks = true): void {
     this.check(operation);
     if (this.preRoll !== owner || this.currentSong() !== owner.song) fail('IDENTITY');
-    this.identities(owner.tracks);
+    if (tracks) this.identities(owner.tracks);
   }
-  private async setPreRollProperty(owner: PreRoll, address: string, value: number, key: 'punchIn' | 'loopStart', operation = owner.operation): Promise<void> {
-    this.ownPreRoll(owner, operation); this.stopped();
+  private async setPreRollProperty(owner: PreRoll, address: string, value: number, key: 'punchIn' | 'loopStart', operation = owner.operation, tracks = true): Promise<void> {
+    this.ownPreRoll(owner, operation, tracks); this.stopped();
     this.osc.send(address, [{type:key === 'punchIn' ? 'integer' : 'float', value}]);
     await this.read(operation, {key, value:key === 'punchIn' ? value === 1 : value,
       getter:key === 'punchIn' ? REC_PREFLIGHT.punchIn : REC_LOOP.getStart, deadline:Date.now()+RECORDING_CONFIRM_MS, code:'PRE_ROLL_STATE'});
-    this.ownPreRoll(owner, operation);
+    this.ownPreRoll(owner, operation, tracks);
   }
   private cueContext(owner: PreRoll, context = owner.cleanupContext ?? owner.operation.context): void {
     this.requireContext(context);
@@ -1373,15 +1379,15 @@ export class RecordingCoordinator extends EventEmitter {
   private async restorePreRoll(owner: PreRoll, operation: Operation): Promise<void> {
     await this.clearPreRollCue(owner,operation.context);
     this.check(operation);if(this.preRoll!==owner||this.getSong()!==owner.song)fail('IDENTITY');
-    await this.read(operation); this.ownPreRoll(owner, operation); this.stopped();
+    await this.read(operation); this.ownPreRoll(owner, operation, false); this.stopped();
     let failure: unknown;
     const attempt = async (restore: () => Promise<void>) => {try {await restore();} catch (error) {failure ??= error;}};
     if (owner.clickOwned && this.osc.recording.snapshot().metronome.value === true) await attempt(async () => {
-      this.ownPreRoll(owner, operation); await this.osc.recording.setMetronome(owner.originalClick); owner.clickOwned = false;
+      this.ownPreRoll(owner, operation, false); await this.osc.recording.setMetronome(owner.originalClick); owner.clickOwned = false;
     });
     if (owner.loopStartOwned && this.value('loop') === false && Math.abs(Number(this.value('loopStart'))-owner.range.start.time) < .001) await attempt(async () => {
       owner.loopStartOwned = false;
-      await this.setPreRollProperty(owner, REC_LOOP.setStart, owner.originalLoopStart, 'loopStart', operation);
+      await this.setPreRollProperty(owner, REC_LOOP.setStart, owner.originalLoopStart, 'loopStart', operation, false);
     });
     if (failure) throw failure;
   }

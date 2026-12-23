@@ -2131,3 +2131,38 @@ test('REC refuses a cue that Live put somewhere else',async t=>{
   await assert.rejects(f.coordinator.record([recordingTrack],{start:{source:'cursor',time:5.344},end:null,loop:false},f.context,0,null),/PRE_ROLL_LOCATOR/);
   assert.equal(f.values.record,false);assert.deepEqual(f.song.cuePoints,[]);
 });
+
+for (const [what,change] of [
+  ['deleted',f=>{f.song.tracks.splice(0,1);}],
+  ['renamed',f=>{f.song.tracks[0].name='Guitar take 2';}],
+  ['moved',f=>{f.song.tracks.reverse();}],
+]) test(`REC a recorded track ${what} during the take: STOP gives the Set back and the next REC records`,async t=>{
+  const f=captureFixture(t);
+  await f.coordinator.record([recordingTrack],f.range,f.context,0,1);
+  assert.equal(f.values.record,true);assert.equal(f.values.punchOut,true);
+  change(f);
+  await f.coordinator.stop(f.context);
+  assert.equal(f.values.record,false);assert.equal(f.values.playing,false);
+  assert.equal(f.values.punchOut,false,'Punch Out of the Set is back');
+  assert.equal(f.coordinator.snapshot().preRoll,null);
+  const index=f.song.tracks.findIndex(track=>track.handle.id==='22');
+  for(const track of f.song.tracks)track.arm=track.handle.id==='22';
+  await f.coordinator.record([{index,id:'22',name:'Bass'}],f.range,f.context,0,1);
+  assert.equal(f.values.record,true,'the next REC records');
+  await f.coordinator.stop(f.context);
+  assert.equal(f.values.punchOut,false);
+});
+
+for (const [what,change] of [
+  ['deleted',f=>{f.song.tracks.splice(0,1);}],
+  ['renamed',f=>{f.song.tracks[0].name='Guitar take 2';}],
+]) test(`REC pre-roll with the recorded track ${what}: STOP gives back the click, the loop start and Punch In`,async t=>{
+  const f=preRollFixture(t);
+  await f.coordinator.record(recordingTrack,f.range,f.context,1);
+  assert.equal(f.values.click,true);assert.equal(f.values.loopStart,32);assert.equal(f.values.punchIn,true);
+  change(f);
+  await f.coordinator.stop(f.context);
+  assert.equal(f.values.record,false);assert.equal(f.values.playing,false);
+  assert.equal(f.values.click,false);assert.equal(f.values.loopStart,4);assert.equal(f.values.punchIn,false);
+  assert.equal(f.coordinator.snapshot().preRoll,null);
+});
