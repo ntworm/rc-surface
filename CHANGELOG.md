@@ -20,6 +20,11 @@
 - Turning the microphone on is no longer read as a hit. A refused microphone leaves AUD off, and a camera that never answers says so.
 - When Live refuses to remove a mapping, the phone keeps showing it.
 - The Network tab names a phone hotspot and can install the firewall rule.
+- Clear All and Load Preset stop a running modulator before clearing, so its parameter no longer keeps moving.
+- A phone that connects later opens on the positions the other phones already show.
+- A note waiting for its bar is timed again when the tempo slows down. The status of a Jump to Cue pad refuses a locator with a repeated name, as the jump does.
+- A phone at rest sends a quarter of the data and uses about a third of the processor. On Android a finger reaches Live a frame sooner.
+- While Live plays, the position on the REC page shows bar and beat.
 - Preserve 2.1 mappings, presets and projects; the companion Max devices are unchanged. Physical Mac/Live recording acceptance remains pending.
 
 ## 2.1.1 — 2026-11-20
