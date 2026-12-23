@@ -5396,3 +5396,25 @@ body.automation-mode .xy-pad { cursor:crosshair; }
 .page-audio #audio-timeline-status,
 .page-audio .audio-timeline-legend > button { font-size: 9px; }
 .page-audio .audio-timeline-head { align-items: center; }
+
+/* ---- One frame for the seven tabs ------------------------------------------
+   Every tab is drawn on the same frame: 8px around the page and between its
+   panels, 8px inside a panel, a head of 18px whose title is 11px and sits on
+   the left edge of what it names. The title of a panel is quiet (it is read
+   once); what is played is not. Nothing on a tab is written under 10px. */
+:root { --frame-pad: 8px; --frame-gap: 8px; --frame-head: 18px; --frame-title: 11px; --frame-small: 10px; }
+.page .section-head,
+.page .sensor-panel-head,
+.page .media-card-head { min-height: var(--frame-head); padding: 0; align-items: center; }
+.page .section-title,
+.page .sensor-panel-title { font-size: var(--frame-title); font-weight: 700; letter-spacing: 0.08em; line-height: 1; color: var(--text2); }
+.page .section-hint { font-size: var(--frame-small); letter-spacing: 0; color: var(--text3); }
+.page .mixer-section,
+.page .snapshots-section,
+.page .sensor-panel { padding: var(--frame-pad); border: 1px solid var(--border); background: var(--bg2); box-shadow: none; }
+/* The cards of AUD and VID keep their own pad and title on a tablet and on a
+   desktop; they join the frame on a phone. */
+@media (max-width: 999px), (max-height: 649px) {
+  .page .media-card { padding: var(--frame-pad); border: 1px solid var(--border); background: var(--bg2); box-shadow: none; }
+  .page .media-card-title { font-size: var(--frame-title); font-weight: 700; letter-spacing: 0.08em; line-height: 1; color: var(--text2); }
+}
