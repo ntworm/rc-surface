@@ -12,6 +12,7 @@ function harness() {
       return { environment: { storageDirectory: 'test-only' } };
     },
     setExtensionContext() {}, clearExtensionContext() {}, registerPanelCommand() {},
+    guardActivation: (activation) => activation,
     installRuntimeSafety() { calls.safety++; }, uninstallRuntimeSafety() { calls.safety--; },
     startLiveStateBroadcastLoop() {}, stopLiveStateBroadcastLoop() {},
     startSmoothTimer() {}, stopSmoothTimer() {}, startHostReconcileTimer() {}, stopHostReconcileTimer() {},

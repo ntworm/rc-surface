@@ -13,6 +13,7 @@
 - With FREE chosen, AUT records an XY while Live is stopped. PERF OFF stops the AUT loops that are playing.
 - On Windows, the REC page draws the waveform of an audio clip again: Live writes the render to a folder that RC Surface refused.
 - Drawing the waveform of a long clip on the REC page no longer freezes the faders and modulators for about a second.
+- Deleting a track while its volume is being read no longer stops every control until Live restarts.
 - The separate mappings page (`/static/admin/mappings.html`, not linked from the panel) works again when mappings already exist, and has the look of the rest of RC Surface. The Mappings tab of the panel never had this defect.
 - Turning the microphone on is no longer read as a hit. A refused microphone leaves AUD off, and a camera that never answers says so.
 - When Live refuses to remove a mapping, the phone keeps showing it.

@@ -25,6 +25,7 @@ function extensionHarness() {
     onServerLifecycle(listener) { lifecycle.add(listener); return () => { lifecycle.delete(listener); }; },
     initialize() { return { environment: { storageDirectory: 'test-only' } }; },
     setExtensionContext() {}, clearExtensionContext() {}, registerPanelCommand() {},
+    guardActivation: (activation) => activation,
     installRuntimeSafety() {}, uninstallRuntimeSafety() {},
     startLiveStateBroadcastLoop() {}, stopLiveStateBroadcastLoop() {},
     startSmoothTimer() {}, stopSmoothTimer() {}, startHostReconcileTimer() {}, stopHostReconcileTimer() {},
