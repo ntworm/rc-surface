@@ -15,6 +15,7 @@
 - Drawing the waveform of a long clip on the REC page no longer freezes the faders and modulators for about a second.
 - Deleting a track while its volume is being read no longer stops every control until Live restarts.
 - REC starts from wherever Live is stopped. Away from a round position it could refuse with a pre-roll marker message.
+- Deleting or renaming a track while REC records it no longer locks the recorder. STOP answers, Punch Out goes back to what it was and the next REC records, without restarting Live.
 - The separate mappings page (`/static/admin/mappings.html`, not linked from the panel) works again when mappings already exist, and has the look of the rest of RC Surface. The Mappings tab of the panel never had this defect.
 - Turning the microphone on is no longer read as a hit. A refused microphone leaves AUD off, and a camera that never answers says so.
 - When Live refuses to remove a mapping, the phone keeps showing it.
