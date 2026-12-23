@@ -5537,3 +5537,33 @@ body.automation-mode .xy-pad { cursor:crosshair; }
   .page-audio .media-card-audio .audio-analysis-control-head b { font-size: var(--frame-small); line-height: 12px; }
   .page-audio .media-card-audio .audio-analysis-control { flex: 0 0 96px; min-width: 96px; }
 }
+
+/* ---- VID on the frame ------------------------------------------------------
+   On a phone nothing of the page is written under 10px now. The four
+   built-in detectors are keys of 24px (they were 14px, hard to hit), the
+   chips of MAP and CLUTCH 20px, and PALM and FACE get the width their
+   reading needs, so the signed value of FACE is never cut. The pose cards
+   stand directly in the panel: the box that wrapped the three of them is
+   gone and its room goes to the cards. */
+@media (max-width: 999px), (max-height: 649px) {
+  .page-video .vision-camera-stage > header { font-size: var(--frame-small); }
+  .page-video .vision-camera-stage > header strong { font-size: var(--frame-title); font-weight: 700; letter-spacing: 0.08em; color: var(--text2); }
+  .page-video .vision-camera-stage > header span { color: var(--text3); }
+  .page-video .vision-command-bar > .vision-camera-toggle > span:first-child,
+  .page-video .vision-command-bar > .vision-confidence-field > span { font-size: var(--frame-small); }
+  .page-video .vision-command-bar > #btn-add-learned-pose { font-size: 11px; }
+  .page-video .vision-gesture-studio { padding: 0; border: 0; background: none; }
+  .page-video .vision-gesture-slots { gap: 4px; }
+  .page-video .vision-gesture-slot > header > span { font-size: 13px; }
+  .page-video .vision-slot-actions > button { font-size: 11px; }
+  .page-video .vision-detector-section { padding: 0; }
+  .page-video .vision-gesture-list { gap: 4px; }
+  .page-video .vision-gesture-list button { min-height: 24px; height: 24px; font-size: var(--frame-small); }
+  .page-video .vision-sensor-deck .vision-readout-grid { gap: 4px; }
+  .page-video .vision-sensor-deck .vision-readout-card { padding: 2px; gap: 3px; }
+  .page-video .vision-sensor-deck .vision-readout-card em { font-size: var(--frame-small); }
+  .page-video .vision-axis-chips span,
+  .page-video .vision-axis-chips span[data-name] { min-height: 20px; height: 20px; padding: 0 4px; font-size: var(--frame-small); }
+  .page-video .vision-axis-chips b { font-size: var(--frame-small); }
+  .page-video .vision-readout-card:nth-child(1) .vision-axis-chips { grid-template-columns: repeat(3, minmax(64px, 1fr)) minmax(64px, 1.05fr) minmax(68px, 1.12fr); }
+}
