@@ -38,7 +38,7 @@ export function installRuntimeSafety(): void {
       const released = releaseLostCalls();
       if (released > 0) {
         console.warn(`[ableton-rc-surface] ${released} pending call(s) released: the object left the Set`);
-        return;
+        if (/Invalid object reference/.test(String(err?.message))) return;
       }
     } catch { /* reported below */ }
     console.error(

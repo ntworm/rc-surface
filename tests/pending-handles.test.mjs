@@ -8,6 +8,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { initialize } from '@ableton-extensions/sdk';
 import { guardActivation, releaseLostCalls } from '../src/runtime/pending-handles.ts';
+import { installRuntimeSafety, uninstallRuntimeSafety } from '../src/runtime/safety.ts';
 
 const ROOT = 1n, SONG = 2n, MAIN = 3n, MIXER = 4n, MAIN_VOLUME = 5n;
 function host() {
@@ -93,4 +94,37 @@ test('nothing is given up while every object is in the Set', async () => {
   live.round();
   assert.equal(await read, 0.1);
   assert.equal(live.connections.size, 0);
+});
+
+test('a call of an earlier activation is released too', async () => {
+  const live = host();
+  const first = initialize(guardActivation(live.activation), '1.0.0');
+  const lost = first.getObjectFromHandle({ id: 10n }, first.application.constructor.__proto__).getValue();
+  initialize(guardActivation(live.activation), '1.0.0');
+  live.values.delete(10n);
+  assert.throws(() => live.round());
+  assert.equal(releaseLostCalls(), 1);
+  await assert.rejects(lost, /left the Set/);
+  live.round();
+});
+
+test('an error of our own is logged whole even when it releases a call', async (t) => {
+  const before = process.listeners('uncaughtException');
+  installRuntimeSafety();
+  t.after(uninstallRuntimeSafety);
+  const listener = process.listeners('uncaughtException').find((l) => !before.includes(l));
+  const logged = [];
+  t.mock.method(console, 'error', (line) => logged.push(line));
+  t.mock.method(console, 'warn', () => {});
+  const { live, parameter } = open();
+  const lost = [parameter(10n).getValue(), parameter(11n).getValue()];
+  live.values.delete(10n);
+  listener(new Error('a bug of our own'));
+  await assert.rejects(lost[0], /left the Set/);
+  assert.match(logged.join(), /a bug of our own/);
+  live.values.delete(11n);
+  logged.length = 0;
+  listener(new TypeError('Invalid object reference'));
+  await assert.rejects(lost[1], /left the Set/);
+  assert.deepEqual(logged, []);
 });

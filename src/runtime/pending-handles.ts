@@ -9,7 +9,8 @@
 // of any object is answered again: the faders stop until Live restarts.
 //
 // The entry holds the handle object we passed, so each call gets a handle of
-// its own here. When the host throws, the handles that no longer exist are
+// its own here. A value is sent at the call; the list only waits for the
+// answer, so changing the handle later writes nothing. When the host throws, the handles that no longer exist are
 // pointed at the volume of the main track, which cannot be deleted, and the
 // list moves again.
 
@@ -68,8 +69,8 @@ export function guardActivation<T extends { initializeExtensionHost: AnyFunction
     const host = activation.initializeExtensionHost(...args);
     const target: DataModel = host.dataModel;
     const guarded = new Map<PropertyKey, unknown>();
+    // Calls of an earlier activation stay in the list of the host, so they stay here too.
     model = target;
-    pending.clear();
     const dataModel = new Proxy({} as DataModel, {
       get(_, name) {
         if (!guarded.has(name)) {
