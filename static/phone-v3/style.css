@@ -5669,3 +5669,24 @@ body.automation-mode .xy-pad { cursor:crosshair; }
 .page-mixer .knob .num { font-size: 14px; }
 /* The marker of the host value turns around the middle of the dial, whatever its size. */
 .page-mixer .knob.safe-takeover[data-safe-mode="pickup"] .knob-face::after { transform-origin: 50% calc(var(--mixer-dial-size) / 2 - 3px); }
+
+/* ---- VID: fewer bars, the room goes to the pose cards ------------------------
+   The four built-in detectors are a low row again (16px, they had grown to
+   24px), the MAP and CLUTCH readouts are one line of chips with no box
+   around each group, and a pose card has no box of its own either: its
+   outline only shows while it records, tests or recognises. What these give
+   back goes to the cards: two of them share the whole height between the
+   command row and the detectors, so their four keys are taller than before
+   and no card is cut in half. The third card is one scroll away, as it was. */
+@media (max-width: 999px), (max-height: 649px) {
+  .page-video .vision-gesture-list button { min-height: 16px; height: 16px; }
+  .page-video .vision-sensor-deck .vision-readout-card { padding: 0; border: 0; background: none; }
+  /* The box of the cards is measured, so a card is half of it whatever the phone. */
+  .page-video .vision-gesture-studio { container-type: size; }
+  .page-video .vision-gesture-slot { min-height: calc((100cqh - 4px) / 2); padding: 0; border-color: transparent; background: none; grid-template-rows: minmax(91px, 1fr) 20px; }
+  .page-video .vision-gesture-slot.recording { border-color: #ff453a; }
+  .page-video .vision-gesture-slot.testing { border-color: var(--accent); }
+}
+@media (max-height: 380px) {
+  .page-video .vision-gesture-slot { min-height: calc((100cqh - 4px) / 2); grid-template-rows: minmax(91px, 1fr); }
+}
