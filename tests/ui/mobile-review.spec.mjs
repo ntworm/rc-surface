@@ -56,8 +56,8 @@ for(const locale of ['en','pt-BR'])test(`Reviewed mobile candidate preserves nat
       expect(geometry.click.bottom,'the CLICK lives in the top bar').toBeLessThanOrEqual(geometry.bar.bottom);
       // A landscape phone gives REC alone the two rows of the capture band,
       // 244 wide; a taller surface keeps the row of 44.
-      const phone=viewport.height<=520;
-      expect(geometry.record.width).toBeLessThanOrEqual(phone?244:100);expect(geometry.record.height).toBe(phone?92:44);expect(geometry.markerFont).toBeGreaterThanOrEqual(11);
+      const key=viewport.height<=520?{width:244,height:92}:{width:100,height:44};
+      expect(geometry.record.width).toBeLessThanOrEqual(key.width);expect(geometry.record.height).toBe(key.height);expect(geometry.markerFont).toBeGreaterThanOrEqual(11);
       const row=await page.locator('#rec-pre-roll-inline').boundingBox();expect(Math.abs(row.y-geometry.record.y)).toBeLessThan(1);
     }
     await expect(page.locator('#rec-stop')).toBeInViewport();
