@@ -2987,6 +2987,10 @@ export const commands: Record<string, CommandSpec> = {
     handler: async () => runMappingMutation(async () => {
       const count = controlMappings.size;
       await saveMappings(new Map());
+      // The modulators park their targets at 0 as they shut down, and that
+      // park needs the mapping it is written through: they go before the
+      // mapping set is cleared.
+      await stopAllHostModulators();
       controlMappings.clear();
       await cancelPendingMappingWrites();
       safeInputRegistry.clear();
@@ -3000,7 +3004,6 @@ export const commands: Record<string, CommandSpec> = {
         try { await state.apply(0); } catch {}
       }
       continuousTargetActuator.cancel();
-      await stopAllHostModulators();
       return { cleared: count };
     })
   },
@@ -3072,6 +3075,10 @@ export const commands: Record<string, CommandSpec> = {
       if (performance) currentProjectPreferences = { ...currentProjectPreferences, performance };
       try { await saveMappings(nextMappings); }
       catch (error) { currentProjectPreferences = previousPreferences; throw error; }
+      // The modulators park their targets at 0 as they shut down, and that
+      // park needs the mapping it is written through: they go before the
+      // mapping set is replaced.
+      await stopAllHostModulators();
       controlMappings.clear();
       await cancelPendingMappingWrites();
       safeInputRegistry.clear();
@@ -3085,7 +3092,6 @@ export const commands: Record<string, CommandSpec> = {
         try { await state.apply(0); } catch {}
       }
       continuousTargetActuator.cancel();
-      await stopAllHostModulators();
       for (const [k, v] of nextMappings) controlMappings.set(k, v);
       currentPresetName = cleanName;
 
