@@ -5567,3 +5567,25 @@ body.automation-mode .xy-pad { cursor:crosshair; }
   .page-video .vision-axis-chips b { font-size: var(--frame-small); }
   .page-video .vision-readout-card:nth-child(1) .vision-axis-chips { grid-template-columns: repeat(3, minmax(64px, 1fr)) minmax(64px, 1.05fr) minmax(68px, 1.12fr); }
 }
+
+/* ---- No titles: the room goes to the controls -------------------------------
+   The titles of the tabs (PADS, TOGGLES, UTIL, KNOBS, FADERS, SNAP SHOTS,
+   MOTION, AUDIO, CAMERA and the like) and the X / Y reading under each XY pad
+   named what the controls already show and took a row from them. They are
+   gone on every tab, as they already were in stage mode. Two heads stay
+   because they say something the page does not: the corners of the vector
+   pad of SNP, and the status of a sensor of SNS while it is not reading
+   (the head leaves as soon as the sensor is ok). */
+.page .section-head,
+.page .xy-readout { display: none; }
+.page #snp-vector-container .section-head { display: flex; }
+.page-sensors .sensor-panel-title,
+.page-sensors .sensor-panel-head .section-hint,
+.page-sensors .sensor-panel-controls .sensor-panel-head,
+.page-sensors .sensor-panel-head:has(.sensor-status-pill.ok) { display: none; }
+.page-sensors .sensor-panel-head { justify-content: flex-end; }
+.page-audio .audio-input-head .media-card-head,
+.page-audio .audio-detectors-title > span { display: none; }
+.page-audio .audio-detectors-title { min-height: 0; padding: 0; }
+.page-audio .audio-detectors:not(:has(#lbl-audio-path:not(:empty))) { grid-template-rows: 0 minmax(0, 1fr); gap: 0; }
+.page-video .vision-camera-stage > header { display: none; }

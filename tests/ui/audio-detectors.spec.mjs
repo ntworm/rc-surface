@@ -19,7 +19,8 @@ test('AUD exposes twelve grouped mappable descriptors and no retired interaction
   await expect(cards.nth(3)).toContainText('Brilho');
   await expect(page.locator('#follow-note, #audio-timeline-mode-decisions, .audio-diagnostic-footer')).toHaveCount(0);
   await page.locator('[data-audio-view="tone"]').click();
-  await page.locator('.audio-detectors-title').click();
+  // The title names the section for a screen reader and takes no room on the page.
+  await expect(page.locator('.audio-detectors-title')).toBeHidden();
   await expect(cards.nth(3)).toBeVisible();
 });
 
