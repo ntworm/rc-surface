@@ -5690,3 +5690,16 @@ body.automation-mode .xy-pad { cursor:crosshair; }
 @media (max-height: 380px) {
   .page-video .vision-gesture-slot { min-height: calc((100cqh - 4px) / 2); grid-template-rows: minmax(91px, 1fr); }
 }
+
+/* ---- AUD: the window gives its empty band to the graph ----------------------
+   In a view with no dials (Amplitude) the band under the graph held only the
+   window picker, in a column 110px wide and three lines tall, and the rest
+   of the band was empty. Alone, the window is one line (name, size, the
+   three keys, the clock at the right end) and the graph takes the height
+   that the two other lines used. With dials beside it the window keeps its
+   column. */
+@media (max-width: 999px), (max-height: 649px) {
+  .page-audio .audio-analysis-controls:not(:has(.audio-control-group)) .audio-window-control { flex: 1 1 auto; flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; }
+  .page-audio .media-card-audio .audio-analysis-controls:not(:has(.audio-control-group)) .audio-window-control .audio-analysis-control-head { flex-direction: row; align-items: baseline; gap: 6px; }
+  .page-audio .audio-analysis-controls:not(:has(.audio-control-group)) .audio-controls-clock { margin-left: auto; }
+}
