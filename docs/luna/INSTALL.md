@@ -1,8 +1,8 @@
-# Installation — RC Surface for LUNA 1.0.0
+# Installation — RC Surface for LUNA 1.0.1
 
 Requires LUNA 3.1.3 or later, a phone with a current browser, internet on both devices, and the phone on the same network (same Wi-Fi) as the computer.
 
-1. Get the [30-day trial](https://gabworm.gumroad.com/l/rc-surface-luna-trial) from Gumroad. You receive the add-on file (`RC-Surface-LUNA-1.0.0.lunaaddon`) and a license key.
+1. Get the [30-day trial](https://gabworm.gumroad.com/l/rc-surface-luna-trial) from Gumroad. You receive the add-on file (`RC-Surface-LUNA-1.0.1.lunaaddon`) and a license key.
 2. Double-click the `.lunaaddon` file. LUNA installs it.
 3. Open a session in LUNA, then open **RC Surface** from the Add Ons menu. LUNA asks to allow two servers: `rc-surface-hub.app-reports-worker.workers.dev` (phone page and connection setup) and `app-reports.app-reports-worker.workers.dev` (license and update check). Allow both; until then the add-on cannot reach the phone or the license server. You can change this in LUNA under Settings > Add Ons > SERVERS.
 4. In the add-on window, paste your key into the license field and press **Activate**. Activation needs internet access.
