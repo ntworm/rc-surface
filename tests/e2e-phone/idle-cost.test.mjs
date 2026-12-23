@@ -150,3 +150,17 @@ test('a fader reaches the host before the next frame of the screen', async () =>
     assert.deepEqual(phone.errors, []);
   } finally { await phone.close(); }
 });
+
+test('a control that moves with no finger on the glass is still shown moving on the computer', async () => {
+  const phone = await openPhone(browser, 's25');
+  try {
+    await sleep(1200);
+    const heard = listen();
+    await phone.page.evaluate(async () => {
+      for (let i = 0; i < 45; i += 1) { window.controlSetters['knob-1']((i % 40) / 40); await new Promise((r) => setTimeout(r, 33)); }
+    });
+    const snapshots = heard.filter((m) => m.type === 'snapshot');
+    assert.ok(snapshots.length >= 25, `${snapshots.length} snapshots while a knob moved for a second and a half`);
+    assert.deepEqual(phone.errors, []);
+  } finally { await phone.close(); }
+});

@@ -279,6 +279,8 @@
     // because the connection API owns `rtt` with the browser estimate.
     getRtt: () => window.state?.sensors?.network?.pingRtt ?? null,
   });
+  // Counts every control report, so the snapshot knows when one moved.
+  let controlsRevision = 0;
   window.onControl = (ctrl, opts) => {
     // The UI may display physical units (Hz), but the
     // mapping engine has one input contract: finite 0..1 values. Normalize at
@@ -310,6 +312,8 @@
     // The options describe how this control travels (ordered event or latest
     // value). They stay out of the control itself, which remains a plain
     // measurement for the mapping engine.
+    // A control that moved is news for the computer too, finger or not.
+    controlsRevision += 1;
     if (!applyingRemoteControls) controlStream?.push(ctrl, opts);
   };
 
@@ -950,6 +954,7 @@
   // What the last snapshot between keyframes said, and to which socket.
   let lastSnapshotSocket = null;
   let lastSnapshotSaid = null;
+  let lastSnapshotRevision = 0;
   let lastKeyframeAt = 0;
 
   /**
@@ -1076,8 +1081,12 @@
         // last one said is not sent again: a phone nobody is touching sends
         // its keyframe once a second instead of thirty snapshots.
         const said = JSON.stringify(msg);
-        if (withControls || _ws !== lastSnapshotSocket || said !== lastSnapshotSaid) {
+        // A control that moved since the last snapshot sends it too: the
+        // computer redraws this phone when a snapshot arrives, and a pad
+        // that glides on its own changes nothing else in it.
+        if (withControls || _ws !== lastSnapshotSocket || said !== lastSnapshotSaid || controlsRevision !== lastSnapshotRevision) {
           lastSnapshotSocket = _ws;
+          lastSnapshotRevision = controlsRevision;
           lastSnapshotSaid = withControls ? null : said;
           msg.ts = Date.now();
           _ws.send(JSON.stringify(msg));

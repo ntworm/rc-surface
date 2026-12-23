@@ -1071,6 +1071,7 @@
     // of the same finger position, which paints it once a frame.
     let unpainted = null, gestureRect = null;
     function paint() { unpainted = null; render();drawTrail(performance.now(),true); }
+    const sameBox = (a, b) => Boolean(b) && a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height;
     function emit(raw = false) {
       window.currentControlStates[name+'.x'] = state.x;
       window.currentControlStates[name+'.y'] = state.y;
@@ -1079,11 +1080,14 @@
     }
     function move(t, raw = false) {
       const at = `${t.clientX},${t.clientY}`;
-      if (!raw && unpainted === at) { paint(); return; }
       // The box is measured with the frame; a raw move reads the last measure.
-      const rect = raw && gestureRect ? gestureRect : el.getBoundingClientRect();
-      if (!rect.width || !rect.height) return;
+      const measured = gestureRect;
+      const rect = raw && measured ? measured : el.getBoundingClientRect();
       gestureRect = rect;
+      // The pointermove of a position a raw move already sent only paints,
+      // unless the pad moved or changed size since that raw move.
+      if (!raw && unpainted === at && sameBox(rect, measured)) { paint(); return; }
+      if (!rect.width || !rect.height) return;
       engine.move(state, (t.clientX - rect.left) / rect.width, (t.clientY - rect.top) / rect.height, performance.now());
       if (raw) unpainted = at;
       emit(raw);

@@ -22,10 +22,11 @@ function load(kind, { rawUpdates }) {
     dataset: { name }, style: { setProperty() {} },
     classList: { contains: () => false, add() {}, remove() {} },
     setPointerCapture() {}, setAttribute() {},
-    getBoundingClientRect: () => ({ left: 0, top: 0, width: 200, height: 200 }),
+    getBoundingClientRect: () => ({ ...box }),
     querySelector: (selector) => parts[selector] || null,
   });
   const emitted = [];
+  const box = { left: 0, top: 0, width: 200, height: 200 };
   let now = 1000;
   const selectors = { fader: '.fader:not(.bipolar)', knob: '.knob', xy: '.xy-pad' };
   const context = {
@@ -47,10 +48,10 @@ function load(kind, { rawUpdates }) {
   for (const file of ['mode-engine.js', 'xy-engine.js', 'controls.js']) {
     vm.runInNewContext(fs.readFileSync(path.join(here, file), 'utf8'), context, { filename: file });
   }
-  const send = (type, pointerId, clientY) => el.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), {
-    button: 0, pointerId, pointerType: 'touch', clientX: 50, clientY,
+  const send = (type, pointerId, clientY, clientX = 50) => el.dispatchEvent(Object.assign(new Event(type, { cancelable: true }), {
+    button: 0, pointerId, pointerType: 'touch', clientX, clientY,
   }));
-  return { emitted, paints, send, advance(ms) { now += ms; }, set: (v) => context.controlSetters?.[name]?.(v) };
+  return { emitted, paints, send, box, advance(ms) { now += ms; }, set: (v) => context.controlSetters?.[name]?.(v) };
 }
 const position = (message) => message.value ?? message.y;
 
@@ -143,3 +144,26 @@ for (const kind of ['fader', 'knob']) {
     assert.ok(last > 0.3 + 0.05, `two flicks moved the control twice, it is at ${last}`);
   });
 }
+
+test('xy: a pad that moved or changed size during the drag is measured again with the frame', () => {
+  const control = load('xy', { rawUpdates: true });
+  control.send('pointerdown', 1, 100, 100);
+  Object.assign(control.box, { left: 100, width: 400 });
+  control.emitted.length = 0;
+  control.send('pointerrawupdate', 1, 100, 200);
+  control.send('pointermove', 1, 100, 200);
+  assert.equal(control.emitted.at(-1).x, 0.25, 'the pointermove sent the position in the box of this frame');
+  control.send('pointerrawupdate', 1, 100, 300);
+  assert.equal(control.emitted.at(-1).x, 0.5, 'and the raw moves that follow read that box');
+});
+
+test('xy: a pad that was hidden during the drag sends nothing more', () => {
+  const control = load('xy', { rawUpdates: true });
+  control.send('pointerdown', 1, 100, 100);
+  Object.assign(control.box, { width: 0, height: 0 });
+  control.send('pointermove', 1, 90, 110);
+  control.emitted.length = 0;
+  control.send('pointerrawupdate', 1, 80, 120);
+  control.send('pointermove', 1, 80, 120);
+  assert.equal(control.emitted.length, 0);
+});
