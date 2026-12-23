@@ -65,6 +65,17 @@
     };
     target.addEventListener('pointerdown', down);
     target.addEventListener('pointermove', move);
+    // Chrome holds pointermove until the next frame of the screen. Where the
+    // browser has pointerrawupdate, a continuous control that asks for it
+    // (raw: true) hears the finger as soon as the screen reports it, and
+    // sends the value then: its move(e, true) must not touch the page, which
+    // is still painted by the pointermove that follows, once a frame.
+    if (handlers.raw === true && typeof window !== 'undefined' && 'onpointerrawupdate' in window) {
+      target.addEventListener('pointerrawupdate', (e) => {
+        if (e.pointerId !== getActivePointerId()) return;
+        handlers.move(e, true);
+      });
+    }
     target.addEventListener('pointerup', finish);
     const cancel = e => finish(e, true);
     target.addEventListener('pointercancel', cancel);
@@ -895,7 +906,7 @@
       value: 0, burstUntil: 0, pendingToggleOff: false, moved: false };
     modulatorStates.set(name, state);
     for (const key of ['rate','depth','count']) window.currentControlStates[`${name}.${key}`] = state[key];
-    let activeId = null, gestureMode = null, startX = 0, startY = 0, startDepth = .5, lastX = 0;
+    let activeId = null, gestureMode = null, wasActive = false, startX = 0, startY = 0, startDepth = .5, lastX = 0;
     const advance = now => state.kind === 'lfo' ? advanceLfoPhase(state, now) : advancePulsePhase(state, now);
     const clearDrag = () => {
       for (const key of ['--lfo-drag-y','--lfo-drag-x','--stut-drag-y','--stut-drag-x']) el.style.removeProperty(key);
@@ -920,6 +931,7 @@
       if (activeId !== null) return;
       activeId = t.pointerId; gestureMode = modeFor(name);
       startX = lastX = t.clientX; startY = t.clientY; startDepth = state.depth; state.moved = false;
+      wasActive = state.active;
       if (gestureMode === 'C' && state.active) state.pendingToggleOff = true;
       else activate(gestureMode === 'D');
     }
@@ -950,12 +962,13 @@
       paintModulatorValue(el,state.depth);
       emitModulatorStateCoalesced(name, state);
     }
-    function end(pointerId) {
+    function end(pointerId, cancelled = false) {
       if (pointerId !== activeId) return;
       activeId = null;
       const mode = gestureMode || modeFor(name); gestureMode = null;
-      if (mode === 'A' || (mode === 'C' && state.pendingToggleOff && !state.moved)
-        || (mode === 'B' && (state.depth < .02 || !state.moved))) deactivate();
+      // A touch the browser takes away is not a tap: a running toggle keeps running.
+      if (mode === 'A' || (mode === 'C' && state.pendingToggleOff && !state.moved && !cancelled)
+        || (mode === 'B' && (cancelled && !state.moved ? !wasActive : state.depth < .02 || !state.moved))) deactivate();
       clearDrag();
       if (state.moved) window.RcControlConfig?.set(name, {rate: state.rate, depth: state.depth});
     }
@@ -1056,23 +1069,38 @@
       if (dot) { dot.style.left = `${state.x * 100}%`; dot.style.top = `${state.y * 100}%`; }
       if (readout) readout.textContent = `${state.x.toFixed(2)} / ${state.y.toFixed(2)}`;
     }
-    function emit() {
+    // A raw move sends the position and leaves the page for the pointermove
+    // of the same finger position, which paints it once a frame.
+    let unpainted = null, gestureRect = null;
+    function paint() { unpainted = null; render();drawTrail(performance.now(),true); }
+    const sameBox = (a, b) => Boolean(b) && a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height;
+    function emit(raw = false) {
       window.currentControlStates[name+'.x'] = state.x;
       window.currentControlStates[name+'.y'] = state.y;
-      render();drawTrail(performance.now(),true);
+      if (!raw) paint();
       window.onControl?.({ name, x: state.x, y: state.y });
     }
-    function move(t) {
-      const rect = el.getBoundingClientRect();
+    function move(t, raw = false) {
+      const at = `${t.clientX},${t.clientY}`;
+      // The box is measured with the frame; a raw move reads the last measure.
+      const measured = gestureRect;
+      const rect = raw && measured ? measured : el.getBoundingClientRect();
+      gestureRect = rect;
+      // The pointermove of a position a raw move already sent only paints,
+      // unless the pad moved or changed size since that raw move.
+      if (!raw && unpainted === at && sameBox(rect, measured)) { paint(); return; }
       if (!rect.width || !rect.height) return;
       engine.move(state, (t.clientX - rect.left) / rect.width, (t.clientY - rect.top) / rect.height, performance.now());
-      emit();
+      if (raw) unpainted = at;
+      emit(raw);
     }
     bindPointerGesture(el, () => activeId, {
-      start(t) { automation?.manual(name,true); activeId = t.pointerId; trail.length=0; state.dragging = true; move(t); engine.stop(state); },
+      raw: true,
+      start(t) { automation?.manual(name,true); activeId = t.pointerId; trail.length=0; state.dragging = true; gestureRect = null; move(t); engine.stop(state); },
       move,
       end(pointerId) {
         if (pointerId !== activeId) return;
+        if (unpainted) paint();
         activeId = null; engine.release(state,performance.now());
         if (xySettings(name).behavior !== 'physics' || automation?.playing(name)) engine.stop(state);
         automation?.manual(name,false);
@@ -1135,7 +1163,10 @@
       const v = window.RcControlConfig.get(name, 'knobRange', null);
       return (v !== null && v !== undefined) ? v : rangePx;
     }
+    // A raw move changes the value and leaves the dial for the next frame.
+    let unpainted = false;
     const update = () => {
+      unpainted = false;
       dial.style.transform = `rotate(${(value - 0.5) * 270}deg)`;
       el.style.setProperty('--knob-sweep', `${value * 270}deg`);
       el.setAttribute('aria-valuenow', String(value));
@@ -1146,25 +1177,30 @@
       startY = t.clientY;
       startVal = value;
     }
-    function move(t) {
+    function move(t, raw = false) {
       const dy = startY - t.clientY;
-      value = clamp(startVal + dy / perInstanceKnobRangePx(), 0, 1);
-      update();
+      const next = clamp(startVal + dy / perInstanceKnobRangePx(), 0, 1);
+      // The pointermove of a position a raw move already sent only paints.
+      if (!raw && unpainted && next === value) { update(); return; }
+      value = next;
+      if (raw) unpainted = true; else update();
       window.onControl && window.onControl({ name, value });
     }
     function end(pointerId) {
       if (activeId === null || pointerId !== activeId) return;
       activeId = null;
+      if (unpainted) update();
     }
     const taps = makeDoubleTap();
     bindPointerGesture(el, () => activeId, {
+      raw: true,
       start(e) {
         taps.down(e);
         start(e);
       },
-      move(e) {
+      move(e, raw) {
         const before = value;
-        move(e);
+        move(e, raw);
         taps.move(e, value !== before);
       },
       end(pointerId, cancelled) {
@@ -1216,7 +1252,10 @@
     // (e.g. unit tests without getBoundingClientRect) or the track element
     // is missing. Clamped to >=24 to keep the gesture usable on tiny tracks.
     let rangePx = 150;
+    // A raw move changes the value and leaves the thumb for the next frame.
+    let unpainted = false;
     const update = () => {
+      unpainted = false;
       thumb.style.top = `${(1 - value) * 100}%`;
       el.setAttribute('aria-valuenow', String(value));
       if (fill) {
@@ -1249,29 +1288,30 @@
         }
       }
     }
-    function move(t) {
+    function move(t, raw = false) {
       const dy = startY - t.clientY;
-      const raw = startVal + dy / rangePx;
-      const clamped = clamp(raw, 0, 1);
+      const clamped = clamp(startVal + dy / rangePx, 0, 1);
       if (clamped !== value) {
         value = clamped;
-        update();
+        if (raw) unpainted = true; else update();
         window.onControl && window.onControl({ name, value });
-      }
+      } else if (!raw && unpainted) update();
     }
     function end(pointerId) {
       if (activeId === null || pointerId !== activeId) return;
       activeId = null;
+      if (unpainted) update();
     }
     const taps = makeDoubleTap();
     bindPointerGesture(el, () => activeId, {
+      raw: true,
       start(e) {
         taps.down(e);
         start(e);
       },
-      move(e) {
+      move(e, raw) {
         const before = value;
-        move(e);
+        move(e, raw);
         taps.move(e, value !== before);
       },
       end(pointerId, cancelled) {
@@ -1578,34 +1618,6 @@
         state.value = .5 + wave * .5 * state.depth * burstEnvelopeFactor(state,now);
         if (performanceVisible) paintModulatorValue(el,state.value);
       }
-    }
-
-    // 5. Run Playhead Simulation
-    let playheadTimeMs = window.playheadBaseTimeMs || 0;
-    if (window.playheadActive) {
-      playheadTimeMs += (Date.now() - (window.playheadStartTime || Date.now()));
-    }
-
-    const beatsTotal = (playheadTimeMs / 1000) * (window.currentBpm / 60);
-    const beatsPerBar = window.currentNumerator || 4;
-    const subdivsPerBeat = 4;
-    
-    const currentBar = Math.floor(beatsTotal / beatsPerBar) + 1;
-    const currentBeat = Math.floor(beatsTotal % beatsPerBar) + 1;
-    const currentSixteenth = Math.floor((beatsTotal * subdivsPerBeat) % subdivsPerBeat) + 1;
-    
-    const playheadEl = document.getElementById('live-playhead');
-    if (playheadEl) {
-      paintText(playheadEl,`${currentBar}.${currentBeat}.${currentSixteenth}`);
-    }
-    
-    const elapsedSec = playheadTimeMs / 1000;
-    const mins = Math.floor(elapsedSec / 60);
-    const secs = Math.floor(elapsedSec % 60);
-    const tenths = Math.floor((playheadTimeMs % 1000) / 100);
-    const timeEl = document.getElementById('live-time');
-    if (timeEl) {
-      paintText(timeEl,`${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`);
     }
   }
 

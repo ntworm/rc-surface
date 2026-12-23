@@ -23,33 +23,3 @@ test("stripWslDrivePrefix handles normal, WSL and Win32 UNC/long paths", () => {
   assert.equal(stripWslDrivePrefix("\\\\?\\UNC\\server\\share"), "\\\\server\\share");
 });
 
-test("step function returns resolved value on success", async () => {
-  const { step } = await import("../src/util/helpers.js");
-  const res = await step("successCall", async () => 42);
-  assert.equal(res, 42);
-});
-
-test("step function wraps standard Error rejection", async () => {
-  const { step } = await import("../src/util/helpers.js");
-  await assert.rejects(
-    async () => {
-      await step("failCall", async () => {
-        throw new Error("inner error");
-      });
-    },
-    /step "failCall" failed: inner error/
-  );
-});
-
-test("step function wraps undefined rejection", async () => {
-  const { step } = await import("../src/util/helpers.js");
-  await assert.rejects(
-    async () => {
-      await step("undefinedCall", async () => {
-        throw undefined;
-      });
-    },
-    /step "undefinedCall" failed: <undefined>/
-  );
-});
-

@@ -62,18 +62,6 @@ export function getPulseTiming(rate: number, count: number, tempo: number, sync:
   return { subdivision, ratchet, frequency };
 }
 
-export function computeBeatPosition(
-  currentSongTimeBeats: number,
-  numerator: number
-): { beat: number; bar: number; phase: number } {
-  const validNumerator = (Number.isInteger(numerator) && numerator > 0) ? numerator : 4;
-  const normalizedBeats = Math.max(0, currentSongTimeBeats);
-  const beat = Math.floor(normalizedBeats) % validNumerator + 1;
-  const bar = Math.floor(normalizedBeats / validNumerator) + 1;
-  const phase = normalizedBeats % 1;
-  return { beat, bar, phase };
-}
-
 export function computeSyncedLfoValue(
   shape: string,
   beats: number,

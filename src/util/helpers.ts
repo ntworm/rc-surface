@@ -48,36 +48,6 @@ export function exactKeys(value: Record<string, unknown>, keys: readonly string[
   return own.length === keys.length && keys.every(key => Object.hasOwn(value, key));
 }
 
-export function clamp01(v: number): number {
-  if (!Number.isFinite(v)) return 0;
-  if (v <= 0) return 0;
-  if (v >= 1) return 1;
-  return v;
-}
-
-export function clampN11(v: number): number {
-  if (!Number.isFinite(v)) return 0;
-  if (v <= -1) return -1;
-  if (v >= 1) return 1;
-  return v;
-}
-
-export function isArrayLike(o: unknown): o is { length: number; [n: number]: unknown } {
-  if (!o || typeof o !== "object") return false;
-  const l = (o as { length?: unknown }).length;
-  return typeof l === "number" && Number.isFinite(l) && l >= 0;
-}
-
-export async function withTimeout<T>(p: Promise<T>, ms: number, label: string): Promise<T> {
-  return await new Promise<T>((resolve, reject) => {
-    const timer = setTimeout(() => reject(new Error(`timeout: ${label}`)), ms);
-    p.then(
-      (v) => { clearTimeout(timer); resolve(v); },
-      (e) => { clearTimeout(timer); reject(e); },
-    );
-  });
-}
-
 export function isRfc1918(ip: string): boolean {
   const m = /^(\d+)\.(\d+)\.(\d+)\.(\d+)$/.exec(ip);
   if (!m) return false;
@@ -113,21 +83,5 @@ p{text-align:center;line-height:1.5}
 <script>function send(v){const m={method:"close_and_send",params:[v]};if(window.webkit?.messageHandlers?.live)window.webkit.messageHandlers.live.postMessage(m);else if(window.chrome?.webview)window.chrome.webview.postMessage(m);}</script>
 </body></html>`;
   await context.ui.showModalDialog(`data:text/html,${encodeURIComponent(html)}`, 380, 180);
-}
-
-/**
- * Wrap an asynchronous SDK call to provide descriptive error details in case it rejects.
- * The Ableton SDK sometimes rejects with literal undefined, which is otherwise impossible to diagnose.
- */
-export async function step<T>(label: string, fn: () => Promise<T>): Promise<T> {
-  try {
-    return await fn();
-  } catch (e) {
-    const detail = e === undefined ? "<undefined>"
-      : e instanceof Error ? `${e.message}\n${e.stack ?? ""}`
-        : typeof e === "object" ? JSON.stringify(e)
-          : String(e);
-    throw new Error(`step "${label}" failed: ${detail}`);
-  }
 }
 

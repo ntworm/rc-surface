@@ -59,20 +59,6 @@
     return response && typeof response.error === 'string' && response.error ? response.error : 'REC:UNKNOWN';
   }
 
-  function markerStatusText(view, t) {
-    if (view.markerBusy) return t('markerAdding');
-    if (view.markerResult) {
-      const key = view.markerResult.existing ? 'markerExisting' : 'markerObserved';
-      return t(key, { name: view.markerResult.name });
-    }
-    return view.markerError ? t('checkMarkers') : '';
-  }
-
-  function renderMarker(view, statusEl, t) {
-    if (!statusEl) return;
-    statusEl.textContent = markerStatusText(view, t);
-  }
-
   class MarkerRequests {
     constructor({ send, getView, notify = () => {}, timeoutMs = 12000 }) {
       this.send = send;
@@ -243,6 +229,5 @@
     createRequests,
     validateMarker,
     canAddMarker,
-    renderMarker,
   });
 })(typeof window !== 'undefined' ? window : globalThis);

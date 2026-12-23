@@ -29,9 +29,15 @@ interface ScheduledEntry {
   request: PendingTrigger;
   targetBeat: number;
   epoch: number;
+  bpm: number;
   expectedFireTime: number;
   timerId: unknown;
 }
+
+/** How far from its beat a note may sit and still count as due. */
+/** How often a waiting note looks at the tempo again. */
+const RECHECK_MS = 25;
+const DUE_TOLERANCE_BEATS = 0.05;
 
 const defaultTimers: SchedulerTimers = {
   set: (fn, ms) => setTimeout(fn, ms),
@@ -115,12 +121,25 @@ export class TriggerNoteScheduler {
       request,
       targetBeat,
       epoch: snap.epoch,
+      bpm: snap.bpm,
       expectedFireTime,
       timerId: null,
     };
 
-    entry.timerId = this.timers.set(() => this.onTimerFired(request.lane, entry), Math.max(0, delayMs));
+    entry.timerId = this.timers.set(() => this.onTimerFired(request.lane, entry), Math.min(Math.max(0, delayMs), RECHECK_MS));
     this.pendingByLane.set(request.lane, entry);
+  }
+
+  /**
+   * The wait is walked in short steps so a tempo that changes while the note
+   * waits is seen before its beat, not after: a faster tempo brings the beat
+   * closer than the time the note was first given.
+   */
+  private retimeWhileWaiting(entry: ScheduledEntry, nowMs: number): void {
+    const snap = this.clock.snapshot();
+    if (!snap.valid || snap.epoch !== entry.epoch || snap.bpm === entry.bpm) return;
+    entry.bpm = snap.bpm;
+    entry.expectedFireTime = nowMs + (entry.targetBeat - snap.beat) * (60000 / snap.bpm);
   }
 
   private async onTimerFired(lane: object, entry: ScheduledEntry): Promise<void> {
@@ -129,9 +148,10 @@ export class TriggerNoteScheduler {
     }
 
     const actualTime = this.now();
+    this.retimeWhileWaiting(entry, actualTime);
     const earlyDelta = entry.expectedFireTime - actualTime;
     if (earlyDelta > 1) {
-      entry.timerId = this.timers.set(() => this.onTimerFired(lane, entry), earlyDelta);
+      entry.timerId = this.timers.set(() => this.onTimerFired(lane, entry), Math.min(earlyDelta, RECHECK_MS));
       return;
     }
 
@@ -152,6 +172,20 @@ export class TriggerNoteScheduler {
       this.pendingByLane.delete(lane);
       entry.request.feedback("cancelled", entry.targetBeat, "epoch_changed");
       return;
+    }
+
+    // A tempo change moves the beat the note was given: the wall-clock time
+    // it was planned for belongs to the old tempo. Re-time the note on the
+    // tempo that plays now, so it still lands on its beat.
+    if (snap.bpm !== entry.bpm) {
+      const remainingBeats = entry.targetBeat - snap.beat;
+      entry.bpm = snap.bpm;
+      if (remainingBeats > DUE_TOLERANCE_BEATS) {
+        const delayMs = remainingBeats * (60000 / snap.bpm);
+        entry.expectedFireTime = this.now() + delayMs;
+        entry.timerId = this.timers.set(() => this.onTimerFired(lane, entry), delayMs);
+        return;
+      }
     }
 
     if (!entry.request.isCurrent()) {

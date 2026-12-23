@@ -4,9 +4,9 @@
 //
 // RC Surface per-control configuration store.
 //
-// Pure UMD module (no DOM, no network). `storage` and `clock` are injectable so
-// tests can use an in-memory storage and freeze time. In production the module
-// reads `window.localStorage` and `Date.now()` via the default factory.
+// Pure UMD module (no DOM, no network). `storage` is injectable so tests can
+// use an in-memory storage. In production the module reads `window.localStorage`
+// via the default factory.
 //
 // Persistence key: `ableton-rc:v3:control_config`
 // Wire shape: { [controlName]: { mode?, shape?, subdivision?, swing?, friction?,
@@ -156,15 +156,9 @@
     return null;
   }
 
-  function defaultClock() {
-    if (typeof Date !== "undefined" && typeof Date.now === "function") return () => Date.now();
-    return () => 0;
-  }
-
   function createControlConfig(options) {
     const opts = options || {};
     const storage = opts.storage !== undefined ? opts.storage : defaultStorage();
-    const clock = opts.clock || defaultClock();
     const subscribers = new Set();
 
     function load() {
