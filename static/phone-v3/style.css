@@ -5483,3 +5483,57 @@ body.automation-mode .xy-pad { cursor:crosshair; }
 .page-sensors .sensor-status-pill { font-weight: 700; }
 .page-sensors .sensor-toggle-list { gap: 6px; }
 .page-sensors .sensor-toggle-row { min-height: 44px; padding: 8px; border-color: transparent; }
+
+/* ---- AUD on the frame ------------------------------------------------------
+   On a phone of 340px of height or more (a phone shorter than that keeps
+   the compact page, whose graph has no room to give) nothing of the page is
+   written under 10px now: the level, the
+   views and the legend of the graph (RMS and Envelope were still 8px), the
+   window and its clock, the name and the reading of a detector. The keys of
+   the graph are 24px tall, the device and the input switch 32px. A detector
+   is one line of a list: it keeps its fill and its meter and gives up the
+   outline that every card drew inside the outlined panel. */
+@media (max-width: 999px) and (min-height: 340px), (max-height: 649px) and (min-height: 340px) {
+  .page-audio .audio-detectors-title { padding: 0; min-height: var(--frame-head); display: flex; align-items: center;
+    font-size: var(--frame-title); font-weight: 700; letter-spacing: 0.08em; line-height: 1; color: var(--text2); }
+  .page-audio .media-card-audio { gap: 6px var(--frame-gap); grid-template-rows: 32px minmax(0, 1fr); padding: var(--frame-pad); }
+  .page-audio #audio-input-device { height: 32px; padding: 2px 8px; font-size: 11px; }
+  .page-audio .audio-input-head > .media-switch-row { height: 32px; padding: 2px 8px; font-size: var(--frame-small); }
+  .page-audio .media-card-audio > .audio-analysis-grid { gap: 4px; }
+  .page-audio #lbl-audio-rms { font-size: var(--frame-small); }
+  .page-audio .media-card-audio .audio-timeline-head,
+  .page-audio .media-card-audio .audio-timeline-legend { padding: 3px 4px; gap: 4px; }
+  .page-audio .media-card-audio .audio-graph-views { gap: 4px; flex-wrap: nowrap; }
+  .page-audio .media-card-audio .audio-graph-views > button,
+  .page-audio .media-card-audio #audio-graph-legend > button { min-height: 24px; padding: 2px 6px; font-size: var(--frame-small); }
+  .page-audio #audio-graph-scale,
+  .page-audio #audio-timeline-status { font-size: var(--frame-small); line-height: 1; }
+  .page-audio .audio-window-control .audio-analysis-control-head > b,
+  .page-audio .audio-window-control .audio-analysis-control-head > output,
+  .page-audio .audio-control-group h3,
+  .page-audio .audio-controls-clock { font-size: var(--frame-small); line-height: 12px; }
+  .page-audio .audio-window-picker { gap: 4px; }
+  .page-audio .audio-window-picker button { min-height: 26px; min-width: 30px; padding: 3px 6px; font-size: var(--frame-small); }
+  .page-audio .audio-detectors { gap: 6px; }
+  .page-audio .audio-descriptor-group h3 { font-size: 11px; line-height: 14px; letter-spacing: 0.08em; }
+  .page-audio .audio-detector-card { padding: 4px 6px; border-color: transparent; background: var(--surface); }
+  .page-audio .audio-detector-label { font-size: 11px; }
+  .page-audio .audio-detector-value { font-size: 11px; }
+}
+@media (max-width: 999px) and (min-height: 340px), (max-height: 649px) and (min-height: 340px) {
+  /* The window stands on the left edge of the graph it belongs to. */
+  .page-audio .audio-window-control,
+  .page-audio .media-card-audio .audio-window-control .audio-analysis-control-head { align-items: flex-start; }
+}
+@media (max-height: 339px) {
+  /* The short phone keeps its compact page; its legend only comes up to the
+     9px of the rest of that page. */
+  .page-audio .media-card-audio #audio-graph-legend > button { font-size: 9px; }
+}
+@media (min-width: 700px) and (max-width: 999px) and (min-height: 340px), (min-width: 700px) and (min-height: 340px) and (max-height: 649px) {
+  /* Where the strip has the width, a dial writes its name and its reading at
+     10px, one line each, in a cell of 96px. A narrower phone keeps its cell. */
+  .page-audio .media-card-audio .audio-analysis-control-head,
+  .page-audio .media-card-audio .audio-analysis-control-head b { font-size: var(--frame-small); line-height: 12px; }
+  .page-audio .media-card-audio .audio-analysis-control { flex: 0 0 96px; min-width: 96px; }
+}
