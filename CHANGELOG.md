@@ -25,6 +25,7 @@
 - A note waiting for its bar is timed again when the tempo slows down. The status of a Jump to Cue pad refuses a locator with a repeated name, as the jump does.
 - A phone at rest sends a quarter of the data and uses about a third of the processor. On Android a finger reaches Live a frame sooner.
 - While Live plays, the position on the REC page shows bar and beat.
+- A touch the browser takes away (a notification, a palm) no longer switches off a lit toggle pad or a running modulator.
 - Preserve 2.1 mappings, presets and projects; the companion Max devices are unchanged. Physical Mac/Live recording acceptance remains pending.
 
 ## 2.1.1 — 2026-11-20
