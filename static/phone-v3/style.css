@@ -5627,3 +5627,28 @@ body.automation-mode .xy-pad { cursor:crosshair; }
    the whole height, and the two titles and outlines stay gone. */
 .page-mixer .knobs-section { padding: 8px; }
 .page-mixer .grid-knobs { gap: 6px; }
+
+/* ---- The top bar is built around PLAY ---------------------------------------
+   On a landscape phone (760 to 1000px of width) the play key stands on the
+   middle of the screen. The bar keeps its order and its keys: the tabs on
+   the left edge, then the transport panel, then the sync group and the
+   status on the right edge. The box of the tabs takes the room up to the
+   place where the panel has to start for PLAY to be on the middle, so the
+   bar reads as three groups: pages, transport, connection. Everything stays
+   in the flow of the row, so nothing ever covers anything: if the right side
+   needs more room than it has, the box of the tabs gives it up. While the
+   OSC light is on (the connection to Live is lost and the status is long)
+   the panel goes back beside the tabs, where it does not move from page to
+   page. The tempo has one width, so a change of tempo never moves PLAY. No
+   key changes size.
+   113 = border 1 + pad 2 + tempo 64 + gap 2 + key 28 + gap 2 + half a key 14;
+   the last 2 is the gap of the row. */
+@media (min-width: 760px) and (max-width: 1000px) {
+  .topbar:not(:has(.osc-indicator:not([hidden]))) .tabs {
+    flex: 0 1 calc(50% - 113px - 2px + (env(safe-area-inset-right, 0px) - env(safe-area-inset-left, 0px)) / 2);
+    justify-content: flex-start;
+  }
+  .topbar #live-bpm { box-sizing: border-box; width: 64px; padding: 0 2px; text-align: center; white-space: nowrap; }
+  .topbar .ableton-panel { gap: 2px; padding: 1px 2px; }
+  .topbar .ableton-panel .ablt-map-btn.transport-btn { width: 28px; min-width: 28px; }
+}
