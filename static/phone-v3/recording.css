@@ -723,3 +723,11 @@ body[data-page="recording"] { touch-action:pan-y pan-x; }
 @media (max-height: 400px) and (orientation: landscape) {
   #page-recording { --rec-ruler-h: 44px; }
 }
+
+/* ---- REC: a locked marker stays a solid block ----------------------------------
+   While the host owns the range the badges of the ruler are off. They were
+   45% transparent, so the bar lines and the bar numbers showed through the
+   name of the marker. The block keeps its ground and only its text dims. */
+.rec-workspace .rec-marker:disabled { opacity: 1; color: var(--text3); border-left-color: var(--border); }
+.rec-workspace .rec-marker:disabled .rec-marker-position { color: var(--text3); }
+.rec-workspace .rec-marker[aria-pressed="true"]:disabled { color: color-mix(in srgb, var(--accent) 55%, var(--surface-soft)); border-left-color: color-mix(in srgb, var(--accent) 55%, var(--surface-soft)); }
