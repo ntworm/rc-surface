@@ -1,6 +1,6 @@
 # Instalação — RC Surface for LUNA 1.0.0
 
-Requer LUNA 3.1.3 ou posterior (acesso aos fones de ouvido exige 3.1.4 ou posterior), um celular com navegador atual, internet nos dois aparelhos e o celular na mesma rede (mesmo Wi-Fi) do computador.
+Requer LUNA 3.1.3 ou posterior, um celular com navegador atual, internet nos dois aparelhos e o celular na mesma rede (mesmo Wi-Fi) do computador.
 
 1. Obtenha a [versão de teste de 30 dias](https://gabworm.gumroad.com/l/rc-surface-luna-trial) no Gumroad. Você recebe o arquivo do complemento (`RC-Surface-LUNA-1.0.0.lunaaddon`) e uma chave de licença.
 2. Dê dois cliques no arquivo `.lunaaddon`. O LUNA o instala.
