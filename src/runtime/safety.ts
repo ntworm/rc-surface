@@ -18,6 +18,8 @@
  * of the tested helper.
  */
 
+import { releaseLostCalls } from "./pending-handles.js";
+
 let installed = false;
 let exceptionListener: ((err: Error) => void) | null = null;
 let rejectionListener: ((reason: unknown) => void) | null = null;
@@ -32,6 +34,13 @@ export function installRuntimeSafety(): void {
   installed = true;
 
   exceptionListener = (err) => {
+    try {
+      const released = releaseLostCalls();
+      if (released > 0) {
+        console.warn(`[ableton-rc-surface] ${released} pending call(s) released: the object left the Set`);
+        return;
+      }
+    } catch { /* reported below */ }
     console.error(
       `[ableton-rc-surface] uncaughtException: ${err && err.stack ? err.stack : String(err)}`,
     );

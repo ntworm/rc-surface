@@ -46,6 +46,7 @@ import {
 
 import { setExtensionContext, clearExtensionContext } from "./context.js";
 import { installRuntimeSafety, uninstallRuntimeSafety } from "./runtime/safety.js";
+import { guardActivation } from "./runtime/pending-handles.js";
 import { registerPanelCommand } from "./ui/panel.js";
 import {
   startLiveStateBroadcastLoop,
@@ -98,7 +99,7 @@ function activate(activation: ActivationContext): void {
   // long prop-drilling chain.
   let context: ReturnType<typeof initialize>;
   try {
-    context = initialize(activation, "1.0.0");
+    context = initialize(guardActivation(activation), "1.0.0");
     setExtensionContext(context);
 
     // 3. Wire the unified panel modal into Live's menu + scene context.
