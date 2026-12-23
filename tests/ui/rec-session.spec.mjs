@@ -80,7 +80,8 @@ for(const locale of ['en','pt-BR'])test('REC Session selects a complete empty sc
   await expect(page.locator('#rec-status')).toHaveText('REC');
   expect(await page.locator('.rec-session-cell[data-state="recording"]').first().evaluate(node=>getComputedStyle(node).opacity)).toBe('1');
   await page.locator('#page-recording').screenshot({path:testInfo.outputPath('rec-session-'+locale+'-recording.png')});
-  await page.locator('#rec-stop').click();expect(writes.at(-1).cmd).toBe('recordingSessionStop');await expect(page.locator('#rec-arrangement-mode')).toBeDisabled();await expect(page.locator('#rec-record-mode')).toBeDisabled();
+  // A stop is taken once the guard of a double tap of REC is over.
+  await page.waitForTimeout(400);await page.locator('#rec-stop').click();await expect.poll(()=>writes.at(-1).cmd).toBe('recordingSessionStop');await expect(page.locator('#rec-arrangement-mode')).toBeDisabled();await expect(page.locator('#rec-record-mode')).toBeDisabled();
   active=false;queued=false;stopping=false;slots.forEach(row=>{row[1].state='stopped';});
   await expect(page.locator('#rec-arrangement-mode')).toBeEnabled();await expect(page.locator('#rec-record-mode')).toBeEnabled();await expect(page.locator('.rec-track-actions [data-property="arm"]').first()).toBeDisabled();
   const fresh=page.locator('#rec-session-grid [data-scene="2"]');await fresh.click();await expect(page.locator('#rec-start')).toBeEnabled();
