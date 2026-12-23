@@ -23,7 +23,7 @@ import { applyCurve, applyCurveInverse } from "./curves.js";
 import { scaleTargetValue, unscaleTargetValue, type TargetScale } from "./target-scale.js";
 import { continuousTargetActuator, defaultNow as nowMs } from "./continuous-target-actuator.js";
 import { getLatencyStats, resetLatencyStats } from "../server/latency-stats.js";
-import { stopAllHostModulators } from "./host-modulators.js";
+import { hostModulators, stopAllHostModulators } from "./host-modulators.js";
 import { SafeInputRegistry, SafeSignalFilter, type SafeInputResult, type TakeoverMode } from "./safe-input.js";
 import { TriggerNoteClock, resolveTriggerNoteOptions, resolveGridDurationMs, type NoteTiming, type NoteGate } from "./trigger-note-clock.js";
 import { TriggerNoteScheduler } from "./trigger-note-scheduler.js";
@@ -402,17 +402,26 @@ export function getTargetKey(target: MappingTarget): string {
 }
 
 /**
- * The park of a stopped modulator is handed to the actuator, which keeps it
- * queued while Live is still accepting earlier values of that parameter.
- * Clearing the mapping set drops what is queued, so Clear All and Load
- * Preset wait here first. Bounded: a Live that never answers must not hold
- * the mapping lock.
+ * Stops every modulator and waits for its park at 0 to reach Live.
+ *
+ * The park is handed to the actuator, which keeps it queued while Live is
+ * still accepting earlier values of that parameter. Clearing the mapping set
+ * drops what is queued, so Clear All and Load Preset wait here first: only
+ * for the parameters the stopped modulators drove, and not at all when none
+ * was running. Bounded: a Live that never answers must not hold the mapping
+ * lock.
  */
 const PARK_SETTLE_TIMEOUT_MS = 1000;
-async function settleParkWrites(): Promise<void> {
+async function stopHostModulatorsAndPark(): Promise<void> {
+  const parked = new Set<string>();
+  for (const state of hostModulators.values()) {
+    for (const target of controlMappings.get(state.name) ?? []) parked.add(getTargetKey(target));
+  }
+  await stopAllHostModulators();
+  if (parked.size === 0) return;
   let timer: ReturnType<typeof setTimeout> | undefined;
   await Promise.race([
-    continuousTargetActuator.settle(),
+    Promise.all([...parked].map((targetKey) => continuousTargetActuator.settle(targetKey))),
     new Promise<void>((resolve) => { timer = setTimeout(resolve, PARK_SETTLE_TIMEOUT_MS); }),
   ]);
   clearTimeout(timer);
@@ -3007,8 +3016,7 @@ export const commands: Record<string, CommandSpec> = {
       // The modulators park their targets at 0 as they shut down, and that
       // park needs the mapping it is written through: they go before the
       // mapping set is cleared.
-      await stopAllHostModulators();
-      await settleParkWrites();
+      await stopHostModulatorsAndPark();
       controlMappings.clear();
       await cancelPendingMappingWrites();
       safeInputRegistry.clear();
@@ -3096,8 +3104,7 @@ export const commands: Record<string, CommandSpec> = {
       // The modulators park their targets at 0 as they shut down, and that
       // park needs the mapping it is written through: they go before the
       // mapping set is replaced.
-      await stopAllHostModulators();
-      await settleParkWrites();
+      await stopHostModulatorsAndPark();
       controlMappings.clear();
       await cancelPendingMappingWrites();
       safeInputRegistry.clear();

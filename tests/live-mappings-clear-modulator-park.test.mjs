@@ -179,6 +179,35 @@ test("Clear All parks the parameter when Live takes 15 ms to accept a write", as
   }
 });
 
+test("Clear All does not wait for a fader that is moving when no modulator runs, or one on another parameter", async () => {
+  for (const withModulator of [false, true]) {
+    reset();
+    const cutoff = makeParam("Cutoff");
+    const track = makeTrack("Synth", { devices: [{ name: "A", parameters: [cutoff] }] });
+    openSong([track]);
+    controlMappings.set("fader-1", [{ type: "mixer_volume", trackIndex: 0, smooth: 0.5 }]);
+    if (withModulator) {
+      controlMappings.set("toggle-1", [{ type: "device_param", trackIndex: 0, deviceIndex: 0, paramIndex: 0 }]);
+      await runLfo([0, 200]);
+    }
+    // A smoothed fader in motion: every frame restarts its ramp.
+    const { applyMapping } = await import("../src/live/mappings.ts");
+    let value = 0.2;
+    const stream = setInterval(() => { value += 0.01; void applyMapping("phone", "fader-1", value); }, 33);
+    await new Promise((resolve) => setTimeout(resolve, 150));
+
+    const startedAt = Date.now();
+    await commands.clearMappings.handler({});
+    const took = Date.now() - startedAt;
+    clearInterval(stream);
+    await settle();
+
+    assert.ok(took < 300, `modulator ${withModulator}: Clear All took ${took} ms`);
+    if (withModulator) assert.equal(cutoff.value, 0);
+  }
+});
+
+// Last in the file: its write never returns, and the actuator keeps counting it as in flight.
 test("Clear All still answers when Live never accepts a write", async () => {
   const param = makeParam("Cutoff");
   const track = makeTrack("Synth", { devices: [{ name: "A", parameters: [param] }] });
