@@ -5620,3 +5620,10 @@ body.automation-mode .xy-pad { cursor:crosshair; }
 /* The two switches of SNS share the whole height of their column. */
 .page-sensors .sensor-toggle-list { flex: 1 1 auto; min-height: 0; }
 .page-sensors .sensor-toggle-row { flex: 1 1 44px; }
+
+/* ---- MIX: the knobs keep a margin ------------------------------------------
+   Without any room around them the eight knobs read as one block of tiles.
+   Their grid gets back 8px around it and 6px between knobs; the faders use
+   the whole height, and the two titles and outlines stay gone. */
+.page-mixer .knobs-section { padding: 8px; }
+.page-mixer .grid-knobs { gap: 6px; }
