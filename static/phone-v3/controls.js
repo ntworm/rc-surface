@@ -961,11 +961,12 @@
       paintModulatorValue(el,state.depth);
       emitModulatorStateCoalesced(name, state);
     }
-    function end(pointerId) {
+    function end(pointerId, cancelled = false) {
       if (pointerId !== activeId) return;
       activeId = null;
       const mode = gestureMode || modeFor(name); gestureMode = null;
-      if (mode === 'A' || (mode === 'C' && state.pendingToggleOff && !state.moved)
+      // A touch the browser takes away is not a tap: a running toggle keeps running.
+      if (mode === 'A' || (mode === 'C' && state.pendingToggleOff && !state.moved && !cancelled)
         || (mode === 'B' && (state.depth < .02 || !state.moved))) deactivate();
       clearDrag();
       if (state.moved) window.RcControlConfig?.set(name, {rate: state.rate, depth: state.depth});

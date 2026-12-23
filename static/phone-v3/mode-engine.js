@@ -193,7 +193,8 @@
       return changedValue(state, 0, 'release', false);
     }
 
-    if (mode === 'C' && shouldToggleOff && state.on) {
+    // A touch the browser takes away is not a tap: the toggle stays on.
+    if (mode === 'C' && shouldToggleOff && state.on && !opts.cancelled) {
       if (state.value > 0) state.lastToggleValue = state.value;
       return changedValue(state, 0, 'toggle-off', false);
     }
