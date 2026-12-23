@@ -220,3 +220,46 @@ test("F2 a client that joins late must be told the shared surface state", async 
     await serverState.stopServer();
   }
 });
+
+test("F3 a pad left on by a phone that went away does not open lit on the next phone", async () => {
+  await serverState.startServer();
+  const port = serverState.actualPort;
+  const clients = [];
+  try {
+    const a = await openPhone(port, "juncao-phone-a");
+    clients.push(a);
+    await sleep(60);
+
+    // A toggle pad is on and a fader was moved when the page is reloaded.
+    a.ws.send(
+      JSON.stringify({
+        type: "snapshot",
+        data: {
+          controls: [
+            { name: "pad-1", value: 1 },
+            { name: "fader-1", value: 0.4 },
+          ],
+        },
+      }),
+    );
+    await sleep(200);
+    a.ws.close();
+    await sleep(200);
+
+    const late = await openPhone(port, "juncao-phone-late");
+    clients.push(late);
+    await sleep(200);
+    const told = { ...(late.hello.values ?? {}) };
+    Object.assign(told, syncedControls(late.received));
+
+    assert.equal(told["fader-1"], 0.4, "the fader position is still told to the next phone");
+    assert.equal(
+      told["pad-1"],
+      undefined,
+      "the note of that pad was released on disconnect: a pad told as on would need two taps to play",
+    );
+  } finally {
+    for (const c of clients) if (c.ws.readyState === WebSocket.OPEN) c.ws.close();
+    await serverState.stopServer();
+  }
+});

@@ -933,6 +933,10 @@ async function sendHello(ws: WebSocket, info: TrackedClient, path: string): Prom
       // they are the live truth of the mapped parameters.
       for (const [name, value] of surfaceControlValues) {
         if (Object.hasOwn(initValues, name)) continue;
+        // A pad or button that the host does not report is a held note or an
+        // unmapped switch. Its note is released when its phone goes away, so
+        // an "on" kept here would open the pad lit and eat the first tap.
+        if (name.startsWith("pad-") || name.startsWith("button-")) continue;
         initValues[name] = value;
       }
     }
