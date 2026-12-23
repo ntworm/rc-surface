@@ -163,3 +163,41 @@ for (const [what, edit, expected] of [
     assert.deepEqual(written, expected ? [expected] : []);
   });
 }
+
+// Live names a new track by its position ("2-Audio") and renumbers those names
+// when tracks come and go, so the neighbour may take the name of the deleted one.
+for (const [when, lookBetween] of [['right after the insert', false], ['after the fader moved again', true]]) {
+  test(`a deleted track is not replaced by the neighbour that Live renumbered (${when})`, async () => {
+    const set = song('1-Audio', '2-Audio');
+    const [first, mapped] = set.tracks;
+    const renumber = () => set.tracks.forEach((t, i) => { t.name = `${i + 1}-Audio`; });
+    open(set);
+    controlMappings.set('fader-1', volumeOf(1));
+    await move(0.4);
+    set.tracks.unshift(track('new'));
+    renumber();
+    if (lookBetween) await move(0.5);
+    set.tracks.splice(2, 1);
+    renumber();
+    await move(0.9);
+    assert.equal(first.name, '2-Audio');
+    assert.deepEqual(set.tracks.map((t) => t.mixer.volume.writes.length), [0, 0], 'the fader wrote a track nobody mapped');
+    const back = track('3-Audio');
+    set.tracks.push(back);
+    mapped.mixer.volume.writes.length = 0;
+    await move(0.6);
+    assert.deepEqual(set.tracks.map((t) => t.mixer.volume.writes.length > 0), [false, false, lookBetween]);
+  });
+}
+
+test('a copy with the same name made after the mapping does not replace the deleted track', async () => {
+  const set = song('Kick', 'Bass');
+  open(set);
+  controlMappings.set('fader-1', volumeOf(1));
+  await move(0.4);
+  set.tracks.push(track('Bass'));
+  await move(0.5);
+  set.tracks.splice(1, 1);
+  await move(0.9);
+  assert.deepEqual(set.tracks.map((t) => t.mixer.volume.writes.length), [0, 0]);
+});

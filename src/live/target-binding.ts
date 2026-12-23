@@ -21,10 +21,10 @@ export interface BindableTarget {
 interface Tie {
   id: string;
   name: string;
-  /** True when nothing else had this name when the target was tied. */
-  unique?: boolean;
-  /** The handles that were there when this one was found missing. */
-  lostAmong?: Set<string | undefined>;
+  /** Every handle that was in the list with it, or without it since it is gone. */
+  others: Set<string | undefined>;
+  /** Length of the list when `others` was read. */
+  size: number;
 }
 interface Binding {
   /** Null on the main track, which cannot move. */
@@ -35,38 +35,45 @@ interface Binding {
 
 const bindings = new WeakMap<object, Binding>();
 
-function tieOf(item: any): Tie | null {
+function idOf(item: any): string | undefined {
   const id = item?.handle?.id;
-  return id === undefined || id === null ? null : { id: String(id), name: String(item?.name ?? "") };
+  return id === undefined || id === null ? undefined : String(id);
+}
+
+function nameOf(item: any): string {
+  return String(item?.name ?? "");
 }
 
 /** The tie of the item at a position, with what is needed to know it again. */
 function tieAt(list: readonly any[], index: number): Tie | null {
-  const tie = tieOf(list[index]);
-  if (tie) tie.unique = list.filter((item) => String(item?.name ?? "") === tie.name).length === 1;
-  return tie;
+  const id = idOf(list[index]);
+  if (id === undefined) return null;
+  return { id, name: nameOf(list[index]), others: new Set(Array.from(list, idOf)), size: list.length };
 }
 
 /**
  * The position of a tied item, or -1 when it is gone. The usual case, nothing
  * moved, reads one item. Undo brings an item back under a new handle: the only
  * item with the name is taken as the one that returned, but never one that was
- * already there beside it.
+ * already there beside it. Live renumbers the names it gives ("3-Audio"
+ * becomes "2-Audio"), so a name alone may be that of the neighbour.
  */
 function positionOf(list: readonly any[], index: number, tie: Tie): number {
-  if (tieOf(list[index])?.id === tie.id) return index;
-  const ties = Array.from(list, tieOf);
-  const moved = ties.findIndex((item) => item?.id === tie.id);
+  if (idOf(list[index]) === tie.id) return index;
+  const ids = Array.from(list, idOf);
+  const moved = ids.indexOf(tie.id);
   if (moved >= 0) return moved;
-  const named = ties.filter((item) => item?.name === tie.name && !tie.lostAmong?.has(item.id));
-  if (named.length === 1 && (tie.unique || tie.lostAmong)) return ties.indexOf(named[0]!);
-  tie.lostAmong ??= new Set(ties.map((item) => item?.id));
+  const back = ids.flatMap((id, position) => !tie.others.has(id) && nameOf(list[position]) === tie.name ? [position] : []);
+  if (back.length === 1) return back[0]!;
+  for (const id of ids) tie.others.add(id);
   return -1;
 }
 
-/** The tie after an item was found: a new one only when it came back. */
+/** The tie after an item was found: its name and neighbours may be new. */
 function retie(list: readonly any[], position: number, tie: Tie): Tie {
-  return tieOf(list[position])?.id === tie.id ? tie : tieAt(list, position) ?? tie;
+  if (idOf(list[position]) !== tie.id || list.length !== tie.size) return tieAt(list, position) ?? tie;
+  tie.name = nameOf(list[position]);
+  return tie;
 }
 
 function trackList(song: any, target: BindableTarget): readonly any[] {
