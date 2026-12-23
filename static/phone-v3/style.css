@@ -5467,3 +5467,19 @@ body.automation-mode .xy-pad { cursor:crosshair; }
   .page-snapshots .morph-mode-btn { font-size: 11px; }
   .page-snapshots .morph-sync-btn, .page-snapshots .morph-mode-btn { height: auto; align-self: stretch; }
 }
+
+/* ---- SNS on the frame ------------------------------------------------------
+   The three panels use the pad and the head of the frame. The name of an
+   axis is 11px and its reading 18px: the reading is what is looked at. The
+   card of an axis loses its second outline when it sits in a panel that is
+   already outlined; the fill still marks its area. */
+.page-sensors { gap: var(--frame-gap); }
+.page-sensors .sensor-panel { gap: 6px; }
+.page-sensors .sensor-matrix { gap: 6px; }
+.page-sensors .sensor-axis-card { border-color: transparent; }
+.page-sensors .sensor-axis-card.active { border-color: rgba(90,200,250,0.42); }
+.page-sensors .axis-label { font-size: 11px; font-weight: 700; letter-spacing: 0.08em; color: var(--text2); }
+.page-sensors .sensor-val { font-size: 18px; line-height: 1; }
+.page-sensors .sensor-status-pill { font-weight: 700; }
+.page-sensors .sensor-toggle-list { gap: 6px; }
+.page-sensors .sensor-toggle-row { min-height: 44px; padding: 8px; border-color: transparent; }
