@@ -474,10 +474,6 @@
     };
   }
 
-  function contradictsLearnedFingers(descriptor, samples) {
-    return learnedFingerEvidence(descriptor, samples).contradiction;
-  }
-
   class GestureLibrary {
     constructor(options = {}) {
       this.threshold = Math.max(0.01, options.threshold ?? 0.18);
@@ -896,7 +892,6 @@
     weightsFromSpread,
     medianDescriptor,
     descriptorSpread,
-    contradictsLearnedFingers,
     learnedFingerEvidence,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

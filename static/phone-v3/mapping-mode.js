@@ -378,24 +378,6 @@
     return response;
   }
 
-  async function clearMobileMappingCategory(groupName) {
-    const group = CONTROL_GROUPS.find((candidate) => candidate.group === groupName);
-    if (!group) return;
-    for (const control of group.items) {
-      const key = mappingKey(control);
-      const legacyKey = legacyMappingKey(control);
-      if (state.currentMappings[key] || state.currentMappings[control] || (legacyKey && state.currentMappings[legacyKey])) {
-        const removed = await removeMappingKeys(key, legacyKey, () => {
-          delete state.currentMappings[key];
-          delete state.currentMappings[control];
-          if (legacyKey) delete state.currentMappings[legacyKey];
-        });
-        if (!removed) break;
-      }
-    }
-    renderAll();
-  }
-
   async function replaceMobileMappingConflict(oldControl, target) {
     const oldTargets = (state.currentMappings[oldControl] || []).filter((candidate) => !isSameTarget(candidate, target));
     let response;
@@ -567,7 +549,6 @@
   window.bindMobileTarget = bindMobileTarget;
   window.removeMobileMappingTarget = removeMobileMappingTarget;
   window.clearSelectedMobileControl = clearSelectedMobileControl;
-  window.clearMobileMappingCategory = clearMobileMappingCategory;
   window.replaceMobileMappingConflict = replaceMobileMappingConflict;
 
   async function saveMobileMappingPreset(name) {
@@ -1421,25 +1402,6 @@
     select.addEventListener('change', () => updateMobileTargetField(field, select.value));
     wrap.appendChild(span);
     wrap.appendChild(select);
-    container.appendChild(wrap);
-  }
-
-  function addEditorNumber(container, label, field, value, min, max, step) {
-    const wrap = document.createElement('label');
-    wrap.className = 'map-editor-field';
-    const span = document.createElement('span');
-    span.textContent = label;
-    const input = document.createElement('input');
-    input.type = 'number';
-    input.inputMode = 'decimal';
-    input.min = String(min);
-    input.max = String(max);
-    input.step = String(step);
-    input.value = String(value);
-    input.addEventListener('input', () => updateMobileTargetField(field, input.value, { refresh: false }));
-    input.addEventListener('change', () => updateMobileTargetField(field, input.value));
-    wrap.appendChild(span);
-    wrap.appendChild(input);
     container.appendChild(wrap);
   }
 

@@ -101,7 +101,7 @@ export default [
   },
   {
     // This one is a real ES module, unlike its siblings.
-    files: ["static/phone-v3/stage-mode-controller.js", "static/phone-v3/audio-descriptor-worklet.js"],
+    files: ["static/phone-v3/audio-descriptor-worklet.js"],
     languageOptions: { sourceType: "module" },
   },
   {

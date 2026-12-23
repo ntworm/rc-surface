@@ -366,7 +366,7 @@
       "count": 1
     },
     "max-lines-per-function": {
-      "count": 13
+      "count": 12
     }
   },
   "static/panel/mappings.test.mjs": {
@@ -384,7 +384,7 @@
   },
   "static/phone-v3/app.js": {
     "complexity": {
-      "count": 36
+      "count": 35
     },
     "max-lines": {
       "count": 1
@@ -712,14 +712,6 @@
       "count": 1
     }
   },
-  "static/phone-v3/stage-mode-controller.js": {
-    "complexity": {
-      "count": 2
-    },
-    "max-lines-per-function": {
-      "count": 1
-    }
-  },
   "static/phone-v3/static-pose-gesture.test.mjs": {
     "max-lines": {
       "count": 1
@@ -870,11 +862,6 @@
   "tests/session-recording.test.mjs": {
     "complexity": {
       "count": 2
-    }
-  },
-  "tests/stage-mode-fullscreen.test.mjs": {
-    "max-lines-per-function": {
-      "count": 1
     }
   },
   "tests/trigger-note-scheduler.test.mjs": {

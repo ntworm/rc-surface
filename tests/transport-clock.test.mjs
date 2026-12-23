@@ -8,26 +8,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
-  computeBeatPosition,
   computeSyncedLfoValue,
   computeSyncedPulseValue
 } from "../src/live/transport-clock.ts";
-
-test("computeBeatPosition calculates beat, bar and phase correctly", () => {
-  // At 0 beats in a 4/4 signature
-  assert.deepEqual(computeBeatPosition(0, 4), { beat: 1, bar: 1, phase: 0 });
-
-  // At 2.5 beats (3rd beat, half-phase)
-  assert.deepEqual(computeBeatPosition(2.5, 4), { beat: 3, bar: 1, phase: 0.5 });
-
-  // At 5.75 beats (2nd beat, 2nd bar)
-  assert.deepEqual(computeBeatPosition(5.75, 4), { beat: 2, bar: 2, phase: 0.75 });
-
-  // Fallback on invalid numerator (defaults to 4)
-  assert.deepEqual(computeBeatPosition(2.5, 0), { beat: 3, bar: 1, phase: 0.5 });
-  assert.deepEqual(computeBeatPosition(2.5, -1), { beat: 3, bar: 1, phase: 0.5 });
-  assert.deepEqual(computeBeatPosition(2.5, NaN), { beat: 3, bar: 1, phase: 0.5 });
-});
 
 test("computeSyncedLfoValue handles shapes correctly", () => {
   // Sine shape

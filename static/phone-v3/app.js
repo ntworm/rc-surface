@@ -615,14 +615,6 @@
           absolute: axis(e.absolute),
         };
 
-        const bubble = document.getElementById('level-bubble');
-        if (bubble) {
-          const pitch = Math.max(-45, Math.min(45, beta));
-          const roll = Math.max(-45, Math.min(45, gamma));
-          const tx = (roll / 45) * 50;
-          const ty = (pitch / 45) * 50; 
-          bubble.style.transform = `translate(${tx.toFixed(1)}px, ${ty.toFixed(1)}px)`;
-        }
         syncSensorTrackers();
       });
     } catch {
@@ -1536,8 +1528,6 @@
       if (label) label.textContent = T(key);
     };
     const lblRms = document.getElementById('lbl-audio-rms');
-    const lblEnvelope = document.getElementById('lbl-audio-envelope');
-    const lblGate = document.getElementById('lbl-audio-gate');
     const barRms = document.getElementById('bar-audio-rms');
     const AUDIO_DESCRIPTOR_CONTROLS = window.AudioDescriptorCatalog.map(({ field, name }) => [field, name]);
     const descriptorDisplays = window.AudioDescriptorCatalog.map(({ field, hzScale }) => ({
@@ -1752,11 +1742,6 @@
             barRms.style.width = pct + '%';
           }
           if (lblRms) lblRms.textContent = dispRms.toFixed(3);
-          if (lblEnvelope) lblEnvelope.textContent = safeEnvelope.toFixed(3);
-          if (lblGate) lblGate.textContent = data.gate ? 'ON' : 'OFF';
-          for (const [element, active] of [[lblGate, data.gate]]) {
-            element?.parentElement?.classList.toggle('active', Boolean(active));
-          }
 
           if (window.onControl) {
             window.onControl({ name: 'sensor.audio.rms',            value: dispRms });
@@ -1807,7 +1792,6 @@
       state.sensors.audio_reading = null;
       smoothedRms = 0;
       audioTimeline?.setState('off');
-      if (lblGate) lblGate.textContent = T('js.off', 'OFF');
 
       const lostAt = Date.now();
       audioLossActive = true;
@@ -1849,13 +1833,9 @@
           if (safe.state !== 'idle') allIdle = false;
         }
         const releasedRms = audioSafety.rms.signal.value;
-        const releasedEnvelope = audioSafety.envelope.signal.value;
         if (barRms) barRms.style.width = `${Math.min(100, Math.round(releasedRms * 250))}%`;
         if (lblRms) lblRms.textContent = releasedRms.toFixed(3);
-        if (lblEnvelope) lblEnvelope.textContent = releasedEnvelope.toFixed(3);
         window.onControl({ name: 'sensor.audio.gate', value: 0, lost: true });
-        if (lblGate) lblGate.textContent = T('js.off', 'OFF');
-        lblGate?.parentElement?.classList.remove('active');
         if (allIdle) audioLossActive = false;
       }
       if (audioProcessor) {
@@ -3271,8 +3251,6 @@
             if (Number.isFinite(num) && num > 0) window.currentNumerator = num;
             if (Number.isFinite(den) && den > 0) window.currentDenominator = den;
           }
-          const sigEl = document.getElementById('live-sig');
-          if (sigEl) sigEl.textContent = `${window.currentNumerator || 4}/${window.currentDenominator || 4}`;
         }
         if (msg.clock) {
           window.triggerNoteClockSnapshot = {...msg.clock,receivedAt:performance.now()};
@@ -3355,8 +3333,6 @@
             if (Number.isFinite(num) && num > 0) window.currentNumerator = num;
             if (Number.isFinite(den) && den > 0) window.currentDenominator = den;
           }
-          const sigEl = document.getElementById('live-sig');
-          if (sigEl) sigEl.textContent = `${window.currentNumerator || 4}/${window.currentDenominator || 4}`;
         }
         applyIncomingPlayheadState(msg);
         if (typeof window.updateTriggerNoteClockUI === 'function') {
@@ -3380,8 +3356,6 @@
           if (typeof state.signatureDenominator === 'number' && state.signatureDenominator > 0) {
             window.currentDenominator = state.signatureDenominator;
           }
-          const sigEl = document.getElementById('live-sig');
-          if (sigEl) sigEl.textContent = `${window.currentNumerator || 4}/${window.currentDenominator || 4}`;
           if (state.locators && typeof window.updateTransportLocators === 'function') {
             window.updateTransportLocators(state.locators);
           }

@@ -266,12 +266,6 @@ export class SafeInputRegistry {
     return result;
   }
 
-  deletePrefix(prefix: string): void {
-    for (const key of this.inputs.keys()) {
-      if (key.startsWith(prefix)) this.inputs.delete(key);
-    }
-  }
-
   deleteControl(controlName: string): void {
     const marker = `::${controlName}::`;
     for (const key of this.inputs.keys()) {

@@ -24,19 +24,14 @@ const {
   profiles,
 } = context.MappingInputContract;
 
-test('MIX offers eight stable knobs and faders in the mapping catalog and templates', () => {
-  vm.runInContext(fs.readFileSync(path.join(import.meta.dirname, '../panel/templates.js'), 'utf8'), context);
+test('MIX offers eight stable knobs and faders in the mapping catalog', () => {
   for (const kind of ['knob', 'fader']) {
     const group = getControlGroups().find((group) => group.items.includes(`${kind}-1`));
     assert.deepEqual(Array.from(group.items), Array.from({ length: 8 }, (_, i) => `${kind}-${i + 1}`));
     for (let i = 1; i <= 8; i += 1) {
       assert.equal(normalizeControl({ name: `${kind}-${i}`, value: 0.37 }).value, 0.37);
-      const template = context.MappingTemplates[kind === 'knob' ? 'instrument-macro' : 'mixer-8'];
-      assert.equal(template.mappings[`${kind}-${i}`][0][kind === 'knob' ? 'paramIndex' : 'trackIndex'], kind === 'knob' ? i : i - 1);
     }
   }
-  assert.equal(Object.keys(context.MappingTemplates['mixer-6'].mappings).filter((k) => k.startsWith('fader-')).length, 6,
-    'the old six-track template remains compatible');
 });
 
 
@@ -108,11 +103,4 @@ test('MAP catalog exposes one complete Toggles group without retired button IDs'
   assert.ok(group);assert.equal(group.group,'Toggles (1-8)');
   assert.deepEqual(Array.from(group.items),Array.from({length:8},(_,i)=>`toggle-${i+1}`));
   assert.ok(groups.every(entry=>entry.items.every(name=>!/^button-/.test(name))));
-});
-test('starter templates address only the new eight toggles',()=>{
-  vm.runInContext(fs.readFileSync(path.join(import.meta.dirname,'../panel/templates.js'),'utf8'),context);
-  for(const template of Object.values(context.MappingTemplates)) for(const name of Object.keys(template.mappings)) {
-    if(/^(toggle|button)-/.test(name))assert.match(name,/^toggle-[1-8]$/);
-  }
-  assert.equal(context.MappingTemplates['instrument-macro'].mappings['toggle-5'][0].type,'track_solo');
 });
