@@ -37,7 +37,7 @@
 <p class="m-filter" hidden><label for="m-q">Filtrar títulos</label><input id="m-q" type="search" autocomplete="off" autocapitalize="off" spellcheck="false"></p>
 <ol class="m-list">
 <li><a href="#instalar"><i>01</i><span>Instalar</span></a><ol><li><a href="#live">No Live</a></li><li><a href="#luna">No LUNA</a></li></ol></li>
-<li><a href="#celular"><i>02</i><span>Conectar o celular</span></a><ol><li><a href="#celular-live">No Live</a></li><li><a href="#celular-luna">No LUNA</a></li></ol></li>
+<li><a href="#celular"><i>02</i><span>Conectar o celular</span></a><ol><li><a href="#celular-live">No Live</a></li><li><a href="#celular-icone">No Live, como app na tela inicial</a></li><li><a href="#celular-luna">No LUNA</a></li></ol></li>
 <li><a href="#primeiro"><i>03</i><span>Primeiro mapeamento</span></a></li>
 <li><a href="#tela"><i>04</i><span>A tela do celular</span></a></li>
 <li><a href="#perf"><i>05</i><span>Performance</span></a></li>
@@ -85,6 +85,10 @@
 <p>Para o aviso não aparecer mais, abra a aba <b>Rede</b> do painel, vá até <b>Certificado</b> e siga os três passos para instalar a autoridade <b>RC Surface local CA</b> no celular.</p>
 <p>Se a página não abrir, use <b>ACHAR CONFIGURAÇÃO</b>, na aba <b>Rede</b>: o painel mostra um QR code por endereço do computador, um de cada vez. Leia cada um até o celular conectar. O endereço que funcionou fica guardado para aquela rede.</p>
 <figure class="larga"><img src="img/pt-BR/painel-rede.png" width="1120" height="1120" loading="lazy" alt="Aba Rede do painel, com o endereço usado no QR code"><figcaption>Aba Rede do painel, com o endereço usado no QR code</figcaption></figure>
+<h3 id="celular-icone">No Live, como app na tela inicial</h3>
+<p>A página pode abrir como um app, na horizontal e sem a barra do navegador. Instale o certificado antes, ou o app pode não abrir.</p>
+<ol><li><span>Conecte o celular uma vez.</span></li><li><span>No iPhone, toque em Compartilhar e depois em Adicionar à Tela de Início. No Android, abra o menu do navegador e toque em Adicionar à tela inicial ou em Instalar app.</span></li></ol>
+<p>O ícone guarda o endereço deste computador. Se o endereço mudar, leia o QR code e adicione a página de novo.</p>
 <h3 id="celular-luna">No LUNA</h3>
 <ol><li><span>Abra o add-on RC Surface no LUNA.</span></li><li><span>Aponte a câmera do celular para o QR code da janela do add-on. A página do celular abre no navegador.</span></li><li><span>Se a câmera não ler o código, abra no celular o endereço que aparece em <b>LINK</b>.</span></li><li><span>Segure o celular na horizontal. A janela do add-on passa a mostrar <b>1 PHONE CONNECTED</b>.</span></li></ol>
 <p>O celular e o computador precisam estar no mesmo Wi-Fi, os dois com internet, porque a página do celular vem do servidor do RC Surface.</p>
@@ -96,8 +100,8 @@
 <p>Para ligar um controle do celular a um parâmetro da DAW:</p>
 <ol><li><span>Na DAW, escolha um parâmetro fácil de ver, como o volume de uma track.</span></li><li><span>No celular, abra a aba MIX e toque em <b>MAP</b>, perto do BPM. Os controles que podem ser ligados ganham contorno azul.</span></li><li><span>Toque num deles, como o knob 1.</span></li><li><span>Toque em <b>Bind</b>.</span></li><li><span>Abra <b>Tracks</b>, escolha a track e toque no volume dela, em <b>Mixer</b>. Para um parâmetro de plug-in, abra o device dentro da track. O <b>Tempo</b> fica em <b>Song / Main / Master</b>.</span></li><li><span>Toque em <b>MAP</b> outra vez para sair e mexa no controle. O parâmetro da DAW acompanha.</span></li></ol>
 <p>No editor do MAP você ainda encontra <b>Atualizar</b>, para quando as tracks ou os devices mudaram, <b>Desfazer o bind</b>, que tira o destino do controle, <b>Limpar o controle</b>, <b>Limpar todos os mapeamentos</b> e os <b>Presets</b>.</p>
-<figure class="larga"><img src="img/pt-BR/map.png" width="1560" height="720" loading="lazy" alt="Aba MIX com o MAP ligado: o contorno azul marca o que pode ser ligado"><figcaption>Aba MIX com o MAP ligado: o contorno azul marca o que pode ser ligado</figcaption></figure>
-<figure class="larga"><img src="img/pt-BR/bind.png" width="1560" height="720" loading="lazy" alt="Editor do knob 1, com Bind e Trigger Note"><figcaption>Editor do knob 1, com Bind e Trigger Note</figcaption></figure>
+<figure class="larga"><img src="img/pt-BR/map.png" width="1600" height="738" loading="lazy" alt="Aba MIX com o MAP ligado: o contorno azul marca o que pode ser ligado"><figcaption>Aba MIX com o MAP ligado: o contorno azul marca o que pode ser ligado</figcaption></figure>
+<figure class="larga"><img src="img/pt-BR/bind.png" width="1600" height="738" loading="lazy" alt="Editor do knob 1, com Bind e Trigger Note"><figcaption>Editor do knob 1, com Bind e Trigger Note</figcaption></figure>
 </section>
 <section class="m-sec" id="tela">
 <h2><i>04</i><span>A tela do celular</span></h2>
@@ -113,17 +117,17 @@
 <p>O seletor de modo fica no meio da aba, com quatro botões: A, B, C e D. O modo escolhido vale para os pads e os LFOs, menos os que tiverem um modo próprio no <b>CFG</b>.</p>
 <ul><li><span>Modo A, momentâneo: o valor começa em zero, sobe conforme você arrasta para cima e volta a zero quando você solta. Um pad de nota dispara no toque, e um LFO fica ligado enquanto você segura.</span></li><li><span>Modo B, hold: arraste e solte, e o valor fica onde você deixou. Num LFO, um toque sem arrastar desliga. Para o toque também zerar um pad, escolha <b>Zerar</b> em <b>Toque sem arrasto</b>, no <b>CFG</b>.</span></li><li><span>Modo C, toggle: um toque liga e outro toque desliga. Arrastar na vertical remodula o valor sem desligar.</span></li><li><span>Modo D, burst: o toque dispara um envelope de uma vez só, com pico em 1. Arraste na vertical para mudar o pico entre 0,15 e 1.</span></li></ul>
 <p>Cada LFO tem onda, modo e tempo. No <b>CFG</b>, escolha <b>Senoide</b>, <b>Triangular</b>, <b>Rampa ↑</b>, <b>Rampa ↓</b> ou <b>Quadrada</b>. Cada slot mostra o nome curto da onda e o modo efetivo. Arraste na horizontal para mudar a velocidade e na vertical para mudar a profundidade.</p>
-<figure class="larga"><img src="img/pt-BR/cfg.png" width="1560" height="720" loading="lazy" alt="Ajustes de um controle, abertos pelo botão CFG"><figcaption>Ajustes de um controle, abertos pelo botão CFG</figcaption></figure>
+<figure class="larga"><img src="img/pt-BR/cfg.png" width="1600" height="738" loading="lazy" alt="Ajustes de um controle, abertos pelo botão CFG"><figcaption>Ajustes de um controle, abertos pelo botão CFG</figcaption></figure>
 <p>Os dois pads XY, <b>XY 1</b> e <b>XY 2</b>, ficam parados onde você solta ou continuam em movimento, conforme o <b>CFG</b>: <b>Estático</b> ou <b>Física</b>. Em Física você ajusta a velocidade, o atrito e o quique. Cada eixo é mapeado separado, como X e Y.</p>
-<p>O bloco <b>UTIL</b>, no canto direito, é o atalho dos snapshots: toque em <b>CAP</b> e num slot de 1 a 4 para guardar o estado atual, e toque só no slot para voltar a ele. <b>OFF</b> desliga pads e LFOs, para os loops de AUT e devolve os XY ao centro. Os loops gravados continuam guardados.</p>
-<figure class="larga"><img src="img/pt-BR/perf.png" width="1560" height="720" loading="lazy" alt="Aba PERF com pads, pads XY e LFOs"><figcaption>Aba PERF com pads, pads XY e LFOs</figcaption></figure>
+<p>O bloco do canto direito é o atalho dos snapshots: toque em <b>CAP</b> e num slot de 1 a 4 para guardar o estado atual, e toque só no slot para voltar a ele. <b>OFF</b> desliga pads e LFOs, para os loops de AUT e devolve os XY ao centro. Os loops gravados continuam guardados.</p>
+<figure class="larga"><img src="img/pt-BR/perf.png" width="1600" height="738" loading="lazy" alt="Aba PERF com pads, pads XY e LFOs"><figcaption>Aba PERF com pads, pads XY e LFOs</figcaption></figure>
 </section>
 <section class="m-sec" id="mix">
 <h2><i>06</i><span>Mixer</span></h2>
-<p>A aba MIX tem oito knobs, <b>KNOBS</b>, e oito faders, <b>FADERS</b>.</p>
+<p>A aba MIX tem oito knobs, à esquerda, e oito faders, à direita.</p>
 <ul><li><span>Arraste na vertical para definir o valor.</span></li><li><span>O duplo toque no fader volta ao valor inicial: 85%, ou 50% em parâmetros bipolares, como o pan. Você pode mudar esse valor no <b>CFG</b>.</span></li><li><span>O duplo toque no knob volta a 50%.</span></li><li><span>Um fader ligado a um parâmetro bipolar preenche a partir do centro, porque o meio é o repouso dele.</span></li></ul>
 <p>Na aba MIX você liga volume, pan, sends, EQ e macros da DAW.</p>
-<figure class="larga"><img src="img/pt-BR/mix.png" width="1560" height="720" loading="lazy" alt="Aba MIX com knobs e faders"><figcaption>Aba MIX com knobs e faders</figcaption></figure>
+<figure class="larga"><img src="img/pt-BR/mix.png" width="1600" height="738" loading="lazy" alt="Aba MIX com knobs e faders"><figcaption>Aba MIX com knobs e faders</figcaption></figure>
 </section>
 <section class="m-sec" id="notas">
 <h2><i>07</i><span>Trigger Note</span></h2>
@@ -142,30 +146,30 @@
 <h2><i>08</i><span>Snapshots</span></h2>
 <p>A aba SNP guarda o estado de todos os controles de performance num instante e deixa você misturar entre os snapshots.</p>
 <ol><li><span>Coloque os controles no estado que quer guardar.</span></li><li><span>Aperte <b>CAPTURAR</b>.</span></li><li><span>Toque num slot vazio. O slot passa a guardar o estado atual.</span></li></ol>
-<p>São oito slots, de 1 a 8, e os quatro primeiros são os mesmos do bloco <b>UTIL</b>. <b>Limpar slots</b> apaga os oito na hora, sem confirmar e sem volta.</p>
+<p>São oito slots, de 1 a 8, e os quatro primeiros são os mesmos do canto direito da PERF. <b>Limpar slots</b> apaga os oito na hora, sem confirmar e sem volta.</p>
 <p>Em <b>Grade (1-8)</b>, tocar num slot leva os controles do estado atual até o dele. O <b>Tempo de transição</b> define quanto isso demora: em <b>Free</b>, de 0,1 s a 5,0 s; em <b>Sync</b>, uma duração musical.</p>
 <p>Em <b>Vetor XY (1-4)</b>, aparece um pad com quatro cantos, um para cada snapshot, e você arrasta o ponto para misturar os quatro.</p>
 <p>Os parâmetros mapeados na DAW acompanham o morph durante a transição.</p>
-<figure class="larga"><img src="img/pt-BR/snp.png" width="1560" height="720" loading="lazy" alt="Aba SNP com os oito slots de snapshot"><figcaption>Aba SNP com os oito slots de snapshot</figcaption></figure>
+<figure class="larga"><img src="img/pt-BR/snp.png" width="1600" height="738" loading="lazy" alt="Aba SNP com os oito slots de snapshot"><figcaption>Aba SNP com os oito slots de snapshot</figcaption></figure>
 </section>
 <section class="m-sec" id="sensores">
 <h2><i>09</i><span>Sensores</span></h2>
 <h3 id="sensores-sns">SNS</h3>
 <p>A aba SNS mostra as leituras do aparelho. Cada leitura pode ser ligada a um parâmetro da DAW pelo <b>MAP</b>.</p>
-<p><b>MOVIMENTO</b> traz seis eixos: <b>GX</b>, <b>GY</b> e <b>GZ</b> do giroscópio, e <b>AX</b>, <b>AY</b> e <b>AZ</b> do acelerômetro. <b>ORIENTAÇÃO</b> traz três ângulos: <b>YAW</b>, <b>PITCH</b> e <b>ROLL</b>. As duas chaves de <b>VISÃO LOCAL</b> mostram e escondem os painéis; elas não cortam a transmissão do sensor.</p>
+<p>A leitura de movimento tem seis eixos: <b>GX</b>, <b>GY</b> e <b>GZ</b> do giroscópio, e <b>AX</b>, <b>AY</b> e <b>AZ</b> do acelerômetro. A leitura de orientação tem três ângulos: <b>YAW</b>, <b>PITCH</b> e <b>ROLL</b>. As chaves <b>Movimento visível</b> e <b>Orientação visível</b> mostram e escondem os painéis; elas não cortam a transmissão do sensor.</p>
 <p>Se as leituras não se mexerem, abra a engrenagem da aba SNS, toque em <b>Ativar sensores</b> e aceite o pedido do navegador.</p>
-<figure class="larga"><img src="img/pt-BR/sns.png" width="1560" height="720" loading="lazy" alt="Aba SNS com as leituras de movimento e orientação"><figcaption>Aba SNS com as leituras de movimento e orientação</figcaption></figure>
+<figure class="larga"><img src="img/pt-BR/sns.png" width="1600" height="738" loading="lazy" alt="Aba SNS com as leituras de movimento e orientação"><figcaption>Aba SNS com as leituras de movimento e orientação</figcaption></figure>
 <h3 id="sensores-aud">AUD</h3>
 <p>A aba AUD abre o microfone. Ligue <b>Entrada de áudio</b>; o seletor começa em <b>Padrão do navegador</b> e lista as entradas disponíveis.</p>
 <p>Doze leituras formam quatro grupos: <b>Ataques</b>, com <b>Transiente</b>, <b>Kick</b> e <b>Snare</b>; <b>Timbre</b>, com <b>Brilho</b>, <b>Centroide</b> e <b>Rolloff 95%</b>; <b>Textura</b>, com <b>Fluxo</b>, <b>Flatness</b> e <b>Dispersão</b>; e <b>Bandas</b>, com <b>Graves</b>, <b>Médios</b> e <b>Agudos</b>.</p>
 <p>A aba abre em <b>Amplitude</b>. Toque num grupo, na barra do gráfico, para ver os knobs dele, como <b>SENS</b>, <b>RELEASE</b>, <b>CURVA</b>, <b>SUAVE</b> e <b>GANHO</b>.</p>
 <p>Para modular por áudio, entre no <b>MAP</b>, escolha uma leitura e use <b>Bind</b> num parâmetro. Comece com uma faixa de saída pequena.</p>
-<figure class="larga"><img src="img/pt-BR/aud.png" width="1560" height="720" loading="lazy" alt="Aba AUD com o gráfico e as leituras do som"><figcaption>Aba AUD com o gráfico e as leituras do som</figcaption></figure>
+<figure class="larga"><img src="img/pt-BR/aud.png" width="1600" height="738" loading="lazy" alt="Aba AUD com o gráfico e as leituras do som"><figcaption>Aba AUD com o gráfico e as leituras do som</figcaption></figure>
 <h3 id="sensores-vid">VID</h3>
 <p>A aba VID usa a câmera para acompanhar uma mão na frente do celular. Ligue <b>CÂMERA</b> e aceite o pedido do navegador.</p>
 <p>Para ensinar uma pose, toque em <b>CAPTURAR POSE</b> e segure a mão parada até salvar. Repita até ter três exemplos e toque em <b>TESTE</b> para ver o reconhecimento. <b>APAGAR ÚLTIMA</b> tira o exemplo mais novo, <b>LIMPAR</b> apaga todos e <b>+ ADICIONAR POSE</b> cria poses novas.</p>
 <p>A faixa de baixo mostra a posição da mão (<b>X</b>, <b>Y</b> e <b>Z</b>), o tamanho da palma (<b>PALM</b>) e para onde ela aponta (<b>FACE</b>). Todas podem ser mapeadas.</p>
-<figure class="larga"><img src="img/pt-BR/vid.png" width="1560" height="720" loading="lazy" alt="Aba VID com a câmera e o banco de poses"><figcaption>Aba VID com a câmera e o banco de poses</figcaption></figure>
+<figure class="larga"><img src="img/pt-BR/vid.png" width="1600" height="738" loading="lazy" alt="Aba VID com a câmera e o banco de poses"><figcaption>Aba VID com a câmera e o banco de poses</figcaption></figure>
 </section>
 <section class="m-sec" id="gravar">
 <h2><i>10</i><span>Gravar e transporte</span></h2>
@@ -178,11 +182,11 @@
 <p>A aba REC do LUNA é outra tela, com os nomes em inglês, e não precisa do AbletonOSC. A linha do tempo mostra os marcadores da sessão, com <b>START</b> e <b>END</b> nas pontas do trecho.</p>
 <ol><li><span>Pare a reprodução no LUNA e abra <b>REC</b> no celular.</span></li><li><span>Em <b>UNTIL</b>, escolha <b>→ MARKER</b> para gravar um trecho, ou <b>NO END</b> para gravar até você parar. Para o trecho, toque em <b>START</b> ou em <b>END</b> e depois no marcador que você quer. O botão <b>+</b> cria um marcador na posição atual.</span></li><li><span>Toque em <b>ARM</b> na faixa que vai gravar. O <b>+</b> ao lado das faixas cria outra: vazia (<b>EMPTY</b>), cópia (<b>DUPLICATE</b>) ou cópia com os takes (<b>DUPLICATE + TAKES</b>).</span></li><li><span>Ajuste a preparação: <b>PRE-ROLL</b> toca 1, 2 ou 4 compassos antes, ou nenhum em <b>OFF</b>, e <b>COUNT-IN</b> conta antes de começar.</span></li><li><span>Com <b>→ MARKER</b>, <b>LOOPS</b> repete o trecho: 1, 2, 3 ou sem limite.</span></li><li><span>Toque em <b>REC</b>. O mesmo botão vira <b>CANCEL</b> durante a contagem e <b>STOP</b> durante a gravação.</span></li></ol>
 <p><b>REHEARSE</b> toca o trecho sem gravar. <b>UNDO</b> desfaz a última ação que o LUNA permite desfazer. <b>PRE-ROLL</b>, <b>COUNT-IN</b> e <b>LOOPS</b> só mudam com o transporte parado.</p>
-<figure class="larga"><img src="img/pt-BR/rec.png" width="1560" height="720" loading="lazy" alt="Aba REC no LUNA, com o trecho entre START e END"><figcaption>Aba REC no LUNA, com o trecho entre START e END</figcaption></figure>
+<figure class="larga"><img src="img/pt-BR/rec.png" width="1600" height="738" loading="lazy" alt="Aba REC no LUNA, com o trecho entre START e END"><figcaption>Aba REC no LUNA, com o trecho entre START e END</figcaption></figure>
 <p>Na página <b>TAKES</b>, as gravações aparecem da mais nova para a mais antiga. Toque numa para escolher. Para comparar duas do mesmo trecho e das mesmas faixas, marque <b>A</b> e <b>B</b> e toque em <b>COMPARE A/B</b>, com o transporte parado.</p>
 <h3 id="gravar-trn">Transporte</h3>
 <p><b>TRN</b> abre <b>PLAY</b>, <b>STOP</b>, os marcadores anterior e próximo, o <b>CLICK</b> e a lista <b>LOCATORS</b>, com os marcadores e uma busca.</p>
-<figure class="larga"><img src="img/pt-BR/trn.png" width="1560" height="720" loading="lazy" alt="Transporte aberto pelo botão TRN"><figcaption>Transporte aberto pelo botão TRN</figcaption></figure>
+<figure class="larga"><img src="img/pt-BR/trn.png" width="1600" height="738" loading="lazy" alt="Transporte aberto pelo botão TRN"><figcaption>Transporte aberto pelo botão TRN</figcaption></figure>
 </section>
 <section class="m-sec" id="aut">
 <h2><i>11</i><span>Loops de movimento</span></h2>
