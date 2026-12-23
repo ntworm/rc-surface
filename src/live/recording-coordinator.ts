@@ -581,7 +581,11 @@ export class RecordingCoordinator extends EventEmitter {
       // nor fail the read.
       if (!markerRead && (operation.name === 'read' || this.value('color:'+i) === null)) packets.push([REC_PREFLIGHT.trackColor,i]);
     }
-    for (const ref of markerRead?(this.selected?[this.selected]:[]):monitorRefs??this.activeTracks()) {packets.push([REC_PREFLIGHT.trackMonitor,ref.index]);keys.push('monitor:'+ref.index);}
+    // STOP never decides on a monitor state, and a recorded track that was
+    // deleted leaves an index AbletonOSC does not answer for: asking would
+    // fail every STOP with REC:UNKNOWN and keep the recorder locked.
+    const stopping = operation.name === 'stop';
+    for (const ref of markerRead?(this.selected?[this.selected]:[]):stopping?[]:monitorRefs??this.activeTracks()) {packets.push([REC_PREFLIGHT.trackMonitor,ref.index]);keys.push('monitor:'+ref.index);}
     if (!markerRead && (this.range?.loop || this.range?.end || this.capture || this.preRollRequested || this.preRoll)) { packets.push([REC_LOOP.getStart], [REC_LOOP.getLength]); keys.push('loopStart', 'loopLength'); }
     // Tempo feeds the phone's cursor interpolation on every read, but only a
     // pre-roll depends on it: a silent tempo reply must not stall unrelated

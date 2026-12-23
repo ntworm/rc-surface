@@ -2166,3 +2166,47 @@ for (const [what,change] of [
   assert.equal(f.values.click,false);assert.equal(f.values.loopStart,4);assert.equal(f.values.punchIn,false);
   assert.equal(f.coordinator.snapshot().preRoll,null);
 });
+
+// AbletonOSC raises on a track index that no longer exists and answers nothing.
+function silentOutOfRange(f){
+  const send=f.osc.send;
+  f.osc.send=(address,args=[])=>{
+    const index=args[0]?.value;
+    if(/^\/live\/track\/get\//.test(address)&&Number.isInteger(index)&&index>=f.song.tracks.length){f.sent.push([address,args]);return;}
+    send(address,args);
+  };
+}
+test('REC the last track deleted during the take: STOP still answers and the next REC records',async t=>{
+  const f=captureFixture(t);silentOutOfRange(f);
+  f.song.tracks[0].arm=false;f.song.tracks[1].arm=true;
+  await f.coordinator.record([{index:1,id:'22',name:'Bass'}],f.range,f.context,0,1);
+  assert.equal(f.values.punchOut,true);
+  f.song.tracks.splice(1,1);
+  await f.coordinator.stop(f.context);
+  assert.equal(f.values.record,false);assert.equal(f.values.punchOut,false);
+  f.song.tracks[0].arm=true;
+  await f.coordinator.record([recordingTrack],f.range,f.context,0,1);
+  assert.equal(f.values.record,true);
+  await f.coordinator.stop(f.context);
+});
+test('REC two recorded tracks, the first deleted during the take: STOP still answers and the next REC records',async t=>{
+  const f=captureFixture(t);silentOutOfRange(f);
+  f.song.tracks[1].arm=true;
+  await f.coordinator.record([recordingTrack,{index:1,id:'22',name:'Bass'}],f.range,f.context,0,1);
+  f.song.tracks.splice(0,1);
+  await f.coordinator.stop(f.context);
+  assert.equal(f.values.record,false);assert.equal(f.values.punchOut,false);
+  await f.coordinator.record([{index:0,id:'22',name:'Bass'}],f.range,f.context,0,1);
+  assert.equal(f.values.record,true);
+  await f.coordinator.stop(f.context);
+});
+test('REC pre-roll with the last track deleted: STOP gives back the click, the loop start and Punch In',async t=>{
+  const f=preRollFixture(t);silentOutOfRange(f);
+  f.song.tracks[1].arm=true;
+  await f.coordinator.record({index:1,id:'22',name:'Bass'},f.range,f.context,1);
+  assert.equal(f.values.click,true);assert.equal(f.values.loopStart,32);assert.equal(f.values.punchIn,true);
+  f.song.tracks.splice(1,1);
+  await f.coordinator.stop(f.context);
+  assert.equal(f.values.click,false);assert.equal(f.values.loopStart,4);assert.equal(f.values.punchIn,false);
+  assert.equal(f.coordinator.snapshot().preRoll,null);
+});
