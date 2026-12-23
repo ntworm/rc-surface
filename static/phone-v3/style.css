@@ -208,6 +208,8 @@ body { display: flex; flex-direction: column; touch-action: none; }
    in the group on every page, even on a page that hides it, so the keys
    around it never move with the page. */
 .sync-gear-slot { display: inline-flex; flex: 0 0 28px; width: 28px; }
+/* A page with no settings has no gear and no empty cell where it would be. */
+.sync-gear-slot:has(> [hidden]) { display: none; }
 /* The contextual calibration is the first key of the sync group: its box is
    sized here, not by its label, and it takes no room at all on a page that
    does not ask for it. The keys that follow it in the group never move. */
@@ -1723,17 +1725,12 @@ body.stage-mode .fader {
   box-sizing: border-box;
   transition: background 0.08s, transform 0.08s, border-color 0.08s;
 }
-/* Keep the original lateral header. Left-anchored transport controls do not
-   recenter when trailing contextual options disappear. Only MIX reserves AUT:
-   CFG is shared with PERF and must keep the same cell in those two pages. */
-body[data-header-page]:not([data-header-page="performance"]):not([data-header-page="mixer"]) #btn-aut-mode,
+/* AUT acts on PERF only, CFG on PERF and MIX, MAP everywhere but REC. AUT is
+   the last key of the panel, after CFG: a page that has no AUT leaves no
+   empty cell in the row and CFG keeps the same cell on PERF and on MIX. */
+body[data-header-page]:not([data-header-page="performance"]) #btn-aut-mode,
 body[data-header-page]:not([data-header-page="performance"]):not([data-header-page="mixer"]) #btn-cfg-mode,
 body[data-header-page="recording"] #btn-map-mode { display: none; }
-body[data-header-page="mixer"] #btn-aut-mode {
-  display: inline-flex;
-  visibility: hidden;
-  pointer-events: none;
-}
 .ablt-map-btn.on {
   background: rgba(255, 161, 51, 0.16);
   border-color: var(--accent);

@@ -78,8 +78,8 @@
       <button id="btn-header-next" class="ablt-map-btn transport-btn" type="button" title="Next Locator" aria-label="Next Locator" data-i18n-title="trn.nextLocator" data-i18n-aria-label="trn.nextLocator"><span class="transport-symbol transport-symbol-next" aria-hidden="true"></span></button>
       <button id="btn-trn-mode" class="ablt-map-btn" type="button" data-i18n="hdr.trn">TRN</button>
       <button id="btn-map-mode" class="ablt-map-btn" type="button" aria-pressed="false" data-i18n="hdr.map">MAP</button>
-      <button id="btn-aut-mode" class="ablt-map-btn" type="button" aria-pressed="false">AUT</button>
       <button id="btn-cfg-mode" class="ablt-map-btn" type="button" aria-pressed="false" data-i18n="hdr.cfg">CFG</button>
+      <button id="btn-aut-mode" class="ablt-map-btn" type="button" aria-pressed="false">AUT</button>
     </div>
 
     <!-- The local destinations of the REC page: they live in the header,
@@ -100,13 +100,13 @@
            the metronome fits in the box of the CLICK, in every language. -->
       <button id="btn-calibrate-sensors-header" class="sync-mode-btn" style="min-width: 65px;" hidden aria-describedby="calibration-message">CALIBRATE</button>
       <button id="rec-click" type="button" class="sync-mode-btn rec-header-click" data-i18n="rec.click">CLICK</button>
-      <button id="btn-sync-mode" class="sync-mode-btn sync" data-i18n="hdr.sync">SYNC</button>
-      <!-- The gear of the settings keeps its place in the group on every
-           page: the room of the key is reserved even on a page that hides
-           it, so the keys of the group never move with the page. -->
+      <!-- The gear of the settings comes before SYNC and takes no room on a
+           page that hides it. SYNC and the stage key are held by the right
+           edge of the group, so they never move with the page. -->
       <span class="sync-gear-slot">
         <button id="btn-sync-settings" class="sync-mode-btn" style="min-width: 28px; padding: 0 4px;">⚙</button>
       </span>
+      <button id="btn-sync-mode" class="sync-mode-btn sync" data-i18n="hdr.sync">SYNC</button>
       <!-- Stage mode is an icon button: a fixed 30x30 box that draws the
            corners opening (enter) or folding back (leave). The localized
            wording (FULLSCREEN / EXIT FULLSCREEN / TELA CHEIA / SAIR DA TELA
