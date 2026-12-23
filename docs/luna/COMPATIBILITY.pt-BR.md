@@ -1,6 +1,6 @@
 # Compatibilidade — RC Surface for LUNA 1.0.0
 
-Requer LUNA 3.1.3 ou posterior. Para acessar os fones de ouvido, use o LUNA 3.1.4 ou posterior.
+Requer LUNA 3.1.3 ou posterior.
 
 Controle a sessão do LUNA pelo celular. Instale o RC Surface como complemento no LUNA. Você não precisa de um aplicativo separado.
 

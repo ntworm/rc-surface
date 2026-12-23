@@ -1,6 +1,6 @@
 # Installation — RC Surface for LUNA 1.0.0
 
-Requires LUNA 3.1.3 or later (headphone access requires 3.1.4 or later), a phone with a current browser, internet on both devices, and the phone on the same network (same Wi-Fi) as the computer.
+Requires LUNA 3.1.3 or later, a phone with a current browser, internet on both devices, and the phone on the same network (same Wi-Fi) as the computer.
 
 1. Get the [30-day trial](https://gabworm.gumroad.com/l/rc-surface-luna-trial) from Gumroad. You receive the add-on file (`RC-Surface-LUNA-1.0.0.lunaaddon`) and a license key.
 2. Double-click the `.lunaaddon` file. LUNA installs it.
