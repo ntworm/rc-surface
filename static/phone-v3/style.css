@@ -5649,3 +5649,23 @@ body.automation-mode .xy-pad { cursor:crosshair; }
   .topbar .ableton-panel { gap: 2px; padding: 1px 2px; }
   .topbar .ableton-panel .ablt-map-btn.transport-btn { width: 28px; min-width: 28px; }
 }
+
+/* ---- MIX: a knob fills its cell ---------------------------------------------
+   The dial of a knob was 47px in a cell of 88 by 144: it used half of the
+   width it had and a third of the height. The dial is now measured from its
+   own cell (82% of the width, or the height that the number and the name
+   leave free), so it is as large as the cell allows on every phone: 72px on
+   a 780 by 360 screen. The ring and the pointer are a little heavier and the
+   number is 14px. The cell, which is the touch area, does not change. */
+@media (orientation: landscape) {
+  .page-mixer .mixer-layout-container { --mixer-dial-size: clamp(32px, min(9vw, calc((100dvh - 150px) / 2)), 96px); }
+}
+@supports (container-type: size) {
+  .page-mixer .knob { container-type: size; --mixer-dial-size: clamp(32px, min(82cqw, calc(100cqh - 46px)), 96px); }
+}
+.page-mixer .knob-face::before { mask-image: radial-gradient(circle closest-side, transparent calc(100% - 4.5px), #000 calc(100% - 4px)); }
+.page-mixer .knob-dial { inset: 8px; }
+.page-mixer .knob-dial::after { top: 3px; width: 4px; height: 26%; }
+.page-mixer .knob .num { font-size: 14px; }
+/* The marker of the host value turns around the middle of the dial, whatever its size. */
+.page-mixer .knob.safe-takeover[data-safe-mode="pickup"] .knob-face::after { transform-origin: 50% calc(var(--mixer-dial-size) / 2 - 3px); }
