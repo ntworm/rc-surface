@@ -5440,3 +5440,30 @@ body.automation-mode .xy-pad { cursor:crosshair; }
 .page-mixer .grid-knobs, .page-mixer .row-faders { padding: 0; }
 .page-mixer .knob .num, .page-mixer .fader .num { font-size: 13px; line-height: 1; margin-top: 6px; }
 .page-mixer .knob .sub-label, .page-mixer .fader .sub-label { font-size: var(--frame-small); line-height: 1.2; margin-top: 2px; }
+
+/* ---- SNP on the frame ------------------------------------------------------
+   The grid of slots and the three groups of the right panel start on the
+   edge of their title, and the groups share the height of the panel, so no
+   empty band is left under them. From 340px of height every key of the right
+   panel is 32px tall or more and grows with the panel; a shorter phone keeps
+   the stack it had. The number of a slot is what is read from a distance. */
+.page-snapshots .snapshots-section { gap: 6px; }
+.page-snapshots .grid-snapshots { padding: 0; gap: 6px; }
+.page-snapshots .snapshot-slot .num { font-size: 22px; margin-bottom: 4px; }
+.page-snapshots .snapshot-slot .status-indicator { color: var(--text3); letter-spacing: 0; }
+.page-snapshots .group-label { font-size: var(--frame-small); font-weight: 700; letter-spacing: 0.08em; line-height: 13px; color: var(--text3); }
+@media (min-height: 340px) {
+  .page-snapshots .snapshot-perf-controls { padding: 0; gap: 8px; justify-content: space-between; }
+  .page-snapshots .control-group { gap: 4px; flex: 1 1 auto; }
+  .page-snapshots .group-label { flex: none; }
+  .page-snapshots .snapshot-capture-btn,
+  .page-snapshots .snapshot-clear-btn,
+  .page-snapshots .morph-sync-selector,
+  .page-snapshots .morph-time-control,
+  .page-snapshots .morph-mode-selector { flex: 1 1 32px; min-height: 32px; height: auto; }
+  .page-snapshots .snapshot-capture-btn { font-size: 13px; }
+  .page-snapshots .snapshot-clear-btn,
+  .page-snapshots .morph-sync-btn,
+  .page-snapshots .morph-mode-btn { font-size: 11px; }
+  .page-snapshots .morph-sync-btn, .page-snapshots .morph-mode-btn { height: auto; align-self: stretch; }
+}
