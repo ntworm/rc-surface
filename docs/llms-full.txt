@@ -2403,9 +2403,10 @@ before a show.
 
 ### How do I update to a new version?
 
-Download the newest `.ablx` from the project Releases page, double-click it,
-and let Live replace the installed extension. Restart Live if it was open
-during the update.
+Download the newest `.ablx` from the project Releases page. Live does not
+install an extension over an older one: in *Settings → Extensions*, open
+**RC Surface**, press **Uninstall**, then choose the new `.ablx` and restart
+Live. Uninstalling keeps your mappings, presets and projects.
 
 ### Do I need an internet connection?
 
