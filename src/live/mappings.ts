@@ -401,6 +401,23 @@ export function getTargetKey(target: MappingTarget): string {
   }
 }
 
+/**
+ * The park of a stopped modulator is handed to the actuator, which keeps it
+ * queued while Live is still accepting earlier values of that parameter.
+ * Clearing the mapping set drops what is queued, so Clear All and Load
+ * Preset wait here first. Bounded: a Live that never answers must not hold
+ * the mapping lock.
+ */
+const PARK_SETTLE_TIMEOUT_MS = 1000;
+async function settleParkWrites(): Promise<void> {
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  await Promise.race([
+    continuousTargetActuator.settle(),
+    new Promise<void>((resolve) => { timer = setTimeout(resolve, PARK_SETTLE_TIMEOUT_MS); }),
+  ]);
+  clearTimeout(timer);
+}
+
 export function startSmoothTimer(): void {
   continuousTargetActuator.start();
   if (smoothInterval) return;
@@ -2991,6 +3008,7 @@ export const commands: Record<string, CommandSpec> = {
       // park needs the mapping it is written through: they go before the
       // mapping set is cleared.
       await stopAllHostModulators();
+      await settleParkWrites();
       controlMappings.clear();
       await cancelPendingMappingWrites();
       safeInputRegistry.clear();
@@ -3079,6 +3097,7 @@ export const commands: Record<string, CommandSpec> = {
       // park needs the mapping it is written through: they go before the
       // mapping set is replaced.
       await stopAllHostModulators();
+      await settleParkWrites();
       controlMappings.clear();
       await cancelPendingMappingWrites();
       safeInputRegistry.clear();

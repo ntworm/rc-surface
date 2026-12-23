@@ -143,3 +143,58 @@ test("Clear All parks the parameter a running modulator was driving at 0", async
       `but its target was never parked at 0`,
   );
 });
+
+test("Clear All parks the parameter when Live takes 15 ms to accept a write", async () => {
+  // The park is handed to the actuator, which writes on its own clock. With
+  // a slow Live the mapping set used to be cleared while that write was
+  // still queued, and the queued write was then dropped.
+  for (let round = 0; round < 5; round += 1) {
+    reset();
+    const param = makeParam("Cutoff");
+    param.setValue = async (value) => {
+      await new Promise((resolve) => setTimeout(resolve, 15));
+      param.value = value;
+      param.writes.push(value);
+    };
+    const track = makeTrack("Synth", { devices: [{ name: "A", parameters: [param] }] });
+    openSong([track]);
+    controlMappings.set("toggle-1", [{
+      type: "device_param", trackIndex: 0, deviceIndex: 0, paramIndex: 0,
+    }]);
+
+    await runLfo([0, 200]);
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    assert.ok(Math.abs(param.value - 0.3454915) < 0.0005, `round ${round}: not driven (${param.value})`);
+
+    // Two more values leave for Live, and Clear All arrives while Live is
+    // still accepting them, a little later each round.
+    await tickHostModulators(300);
+    await tickHostModulators(340);
+    await tickHostModulators(380);
+    await new Promise((resolve) => setTimeout(resolve, round * 4));
+    await commands.clearMappings.handler({});
+    await new Promise((resolve) => setTimeout(resolve, 120));
+
+    assert.equal(param.value, 0, `round ${round}: Clear All left the parameter at ${param.value}`);
+  }
+});
+
+test("Clear All still answers when Live never accepts a write", async () => {
+  const param = makeParam("Cutoff");
+  const track = makeTrack("Synth", { devices: [{ name: "A", parameters: [param] }] });
+  openSong([track]);
+  controlMappings.set("toggle-1", [{
+    type: "device_param", trackIndex: 0, deviceIndex: 0, paramIndex: 0,
+  }]);
+  await runLfo([0, 200]);
+  param.setValue = () => new Promise(() => {});
+  await tickHostModulators(340);
+
+  const startedAt = Date.now();
+  const result = await commands.clearMappings.handler({});
+  const took = Date.now() - startedAt;
+
+  assert.equal(result.cleared, 1);
+  assert.equal(controlMappings.size, 0);
+  assert.ok(took < 2000, `Clear All took ${took} ms`);
+});
