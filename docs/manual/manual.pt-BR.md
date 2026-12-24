@@ -259,7 +259,7 @@ A aba REC do LUNA é outra tela, com os nomes em inglês, e não precisa do Able
 5. Com **→ MARKER**, **LOOPS** repete o trecho: 1, 2, 3 ou sem limite.
 6. Toque em **REC**. O mesmo botão vira **CANCEL** durante a contagem e **STOP** durante a gravação.
 
-**REHEARSE** toca o trecho sem gravar. **UNDO** desfaz a última ação que o LUNA permite desfazer. **PRE-ROLL**, **COUNT-IN** e **LOOPS** só mudam com o transporte parado.
+**REHEARSE** toca o trecho sem gravar. **UNDO** desfaz a última ação que o LUNA permite desfazer. **PRE-ROLL**, **COUNT-IN** e **LOOPS** só mudam com o transporte parado. Limite conhecido: às vezes, depois de um take, o loop fica no trecho gravado; é só marcar de novo.
 
 ![Aba REC no LUNA, com o trecho entre START e END](img/rec.png)
 
