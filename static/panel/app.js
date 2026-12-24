@@ -376,12 +376,38 @@ function connectWS() {
       processClientSensors(msg);
     },
     // onCustomMessage
-    (msg) => {
-      if (msg && msg.type === "trigger_note_state" && typeof window.handleTriggerNoteState === "function") {
-        window.handleTriggerNoteState(msg);
-      }
-    }
+    handlePanelPush
   );
+}
+
+function handlePanelPush(msg) {
+  if (msg && msg.type === "trigger_note_state" && typeof window.handleTriggerNoteState === "function") {
+    window.handleTriggerNoteState(msg);
+  }
+  // The phone changed a mapping: this panel's copy is stale, and an edit made
+  // from it would write the old target list back over the phone's change.
+  if (msg && msg.type === "mappings_changed") refreshMappingsAfterPhoneChange();
+}
+
+// A slider of the phone's MAP page saves on every step: the first notice is
+// read at once, the ones that follow within the window become one more read
+// at its end.
+const PHONE_CHANGE_WINDOW_MS = 150;
+let phoneChangeReadAt = 0;
+let phoneChangeTimer = null;
+function refreshMappingsAfterPhoneChange() {
+  if (phoneChangeTimer !== null) return;
+  const wait = phoneChangeReadAt + PHONE_CHANGE_WINDOW_MS - Date.now();
+  if (wait <= 0) {
+    phoneChangeReadAt = Date.now();
+    fetchMappings();
+    return;
+  }
+  phoneChangeTimer = setTimeout(() => {
+    phoneChangeTimer = null;
+    phoneChangeReadAt = Date.now();
+    fetchMappings();
+  }, wait);
 }
 
 // sendWS is provided globally by mappings-core.js (window.sendWS)
@@ -999,17 +1025,20 @@ function bumpGroupActivity(key, value) {
       if (wrap) wraps.add(wrap);
     }
   }
-  for (const wrap of wraps) bumpGroupWrap(wrap);
+  for (const wrap of wraps) bumpGroupWrap(wrap, key);
 }
 
-function bumpGroupWrap(wrap) {
+function bumpGroupWrap(wrap, key) {
   if (!wrap) return;
   // Activity state belongs to the group element and decays after silence.
   if (!wrap._activity) {
-    wrap._activity = { active: 0, alive: false, decayTimer: null };
+    wrap._activity = { active: 0, keys: new Set(), alive: false, decayTimer: null };
   }
   const a = wrap._activity;
-  a.active += 1;
+  // The count is of controls, not of values: one fader being dragged is one
+  // active control however many values it sends.
+  a.keys.add(key);
+  a.active = a.keys.size;
   // Switch the family to "Active" the first time we see fresh data, and
   // keep the badge in sync. data-active="1" stays until the decay timer
   // marks the family "Inactive" again (5s window). The old `data-has-data`
@@ -1040,6 +1069,7 @@ function bumpGroupWrap(wrap) {
   if (a.decayTimer) clearTimeout(a.decayTimer);
   a.decayTimer = setTimeout(() => {
     a.active = 0;
+    a.keys.clear();
     wrap.dataset.active = "0";
     delete wrap.dataset.hasData;
     if (signal) signal.style.setProperty('--sig', '0%');
@@ -1424,6 +1454,30 @@ function sendHostAction(action) {
   }
 }
 
+// The name the card shows for a phone: the one its owner gave it, or the kind
+// of device. The raw browser signature ("Mozilla/5.0 (…") says nothing.
+function phoneDeviceName(client) {
+  if (client && client.display_name) return client.display_name;
+  const ua = (client && client.user_agent) || "";
+  if (ua.includes("iPhone")) return "iPhone";
+  if (ua.includes("iPad")) return "iPad";
+  if (ua.includes("Android")) return "Android";
+  if (ua.includes("Windows")) return "Windows PC";
+  // An iPad signs as a Mac unless its owner asked for the mobile site.
+  if (ua.includes("Macintosh")) return "iPad / Mac";
+  return "Connected Phone";
+}
+
+// The round trip to this computer is the one the phone measures with its own
+// ping. `rtt` is also what the browser guesses about the internet connection
+// (rounded to 25 ms, absent on an iPhone), so it only stands in for a phone
+// page that does not send the measured one.
+function phoneRoundTripMs(network) {
+  if (network && typeof network.pingRtt === "number") return network.pingRtt;
+  if (network && typeof network.rtt === "number") return network.rtt;
+  return null;
+}
+
 function updatePerformanceStatus() {
   const card = document.getElementById("perf-status-card");
   if (!card) return;
@@ -1437,8 +1491,7 @@ function updatePerformanceStatus() {
   const c = activeClients[0];
   card.style.display = "flex";
 
-  const deviceName = c.client.display_name || c.client.user_agent || "Connected Phone";
-  document.getElementById("perf-device").textContent = deviceName;
+  document.getElementById("perf-device").textContent = phoneDeviceName(c.client);
 
   const latest = c.latest || {};
   const network = latest.network || {};
@@ -1446,8 +1499,8 @@ function updatePerformanceStatus() {
   const fps = typeof network.fps === "number" ? `${network.fps} FPS` : "—";
   document.getElementById("perf-fps").textContent = fps;
 
-  const rtt = typeof network.rtt === "number" ? `${network.rtt} ms` : "—";
-  document.getElementById("perf-rtt").textContent = rtt;
+  const roundTrip = phoneRoundTripMs(network);
+  document.getElementById("perf-rtt").textContent = roundTrip === null ? "—" : `${Math.round(roundTrip)} ms`;
 
   // Which thread runs hand tracking: in the worker the phone's UI keeps its
   // frame rate; on the main thread every inference blocks a UI frame.

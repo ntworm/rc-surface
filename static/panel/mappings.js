@@ -120,7 +120,10 @@ window.renderMappingsTab = function() {
   };
 
   Object.entries(window.allControlsGrouped).forEach(([groupName, controls]) => {
-    const filteredControls = controls.filter(c => c.toLowerCase().includes(filter));
+    // The list shows the display name ("Pad 1"), so that is what gets typed;
+    // the key ("pad-1") keeps matching too.
+    const filteredControls = controls.filter(c => c.toLowerCase().includes(filter)
+      || String(getControlDisplayName(c)).toLowerCase().includes(filter));
     if (filteredControls.length === 0) return;
 
     // Decide collapse: defaults to expanded for first visit; user-toggle
@@ -1191,7 +1194,12 @@ window.updateMappingDetailLive = function(ctrl, value) {
   if (ctrl !== window.selectedControl) return;
   document.getElementById("map-detail-val").textContent = value.toFixed(3);
 
+  // The detail keeps the history of its own curve: the cells of the Connect
+  // tab keep theirs under another key.
   if (!window.sensorHistory[ctrl]) window.sensorHistory[ctrl] = [];
+  const detailHistory = window.sensorHistory[ctrl];
+  detailHistory.push(value);
+  if (detailHistory.length > 30) detailHistory.shift();
   // Mappings page detail shows a slightly wider viewport
   const path = document.getElementById("map-detail-spark");
   if (path) {

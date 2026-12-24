@@ -26,3 +26,19 @@ test("sampleCpuUsagePercent returns number in [0, 1] after warmup", async () => 
   assert.ok(Number.isFinite(v), "should be finite");
   assert.ok(v >= 0 && v <= 1, "should be in [0,1] after clamp");
 });
+
+test("every core busy reads as the whole machine, whatever the core count", async () => {
+  const { fileURLToPath } = await import("node:url");
+  const { isolatedModule } = await import("./helpers/isolated-module.mjs");
+  for (const cores of [1, 4, 24]) {
+    const at = (user, idle) => Array.from({ length: cores }, () => ({ times: { user, nice: 0, sys: 0, idle, irq: 0 } }));
+    let ticks = at(0, 0);
+    const api = isolatedModule(fileURLToPath(new URL("../src/util/cpu.ts", import.meta.url)), { cpus: () => ticks });
+    api.resetCpuUsageSampleForTest();
+    api.sampleCpuUsagePercent();
+    ticks = at(100, 0);
+    assert.equal(api.sampleCpuUsagePercent(), 1, `${cores} busy cores`);
+    ticks = at(150, 50);
+    assert.equal(api.sampleCpuUsagePercent(), 0.5, `${cores} cores half busy`);
+  }
+});

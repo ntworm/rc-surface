@@ -117,7 +117,8 @@ test('a socket retired for a missing hello is replaced by exactly one new socket
   const second = page.sockets[1];
   second.readyState = 1; second.onopen();
   second.close();
-  page.advance(1500);
+  // The second wait: only a hello brings the wait back to one second.
+  page.advance(2500);
   const third = page.sockets[2];
   assert.ok(third, 'the normal retry opened the next socket');
   third.readyState = 1; third.onopen();

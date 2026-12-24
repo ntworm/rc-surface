@@ -5703,3 +5703,9 @@ body.automation-mode .xy-pad { cursor:crosshair; }
   .page-audio .media-card-audio .audio-analysis-controls:not(:has(.audio-control-group)) .audio-window-control .audio-analysis-control-head { flex-direction: row; align-items: baseline; gap: 6px; }
   .page-audio .audio-analysis-controls:not(:has(.audio-control-group)) .audio-controls-clock { margin-left: auto; }
 }
+
+/* Without a session nothing on the pages reaches the host: they dim, so a
+   performer sees it without reading the status. The dimming waits a moment,
+   a hiccup that is over within a second never shows. */
+.page, .mapping-mode { transition: opacity 0.15s; }
+body.rc-offline .page, body.rc-offline .mapping-mode { opacity: 0.35; transition-delay: 1.2s; }

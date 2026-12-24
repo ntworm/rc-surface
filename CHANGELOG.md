@@ -4,7 +4,7 @@
 
 - Opening the page no longer moves Live. Loading or reloading the phone page could send every mapped fader and knob to its default position. The page now shows the values of Live and waits for your hand.
 - A mapping stays with its Set and its track. A Set you never mapped opens without the mappings of another one. Insert, move or delete tracks and devices: the control follows what you mapped, and stops when it is gone.
-- The phone comes back faster. After the screen sleeps, a dead connection is replaced in about 4 seconds instead of 29. An old tab no longer takes control from the new one.
+- The phone comes back faster. After the screen sleeps, a dead connection is replaced in about 4 seconds instead of 29. An old tab no longer takes control from the new one. After the Wi-Fi drops or Live restarts, the phone tries again every 4 seconds at most instead of every 30, and a touch on the page tries at once.
 - RC Surface on the home screen. Add the page to the home screen and it opens in landscape, without the browser bar.
 - Jump to Cue. Map a pad to a locator of the Arrangement and jump there with a tap.
 - Two quick drags on a fader or knob no longer count as a double tap, which reset it.
@@ -26,6 +26,11 @@
 - A phone at rest sends a quarter of the data and uses about a third of the processor. On Android a finger reaches Live a frame sooner.
 - While Live plays, the position on the REC page shows bar and beat.
 - A touch the browser takes away (a notification, a palm) no longer switches off a lit toggle pad or a running modulator.
+- The phone page travels compressed: on a weak Wi-Fi it opens in about a third of the time.
+- In the panel, Command Latency shows the round trip the phone measures, and the connected client shows its name or the kind of device.
+- A mapping made on the phone now shows in the open panel: editing that control in the panel no longer removed the target the phone had added. Also in the panel: the search finds a control by the name the list shows, the Server CPU bar reads the whole machine, the curve of the selected control draws, and a group counts its active controls.
+- A damaged server key file no longer keeps the server from starting.
+- While the phone has no connection to Live, its pages dim, so you see at once that nothing you touch is arriving. They light up again when it reconnects.
 - Preserve 2.1 mappings, presets and projects; the companion Max devices are unchanged. Physical Mac/Live recording acceptance remains pending.
 
 ## 2.1.1 — 2026-11-20

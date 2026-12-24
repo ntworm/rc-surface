@@ -9,6 +9,7 @@ import * as http from "node:http";
 import * as fs from "node:fs/promises";
 import * as fsSync from "node:fs";
 import * as path from "node:path";
+import * as zlib from "node:zlib";
 import { actualPort, actualHttpsPort, actualCaPort, serverInstance, useHttps } from "./state.js";
 import { commands } from "../live/mappings.js";
 import { authenticateRequest, checkSameOrigin, classifyRequestToken, getAdminToken, getControllerToken, sanitizeRequestUrl, buildSessionCookie } from "./session-auth.js";
@@ -33,6 +34,58 @@ export const MIME_TYPES: Readonly<Record<string, string>> = {
   ".jpg": "image/jpeg",
   ".ico": "image/x-icon",
 };
+
+// The phone page is one and a half megabytes of text in some sixty files, and
+// it is fetched whole on every opening. Over the Wi-Fi of a stage that is the
+// wait before the first touch, so text travels compressed: about a quarter of
+// the bytes. Each file is compressed once and kept until it changes on disk.
+const COMPRESSIBLE_EXTENSIONS: ReadonlySet<string> = new Set([".html", ".js", ".mjs", ".css", ".json", ".svg", ".webmanifest", ".map"]);
+const MIN_COMPRESSIBLE_BYTES = 1024;
+const MAX_COMPRESSED_FILES = 256;
+const compressedFiles = new Map<string, { mtimeMs: number; size: number; body: Buffer }>();
+
+function acceptsGzip(req: http.IncomingMessage): boolean {
+  const header = req.headers["accept-encoding"];
+  const value = Array.isArray(header) ? header.join(",") : header ?? "";
+  return /(?:^|,)\s*gzip\s*(?:;\s*q=(?!0(?:\.0*)?\s*(?:,|$))[^,]*)?(?:,|$)/i.test(value);
+}
+
+/** The gzip of one static file, or null when it cannot be made: the caller then sends the file as it is. */
+async function gzipOf(filePath: string, data: Buffer, stat: { mtimeMs: number; size: number }): Promise<Buffer | null> {
+  const kept = compressedFiles.get(filePath);
+  if (kept && kept.mtimeMs === stat.mtimeMs && kept.size === stat.size) return kept.body;
+  try {
+    const body = await new Promise<Buffer>((resolve, reject) => {
+      zlib.gzip(data, (err, out) => { if (err) reject(err); else resolve(out); });
+    });
+    // The pages are some hundred files. More names than that are not pages
+    // (a file system that ignores case answers to every spelling of a name):
+    // the kept copies start over instead of growing with them.
+    if (compressedFiles.size >= MAX_COMPRESSED_FILES) compressedFiles.clear();
+    compressedFiles.set(filePath, { mtimeMs: stat.mtimeMs, size: stat.size, body });
+    return body;
+  } catch {
+    return null;
+  }
+}
+
+/** Ends a static answer: gzipped for text a browser accepts compressed, as it is otherwise. */
+async function endWithBody(
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+  filePath: string,
+  data: Buffer,
+  mtimeMs: number,
+): Promise<void> {
+  const compressible = COMPRESSIBLE_EXTENSIONS.has(path.extname(filePath).toLowerCase()) && data.length >= MIN_COMPRESSIBLE_BYTES;
+  // The answer depends on the header whether or not this request sent it.
+  if (compressible) res.setHeader("Vary", "Accept-Encoding");
+  // The size is the one of the bytes read: a file replaced between the stat
+  // and the read is compressed again on the next request.
+  const body = compressible && acceptsGzip(req) ? await gzipOf(filePath, data, { mtimeMs, size: data.length }) : null;
+  if (body) res.setHeader("Content-Encoding", "gzip");
+  res.end(body ?? data);
+}
 
 const MAX_LOG_BODY_BYTES = 64 * 1024;
 const LOG_BODY_TIMEOUT_MS = 5_000;
@@ -188,10 +241,12 @@ async function serveStaticFile(
     return;
   }
 
+  let stat: Awaited<ReturnType<typeof fs.stat>>;
   try {
-    const stat = await fs.stat(filePath);
+    stat = await fs.stat(filePath);
     if (stat.isDirectory()) {
       filePath = path.join(filePath, "index.html");
+      stat = await fs.stat(filePath);
     }
   } catch {
     res.writeHead(404, { "Content-Type": "text/plain" });
@@ -222,7 +277,7 @@ async function serveStaticFile(
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Content-Type", MIME_TYPES[ext] ?? "application/octet-stream");
-  res.end(data);
+  await endWithBody(req, res, filePath, data, Number(stat.mtimeMs));
 }
 
 /**
