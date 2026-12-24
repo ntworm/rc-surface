@@ -41,6 +41,7 @@ export const MIME_TYPES: Readonly<Record<string, string>> = {
 // the bytes. Each file is compressed once and kept until it changes on disk.
 const COMPRESSIBLE_EXTENSIONS: ReadonlySet<string> = new Set([".html", ".js", ".mjs", ".css", ".json", ".svg", ".webmanifest", ".map"]);
 const MIN_COMPRESSIBLE_BYTES = 1024;
+const MAX_COMPRESSED_FILES = 256;
 const compressedFiles = new Map<string, { mtimeMs: number; size: number; body: Buffer }>();
 
 function acceptsGzip(req: http.IncomingMessage): boolean {
@@ -57,6 +58,10 @@ async function gzipOf(filePath: string, data: Buffer, stat: { mtimeMs: number; s
     const body = await new Promise<Buffer>((resolve, reject) => {
       zlib.gzip(data, (err, out) => { if (err) reject(err); else resolve(out); });
     });
+    // The pages are some hundred files. More names than that are not pages
+    // (a file system that ignores case answers to every spelling of a name):
+    // the kept copies start over instead of growing with them.
+    if (compressedFiles.size >= MAX_COMPRESSED_FILES) compressedFiles.clear();
     compressedFiles.set(filePath, { mtimeMs: stat.mtimeMs, size: stat.size, body });
     return body;
   } catch {

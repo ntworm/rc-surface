@@ -236,7 +236,6 @@
       const storedId = window.PhoneIdentity?.load() || null;
       const displayName = localStorage.getItem('ableton-rc:display_name') || '';
       socket.send(JSON.stringify({ type: 'resume', client_id: storedId || null, display_name: displayName || undefined, ts: Date.now() }));
-      reconnectDelay = 1000;
       lastPongAt = Date.now();
       dispatchPhoneEvent('ableton-rc:phone-ws-open', { clientId: storedId || null });
       if (typeof _onOpen === 'function') _onOpen({ clientId: storedId });
@@ -264,7 +263,11 @@
 
         if (msg.type === 'hello') {
           clientId = msg.client_id;
+          // Only a hello ends a drop. A host that opens and closes again
+          // before it (a refused session, an expired licence) keeps the
+          // growing wait, where an open alone would restart it at a second.
           downSince = 0;
+          reconnectDelay = 1000;
           clientRole = msg.role || 'viewer';
           socket.controlStreamVersion = msg.controlStreamVersion === 1 ? 1 : 0;
           if (window.state) window.state.role = msg.role || 'viewer';
@@ -430,7 +433,9 @@
       if (window.state) window.state.sensors.network.online = true;
       if (replaced || ws?.readyState === WebSocket.OPEN) return;
       setStatus('\u21bb RECONNECTING', 'disconnected');
-      if (!ws || ws.readyState === WebSocket.CLOSED) connect();
+      // The network is back: the quick pace starts over, the computer may
+      // need a few more seconds than the phone to be on it again.
+      if (!ws || ws.readyState === WebSocket.CLOSED) retryNow();
     });
     window.addEventListener('offline', () => {
       if (window.state) window.state.sensors.network.online = false;

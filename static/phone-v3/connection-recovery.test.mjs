@@ -152,3 +152,31 @@ test('on the LUNA page an attempt keeps the fifteen seconds its peer connection 
   tick(1000);
   assert.equal(sockets.length, 2);
 });
+
+test('a host that opens and closes before its hello does not restart the wait at one second', t => {
+  const { sockets, status, tick } = harness(t);
+  const seen = [];
+  for (let elapsed = 0; elapsed < 400_000;) {
+    const socket = sockets.at(-1);
+    socket.open();
+    socket.close();
+    const wait = waits(status);
+    seen.push(wait);
+    tick(wait * 1000);
+    elapsed += wait * 1000;
+  }
+  assert.deepEqual(seen.slice(0, 4), [1, 2, 4, 4]);
+  assert.equal(seen.at(-1), 30, 'a refused session is retried slowly in the end: ' + seen.slice(-6));
+});
+
+test('the network coming back restarts the quick pace', t => {
+  const { sockets, events, status, tick } = harness(t);
+  for (let elapsed = 0; elapsed < 200_000;) { sockets.at(-1).close(); const wait = waits(status); tick(wait * 1000); elapsed += wait * 1000; }
+  sockets.at(-1).close();
+  assert.equal(waits(status), 30);
+  const before = sockets.length;
+  events.online();
+  assert.equal(sockets.length, before + 1);
+  sockets.at(-1).close();
+  assert.equal(waits(status), 1);
+});

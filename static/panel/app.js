@@ -1433,7 +1433,8 @@ function phoneDeviceName(client) {
   if (ua.includes("iPad")) return "iPad";
   if (ua.includes("Android")) return "Android";
   if (ua.includes("Windows")) return "Windows PC";
-  if (ua.includes("Macintosh")) return "Mac";
+  // An iPad signs as a Mac unless its owner asked for the mobile site.
+  if (ua.includes("Macintosh")) return "iPad / Mac";
   return "Connected Phone";
 }
 

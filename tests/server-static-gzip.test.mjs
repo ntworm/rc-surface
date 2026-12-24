@@ -86,5 +86,21 @@ test("a file changed on disk is served as it is now", async () => {
     fs.writeFileSync(file, "// two\n" + "b".repeat(5000));
     const two = await get(`/static/phone-v3/${name}`, { "Accept-Encoding": "gzip" });
     assert.match(zlib.gunzipSync(two.body).toString(), /^\/\/ two/);
+    // The same length written later: only the time of the file tells them apart.
+    fs.writeFileSync(file, "// six\n" + "b".repeat(5000));
+    fs.utimesSync(file, new Date(), new Date(Date.now() + 5000));
+    const six = await get(`/static/phone-v3/${name}`, { "Accept-Encoding": "gzip" });
+    assert.match(zlib.gunzipSync(six.body).toString(), /^\/\/ six/);
   } finally { fs.rmSync(file, { force: true }); }
+});
+
+test("the kept copies do not grow with every spelling of a name", async () => {
+  const before = process.memoryUsage().arrayBuffers + process.memoryUsage().external;
+  for (let i = 0; i < 1200; i++) {
+    const spelled = "style.css".replace(/[a-z]/g, (c, at) => ((i >> (at % 9)) & 1 ? c.toUpperCase() : c));
+    const res = await get(`/static/phone-v3/${spelled}?n=${i}`, { "Accept-Encoding": "gzip" });
+    if (res.status !== 200) return; // a file system that tells the spellings apart has nothing to keep
+  }
+  const grew = process.memoryUsage().arrayBuffers + process.memoryUsage().external - before;
+  assert.ok(grew < 40 * 1024 * 1024, `the kept copies grew by ${Math.round(grew / 1048576)} MB`);
 });

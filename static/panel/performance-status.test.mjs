@@ -27,6 +27,7 @@ test('the card names the phone, never its browser signature', () => {
   assert.equal(context.phoneDeviceName({ user_agent: android }), 'Android');
   assert.equal(context.phoneDeviceName({ user_agent: iphone }), 'iPhone');
   assert.equal(context.phoneDeviceName({ user_agent: android, display_name: 'Gabriel' }), 'Gabriel');
+  assert.equal(context.phoneDeviceName({ user_agent: 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 Version/18.0 Safari/605.1.15' }), 'iPad / Mac');
   assert.equal(context.phoneDeviceName({ user_agent: 'curl/8' }), 'Connected Phone');
   assert.equal(context.phoneDeviceName({}), 'Connected Phone');
 });
