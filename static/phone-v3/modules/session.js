@@ -90,6 +90,9 @@
   }
 
   function setStatus(text, cls) {
+    // The pages show that nothing they hold reaches the host. An attempt in
+    // progress (no class) keeps what the last real status said.
+    if (cls) document.body?.classList?.toggle('rc-offline', cls !== 'connected');
     const el = document.getElementById('status');
     if (!el) return;
     // Hide placeholder during handshake; show only real status
