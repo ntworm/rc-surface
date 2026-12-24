@@ -1004,17 +1004,20 @@ function bumpGroupActivity(key, value) {
       if (wrap) wraps.add(wrap);
     }
   }
-  for (const wrap of wraps) bumpGroupWrap(wrap);
+  for (const wrap of wraps) bumpGroupWrap(wrap, key);
 }
 
-function bumpGroupWrap(wrap) {
+function bumpGroupWrap(wrap, key) {
   if (!wrap) return;
   // Activity state belongs to the group element and decays after silence.
   if (!wrap._activity) {
-    wrap._activity = { active: 0, alive: false, decayTimer: null };
+    wrap._activity = { active: 0, keys: new Set(), alive: false, decayTimer: null };
   }
   const a = wrap._activity;
-  a.active += 1;
+  // The count is of controls, not of values: one fader being dragged is one
+  // active control however many values it sends.
+  a.keys.add(key);
+  a.active = a.keys.size;
   // Switch the family to "Active" the first time we see fresh data, and
   // keep the badge in sync. data-active="1" stays until the decay timer
   // marks the family "Inactive" again (5s window). The old `data-has-data`
@@ -1045,6 +1048,7 @@ function bumpGroupWrap(wrap) {
   if (a.decayTimer) clearTimeout(a.decayTimer);
   a.decayTimer = setTimeout(() => {
     a.active = 0;
+    a.keys.clear();
     wrap.dataset.active = "0";
     delete wrap.dataset.hasData;
     if (signal) signal.style.setProperty('--sig', '0%');
