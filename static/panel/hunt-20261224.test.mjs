@@ -374,3 +374,15 @@ test('F5 the panel does not drop a target the phone added while the panel was op
   assert.equal(machine['pad-1'].length, 2,
     'the target the phone added must survive the edit made in the panel');
 });
+
+test('a burst of phone changes is read once at first and once more at the end', () => {
+  const { context, sent, timers } = loadPanel();
+  const reads = () => sent.filter(item => item.cmd === 'getMappings').length;
+  const before = reads();
+  for (let i = 0; i < 20; i += 1) context.handlePanelPush({ type: 'mappings_changed' });
+  assert.equal(reads() - before, 1, 'the first notice is read at once');
+  const pending = timers.filter(timer => timer.ms > 0 && timer.ms <= 150);
+  assert.equal(pending.length, 1, 'the rest of the burst waits on one timer');
+  pending[0].fn();
+  assert.equal(reads() - before, 2, 'and is read once when it fires');
+});

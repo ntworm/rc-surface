@@ -386,7 +386,28 @@ function handlePanelPush(msg) {
   }
   // The phone changed a mapping: this panel's copy is stale, and an edit made
   // from it would write the old target list back over the phone's change.
-  if (msg && msg.type === "mappings_changed") fetchMappings();
+  if (msg && msg.type === "mappings_changed") refreshMappingsAfterPhoneChange();
+}
+
+// A slider of the phone's MAP page saves on every step: the first notice is
+// read at once, the ones that follow within the window become one more read
+// at its end.
+const PHONE_CHANGE_WINDOW_MS = 150;
+let phoneChangeReadAt = 0;
+let phoneChangeTimer = null;
+function refreshMappingsAfterPhoneChange() {
+  if (phoneChangeTimer !== null) return;
+  const wait = phoneChangeReadAt + PHONE_CHANGE_WINDOW_MS - Date.now();
+  if (wait <= 0) {
+    phoneChangeReadAt = Date.now();
+    fetchMappings();
+    return;
+  }
+  phoneChangeTimer = setTimeout(() => {
+    phoneChangeTimer = null;
+    phoneChangeReadAt = Date.now();
+    fetchMappings();
+  }, wait);
 }
 
 // sendWS is provided globally by mappings-core.js (window.sendWS)
