@@ -64,6 +64,24 @@ async function gzipOf(filePath: string, data: Buffer, stat: { mtimeMs: number; s
   }
 }
 
+/** Ends a static answer: gzipped for text a browser accepts compressed, as it is otherwise. */
+async function endWithBody(
+  req: http.IncomingMessage,
+  res: http.ServerResponse,
+  filePath: string,
+  data: Buffer,
+  mtimeMs: number,
+): Promise<void> {
+  const compressible = COMPRESSIBLE_EXTENSIONS.has(path.extname(filePath).toLowerCase()) && data.length >= MIN_COMPRESSIBLE_BYTES;
+  // The answer depends on the header whether or not this request sent it.
+  if (compressible) res.setHeader("Vary", "Accept-Encoding");
+  // The size is the one of the bytes read: a file replaced between the stat
+  // and the read is compressed again on the next request.
+  const body = compressible && acceptsGzip(req) ? await gzipOf(filePath, data, { mtimeMs, size: data.length }) : null;
+  if (body) res.setHeader("Content-Encoding", "gzip");
+  res.end(body ?? data);
+}
+
 const MAX_LOG_BODY_BYTES = 64 * 1024;
 const LOG_BODY_TIMEOUT_MS = 5_000;
 
@@ -254,19 +272,7 @@ async function serveStaticFile(
   res.setHeader("Access-Control-Allow-Origin", "*");
   res.setHeader("Cache-Control", "no-store");
   res.setHeader("Content-Type", MIME_TYPES[ext] ?? "application/octet-stream");
-  if (COMPRESSIBLE_EXTENSIONS.has(ext) && data.length >= MIN_COMPRESSIBLE_BYTES) {
-    // The answer depends on the header whether or not this request sent it.
-    res.setHeader("Vary", "Accept-Encoding");
-    // The size on disk at the time of the read: a file replaced between the
-    // stat and the read is compressed again on the next request.
-    const body = acceptsGzip(req) ? await gzipOf(filePath, data, { mtimeMs: Number(stat.mtimeMs), size: data.length }) : null;
-    if (body) {
-      res.setHeader("Content-Encoding", "gzip");
-      res.end(body);
-      return;
-    }
-  }
-  res.end(data);
+  await endWithBody(req, res, filePath, data, Number(stat.mtimeMs));
 }
 
 /**
