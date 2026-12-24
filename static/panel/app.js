@@ -1424,6 +1424,29 @@ function sendHostAction(action) {
   }
 }
 
+// The name the card shows for a phone: the one its owner gave it, or the kind
+// of device. The raw browser signature ("Mozilla/5.0 (…") says nothing.
+function phoneDeviceName(client) {
+  if (client && client.display_name) return client.display_name;
+  const ua = (client && client.user_agent) || "";
+  if (ua.includes("iPhone")) return "iPhone";
+  if (ua.includes("iPad")) return "iPad";
+  if (ua.includes("Android")) return "Android";
+  if (ua.includes("Windows")) return "Windows PC";
+  if (ua.includes("Macintosh")) return "Mac";
+  return "Connected Phone";
+}
+
+// The round trip to this computer is the one the phone measures with its own
+// ping. `rtt` is also what the browser guesses about the internet connection
+// (rounded to 25 ms, absent on an iPhone), so it only stands in for a phone
+// page that does not send the measured one.
+function phoneRoundTripMs(network) {
+  if (network && typeof network.pingRtt === "number") return network.pingRtt;
+  if (network && typeof network.rtt === "number") return network.rtt;
+  return null;
+}
+
 function updatePerformanceStatus() {
   const card = document.getElementById("perf-status-card");
   if (!card) return;
@@ -1437,8 +1460,7 @@ function updatePerformanceStatus() {
   const c = activeClients[0];
   card.style.display = "flex";
 
-  const deviceName = c.client.display_name || c.client.user_agent || "Connected Phone";
-  document.getElementById("perf-device").textContent = deviceName;
+  document.getElementById("perf-device").textContent = phoneDeviceName(c.client);
 
   const latest = c.latest || {};
   const network = latest.network || {};
@@ -1446,8 +1468,8 @@ function updatePerformanceStatus() {
   const fps = typeof network.fps === "number" ? `${network.fps} FPS` : "—";
   document.getElementById("perf-fps").textContent = fps;
 
-  const rtt = typeof network.rtt === "number" ? `${network.rtt} ms` : "—";
-  document.getElementById("perf-rtt").textContent = rtt;
+  const roundTrip = phoneRoundTripMs(network);
+  document.getElementById("perf-rtt").textContent = roundTrip === null ? "—" : `${Math.round(roundTrip)} ms`;
 
   // Which thread runs hand tracking: in the worker the phone's UI keeps its
   // frame rate; on the main thread every inference blocks a UI frame.
