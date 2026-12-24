@@ -28,6 +28,8 @@
 - A touch the browser takes away (a notification, a palm) no longer switches off a lit toggle pad or a running modulator.
 - The phone page travels compressed: on a weak Wi-Fi it opens in about a third of the time.
 - In the panel, Command Latency shows the round trip the phone measures, and the connected client shows its name or the kind of device.
+- A mapping made on the phone now shows in the open panel: editing that control in the panel no longer removed the target the phone had added. Also in the panel: the search finds a control by the name the list shows, the Server CPU bar reads the whole machine, the curve of the selected control draws, and a group counts its active controls.
+- A damaged server key file no longer keeps the server from starting.
 - Preserve 2.1 mappings, presets and projects; the companion Max devices are unchanged. Physical Mac/Live recording acceptance remains pending.
 
 ## 2.1.1 — 2026-11-20
