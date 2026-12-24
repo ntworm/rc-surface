@@ -211,6 +211,7 @@ test('the pages are told whether the socket that closed had ever opened', t => {
   sockets[1].close();
   assert.equal(closes.at(-1).opened, true, 'a socket that had opened');
   const map = readFileSync(new URL('mapping-mode.js', import.meta.url), 'utf8');
-  assert.match(map, /phone-ws-close', \(event\) => \{[\s\S]{0,260}event\?\.detail\?\.opened === false\) return;/,
+  assert.match(map, /phone-ws-close', onPhoneSocketClosed\);/);
+  assert.match(map, /function onPhoneSocketClosed\(event\) \{[\s\S]{0,220}event\?\.detail\?\.opened === false\) return;/,
     'MAP keeps its instruction when an attempt that never opened fails');
 });

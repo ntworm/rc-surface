@@ -3717,17 +3717,19 @@
     window.addEventListener('ableton-rc:phone-client-id', (event) => {
       state.selectedClient = event.detail && event.detail.clientId ? event.detail.clientId : state.selectedClient;
     });
-    window.addEventListener('ableton-rc:phone-ws-close', (event) => {
-      // An attempt that never opened lost nothing: what MAP already says
-      // (connect as a controller, or the loss itself) stays on screen.
-      if (event?.detail?.opened === false) return;
-      // A bare "Disconnected" told the user nothing. The panel reloads itself
-      // on 'phone-ws-open', so say that the retry is automatic and what to do
-      // if it never succeeds (the server port moves when Ableton restarts).
-      if (state.open) {
-        setStatus(T('map.connectionLost', 'Connection lost — reconnecting automatically. If this persists, rescan the QR code.'), 'error');
-      }
-    });
+    window.addEventListener('ableton-rc:phone-ws-close', onPhoneSocketClosed);
+  }
+
+  function onPhoneSocketClosed(event) {
+    // An attempt that never opened lost nothing: what MAP already says
+    // (connect as a controller, or the loss itself) stays on screen.
+    if (event?.detail?.opened === false) return;
+    // A bare "Disconnected" told the user nothing. The panel reloads itself
+    // on 'phone-ws-open', so say that the retry is automatic and what to do
+    // if it never succeeds (the server port moves when Ableton restarts).
+    if (state.open) {
+      setStatus(T('map.connectionLost', 'Connection lost — reconnecting automatically. If this persists, rescan the QR code.'), 'error');
+    }
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
