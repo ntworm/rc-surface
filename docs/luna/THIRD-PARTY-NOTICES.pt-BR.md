@@ -1,6 +1,6 @@
-# Avisos de terceiros — RC Surface for LUNA 1.0.1
+# Avisos de terceiros — RC Surface for LUNA 1.0.2
 
-Estes avisos cobrem o Build `1.0.1` do RC Surface for LUNA.
+Estes avisos cobrem o Build `1.0.2` do RC Surface for LUNA.
 
 O complemento inclui o SDK em `luna.global.js` e os demais componentes em `main.js`. A licença do SDK acompanha o complemento em `LICENSE-LUNA-SDK.txt`.
 

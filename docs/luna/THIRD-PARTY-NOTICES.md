@@ -1,6 +1,6 @@
-# Third-party notices — RC Surface for LUNA 1.0.1
+# Third-party notices — RC Surface for LUNA 1.0.2
 
-These notices cover Build `1.0.1` of RC Surface for LUNA.
+These notices cover Build `1.0.2` of RC Surface for LUNA.
 
 The add-on ships the SDK in `luna.global.js` and the other components in `main.js`. The SDK license is included in `LICENSE-LUNA-SDK.txt`.
 

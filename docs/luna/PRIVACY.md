@@ -1,4 +1,4 @@
-# Privacy — RC Surface for LUNA 1.0.1
+# Privacy — RC Surface for LUNA 1.0.2
 
 ## Network connections
 

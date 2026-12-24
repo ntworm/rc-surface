@@ -259,7 +259,7 @@ The REC tab in LUNA is a different screen, with names in English, and it does no
 5. With **→ MARKER**, **LOOPS** repeats the range: 1, 2, 3 or unlimited.
 6. Tap **REC**. The same button turns into **CANCEL** during the count and **STOP** during the recording.
 
-**REHEARSE** plays the section without recording. **UNDO** undoes the last action that LUNA lets you undo. **PRE-ROLL**, **COUNT-IN** and **LOOPS** only change with the transport stopped. Known limit: sometimes, after a take, the loop stays on the recorded range; just set it again.
+**REHEARSE** plays the section without recording. **UNDO** undoes the last action that LUNA lets you undo. **PRE-ROLL**, **COUNT-IN** and **LOOPS** only change with the transport stopped.
 
 ![REC tab in LUNA, with the section between START and END](img/rec.png)
 

@@ -1,4 +1,4 @@
-# Perguntas frequentes — RC Surface for LUNA 1.0.1
+# Perguntas frequentes — RC Surface for LUNA 1.0.2
 
 ## Quanto custa?
 

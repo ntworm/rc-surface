@@ -1,4 +1,4 @@
-# Compatibility — RC Surface for LUNA 1.0.1
+# Compatibility — RC Surface for LUNA 1.0.2
 
 Requires LUNA 3.1.3 or later.
 
