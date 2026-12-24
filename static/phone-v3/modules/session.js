@@ -20,6 +20,19 @@
   const HELLO_TIMEOUT_MS = 8000;
   // Mirrors SESSION_REPLACED_CODE in src/server/ws.ts.
   const SESSION_REPLACED_CODE = 4009;
+  // A session that just dropped is retried often: a Wi-Fi hiccup or a host
+  // that restarts is back within seconds, and a phone on a stage must not sit
+  // out half a minute after it. Past the window the old slow pace returns, so
+  // a phone forgotten on a table does not knock on a closed door all night.
+  const FAST_RETRY_WINDOW_MS = 120_000;
+  const FAST_RETRY_MAX_MS = 4000;
+  const SLOW_RETRY_MAX_MS = 30_000;
+  // How long one attempt may stay without opening. A socket to a computer on
+  // the same network opens in a fraction of a second; the LUNA page negotiates
+  // a peer connection through its shim and keeps the longer deadline.
+  const CONNECT_TIMEOUT_MS = window.__RC_SURFACE_PHONE_SHIM__ ? 15_000 : 6000;
+  // A finger on a disconnected page asks for the session back, at most this often.
+  const TOUCH_RETRY_MS = 1000;
 
   // ── Private session state ──────────────────────────────────────────────────
   let ws = null;
@@ -27,6 +40,10 @@
   let clientRole = 'viewer';
   let reconnectDelay = 1000;
   let reconnectTimer = null;
+  // When the session was last known to be wanted and missing: the drop, or
+  // the last sign that somebody is looking at the page.
+  let downSince = 0;
+  let lastTouchRetryAt = 0;
   let connectStarted = 0;
   let wakeTimer = null;
   let replaced = false;
@@ -122,6 +139,25 @@
       .then(() => { failureProbeInFlight = false; });
   }
 
+  // The next attempt is booked and the delay after it doubles, up to the cap
+  // of the moment: short while the drop is recent, long after that.
+  function scheduleRetry() {
+    const now = Date.now();
+    if (!downSince || now < downSince) downSince = now;
+    const cap = now - downSince < FAST_RETRY_WINDOW_MS ? FAST_RETRY_MAX_MS : SLOW_RETRY_MAX_MS;
+    reconnectDelay = Math.min(reconnectDelay, cap);
+    setStatus(`\u21bb RETRY ${(reconnectDelay / 1000).toFixed(0)}s`, 'disconnected');
+    reconnectTimer = setTimeout(connect, reconnectDelay);
+    reconnectDelay = Math.min(reconnectDelay * 2, cap);
+  }
+
+  // Somebody is at the page: try now, and keep trying often for a while.
+  function retryNow() {
+    downSince = Date.now();
+    reconnectDelay = 1000;
+    connect();
+  }
+
   // Native close may hang. Use the same cleanup even without a close event.
   function retire(socket) {
     socket.close();
@@ -137,18 +173,16 @@
         wakeTimer = null;
         if (ws !== socket) return;
         retire(socket);
-        reconnectDelay = 1000;
-        connect();
+        retryNow();
       }, 4000);
       socket.send(JSON.stringify({ type: 'ping', ts: Date.now() }));
       return;
     }
     if (socket?.readyState === WebSocket.CONNECTING) {
-      if (Date.now() - connectStarted < 15000) return;
+      if (Date.now() - connectStarted < CONNECT_TIMEOUT_MS) return;
       retire(socket);
     }
-    reconnectDelay = 1000;
-    connect();
+    retryNow();
   }
 
   function connect() {
@@ -180,17 +214,15 @@
       ws = null;
       window.phoneWs = null;
       console.error('[RC Surface] WebSocket instantiation error:', err);
-      setStatus(`\u21bb RETRY ${(reconnectDelay / 1000).toFixed(0)}s`, 'disconnected');
+      scheduleRetry();
       if (typeof _onClose === 'function') _onClose();
-      reconnectTimer = setTimeout(connect, reconnectDelay);
-      reconnectDelay = Math.min(reconnectDelay * 2, 30_000);
       return;
     }
     ws = socket;
     connectStarted = Date.now();
     const watchdog = socket.readyState === WebSocket.CONNECTING ? setTimeout(() => {
       if (ws === socket && socket.readyState === WebSocket.CONNECTING) retire(socket);
-    }, 15000) : null;
+    }, CONNECT_TIMEOUT_MS) : null;
     window.phoneWs = socket;
     setStatus('\u26A1 ...', '');
 
@@ -232,6 +264,7 @@
 
         if (msg.type === 'hello') {
           clientId = msg.client_id;
+          downSince = 0;
           clientRole = msg.role || 'viewer';
           socket.controlStreamVersion = msg.controlStreamVersion === 1 ? 1 : 0;
           if (window.state) window.state.role = msg.role || 'viewer';
@@ -285,7 +318,7 @@
         return;
       }
 
-      setStatus(`\u21bb RETRY ${(reconnectDelay / 1000).toFixed(0)}s`, 'disconnected');
+      scheduleRetry();
       // Closing before a single `hello` arrived means the upgrade itself was
       // refused, not that a working session dropped. Find out why.
       if (neverHandshook) probeConnectionFailure();
@@ -294,8 +327,6 @@
       if (typeof window.resetTransientControls === 'function') window.resetTransientControls();
       dispatchPhoneEvent('ableton-rc:phone-ws-close', {});
       if (typeof _onClose === 'function') _onClose();
-      reconnectTimer = setTimeout(connect, reconnectDelay);
-      reconnectDelay = Math.min(reconnectDelay * 2, 30_000);
     };
 
     socket.onerror = () => { /* onclose fires next */ };
@@ -386,6 +417,15 @@
     });
     window.addEventListener('pageshow', wake);
     window.addEventListener('focus', wake);
+    // A finger on a page that waits for its next attempt brings the attempt
+    // forward: the performer who sees the page disconnected touches it.
+    document.addEventListener?.('pointerdown', () => {
+      if (replaced || ws) return;
+      const now = Date.now();
+      if (now >= lastTouchRetryAt && now - lastTouchRetryAt < TOUCH_RETRY_MS) return;
+      lastTouchRetryAt = now;
+      retryNow();
+    }, { capture: true, passive: true });
     window.addEventListener('online', () => {
       if (window.state) window.state.sensors.network.online = true;
       if (replaced || ws?.readyState === WebSocket.OPEN) return;
