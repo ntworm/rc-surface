@@ -1273,6 +1273,23 @@ export function isCommandEnvelope(
   return typeof msg["cmd"] === "string";
 }
 
+/** Commands that replace what a control is mapped to. */
+const MAPPING_CHANGING_COMMANDS = new Set([
+  "setMapping", "removeMapping", "clearMappings", "loadPreset", "confirmProjectRelink",
+]);
+
+/**
+ * Tells the open panels that the phone changed the mappings. A panel keeps
+ * its own copy of each control's targets and writes the whole list back on
+ * every edit: without this notice its next edit silently removed the target
+ * the phone had just added. A change made by a panel is not announced: the
+ * panel that made it already reads the answer.
+ */
+export function announceMappingChange(role: string, cmd: string, ok: boolean): void {
+  if (!ok || role === "admin" || !MAPPING_CHANGING_COMMANDS.has(cmd)) return;
+  broadcastToAdmins({ type: "mappings_changed" });
+}
+
 function dispatch(ws: WebSocket, info: TrackedClient, msg: Record<string, unknown> | undefined): void {
   if (!msg) return;
   if (!isCommandEnvelope(msg)) {
@@ -1295,6 +1312,7 @@ function dispatch(ws: WebSocket, info: TrackedClient, msg: Record<string, unknow
   dispatchCommand(info.role, envelope, context)
     .then((result) => {
       sendWithBackpressure(ws, JSON.stringify(result), "critical");
+      announceMappingChange(info.role, envelope.cmd, result.ok);
     })
     .catch((err) => {
       const id = envelope.id;

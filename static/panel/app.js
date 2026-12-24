@@ -376,12 +376,17 @@ function connectWS() {
       processClientSensors(msg);
     },
     // onCustomMessage
-    (msg) => {
-      if (msg && msg.type === "trigger_note_state" && typeof window.handleTriggerNoteState === "function") {
-        window.handleTriggerNoteState(msg);
-      }
-    }
+    handlePanelPush
   );
+}
+
+function handlePanelPush(msg) {
+  if (msg && msg.type === "trigger_note_state" && typeof window.handleTriggerNoteState === "function") {
+    window.handleTriggerNoteState(msg);
+  }
+  // The phone changed a mapping: this panel's copy is stale, and an edit made
+  // from it would write the old target list back over the phone's change.
+  if (msg && msg.type === "mappings_changed") fetchMappings();
 }
 
 // sendWS is provided globally by mappings-core.js (window.sendWS)
