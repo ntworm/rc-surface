@@ -224,6 +224,9 @@
       if (ws === socket && socket.readyState === WebSocket.CONNECTING) retire(socket);
     }, CONNECT_TIMEOUT_MS) : null;
     window.phoneWs = socket;
+    // Whether this attempt ever opened: an attempt that never did is not a
+    // session that was lost, and the pages are told which of the two closed.
+    let opened = false;
     setStatus('\u26A1 ...', '');
 
     socket.onopen = () => {
@@ -232,6 +235,7 @@
       // socket is ignored before it can send, persist or notify.
       if (ws !== socket) return;
       clearTimeout(watchdog);
+      opened = true;
       openedAt = Date.now();
       const storedId = window.PhoneIdentity?.load() || null;
       const displayName = localStorage.getItem('ableton-rc:display_name') || '';
@@ -328,7 +332,7 @@
       clientId = null;
       failPendingPhoneCommands('Connection closed before command response');
       if (typeof window.resetTransientControls === 'function') window.resetTransientControls();
-      dispatchPhoneEvent('ableton-rc:phone-ws-close', {});
+      dispatchPhoneEvent('ableton-rc:phone-ws-close', { opened });
       if (typeof _onClose === 'function') _onClose();
     };
 

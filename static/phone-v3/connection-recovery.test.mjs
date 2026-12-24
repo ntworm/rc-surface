@@ -180,3 +180,37 @@ test('the network coming back restarts the quick pace', t => {
   sockets.at(-1).close();
   assert.equal(waits(status), 1);
 });
+
+test('the pages are told whether the socket that closed had ever opened', t => {
+  t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'] });
+  const sockets = [], closes = [];
+  class Socket {
+    static CONNECTING = 0; static OPEN = 1; static CLOSED = 3;
+    readyState = 0;
+    constructor() { sockets.push(this); }
+    send() {}
+    open() { this.readyState = 1; this.onopen(); }
+    close(code = 1006) { this.readyState = 3; this.onclose?.({ code }); }
+  }
+  class Custom { constructor(type, init) { this.type = type; this.detail = init?.detail; } }
+  const env = {
+    WebSocket: Socket, Date, URLSearchParams, setTimeout, clearTimeout, setInterval, clearInterval,
+    location: { protocol: 'https:', host: 'localhost', search: '' },
+    document: { querySelector: () => null, getElementById: () => ({}), visibilityState: 'visible', addEventListener() {} },
+    localStorage: { getItem: () => null }, navigator: {}, addEventListener() {},
+    dispatchEvent(event) { if (event.type === 'ableton-rc:phone-ws-close') closes.push(event.detail); },
+    CustomEvent: Custom, fetch: async () => ({ ok: true, json: async () => ({}) }),
+  };
+  env.window = env;
+  vm.runInNewContext(readFileSync(new URL('modules/session.js', import.meta.url), 'utf8'), env);
+  env.RCSurface.initSession();
+  sockets[0].close();
+  assert.equal(closes.at(-1).opened, false, 'an attempt that never opened');
+  t.mock.timers.tick(1000);
+  sockets[1].open();
+  sockets[1].close();
+  assert.equal(closes.at(-1).opened, true, 'a socket that had opened');
+  const map = readFileSync(new URL('mapping-mode.js', import.meta.url), 'utf8');
+  assert.match(map, /phone-ws-close', \(event\) => \{[\s\S]{0,260}event\?\.detail\?\.opened === false\) return;/,
+    'MAP keeps its instruction when an attempt that never opened fails');
+});
