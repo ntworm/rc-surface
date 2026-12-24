@@ -64,7 +64,7 @@ See the [2.1.2 release](https://github.com/ntworm/rc-surface/releases/tag/v2.1.2
 - **Local certificate.** A certificate authority of this computer signs the server certificate for localhost and private network addresses. The **Certificate** section of the **Network** tab links an install page on the HTTPS port + 1.
 - **CFG.** Tap **CFG** in the header to enter configuration mode, then tap a pad, knob, fader or XY pad to edit its settings.
 - **macOS.** The AbletonOSC link starts with the server.
-- **Compatibility.** 2.0 mappings, presets and projects work unchanged; reload the browser after installing. Recording and playback have not yet been verified in Live on macOS.
+- **Compatibility.** 2.0 mappings, presets and projects work unchanged; reload the browser after installing.
 
 See the [2.1.0 release](https://github.com/ntworm/rc-surface/releases/tag/v2.1.0) for the files and the full notes.
 

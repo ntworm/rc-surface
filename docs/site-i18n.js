@@ -136,8 +136,8 @@
       'pt-BR': "Toque em AUT para gravar e repetir gestos nos pads XY.",
     },
     'lp.new.note': {
-      en: "Recording and playback have not yet been verified in Live on macOS. Full list of changes: <a href=\"https://github.com/ntworm/rc-surface/releases/tag/v2.1.2\">release notes</a>.",
-      'pt-BR': "Gravar e reproduzir ainda não foram verificados no Live no macOS. Lista completa: <a href=\"https://github.com/ntworm/rc-surface/releases/tag/v2.1.2\">notas da versão</a>.",
+      en: "Full list of changes: <a href=\"https://github.com/ntworm/rc-surface/releases/tag/v2.1.2\">release notes</a>.",
+      'pt-BR': "Lista completa: <a href=\"https://github.com/ntworm/rc-surface/releases/tag/v2.1.2\">notas da versão</a>.",
     },
     'lp.surface.005': {
       en: 'Source & licence',
