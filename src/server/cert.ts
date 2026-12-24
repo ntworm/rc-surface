@@ -7,7 +7,7 @@
 // the License at https://polyformproject.org/licenses/noncommercial/1.0.0
 import * as fs from "node:fs/promises";
 import * as path from "node:path";
-import { createHash, generateKeyPairSync, X509Certificate } from "node:crypto";
+import { createHash, createPrivateKey, generateKeyPairSync, X509Certificate } from "node:crypto";
 import selfsigned from "selfsigned";
 import { getExtensionContext } from "../context.js";
 import { stripWslDrivePrefix } from "../util/helpers.js";
@@ -274,7 +274,7 @@ export async function loadCerts(): Promise<void> {
       fs.readFile(keyPath),
       fs.readFile(certPath),
     ]);
-    const reason = whyRegenerate(cert, lanIps, localCa);
+    const reason = whyRegenerate(cert, lanIps, localCa) ?? whyKeyUnusable(key, cert);
     if (reason === null) {
       persisted = { key, cert };
     } else {
@@ -407,6 +407,22 @@ async function loadAuthority(certDir: string): Promise<LocalCa | null> {
 function issuedByAuthority(cert: Buffer, ca: LocalCa | null): boolean {
   if (ca === null) return true;
   return isIssuedByCa(cert.toString("utf8"), ca.certPem);
+}
+
+/**
+ * Why the key on disk cannot be kept, or null when it can. The key and the
+ * certificate are two files: a save cut short, or a damaged file, leaves a
+ * good certificate beside a key that is not its own, and the HTTPS listener
+ * then refused to start on every try until the file was deleted by hand.
+ */
+function whyKeyUnusable(key: Buffer, cert: Buffer): string | null {
+  try {
+    return new X509Certificate(cert).checkPrivateKey(createPrivateKey(key))
+      ? null
+      : "has a key that is not its own";
+  } catch {
+    return "has an unreadable key";
+  }
 }
 
 /**

@@ -48,8 +48,8 @@ export function resetCpuUsageSampleForTest(): void {
  * Returns fractional CPU usage in [0, 1].
  *
  * First call after reset returns 0 (no delta available).
- * Subsequent calls return the busy-fraction delta since the previous call,
- * normalized by the logical core count, and clamped to [0, 1].
+ * Subsequent calls return the busy fraction of the whole machine since the
+ * previous call (every core busy is 1), clamped to [0, 1].
  */
 export function sampleCpuUsagePercent(): number {
   const cur = snapshot();
@@ -64,11 +64,10 @@ export function sampleCpuUsagePercent(): number {
   const deltaIdle = cur.idle - prev.idle;
   if (deltaTotal <= 0) return 0;
 
-  const cores = Math.max(1, cpus().length);
-  const busyFraction = 1 - deltaIdle / deltaTotal;
-  // busyFraction is across all cores summed; divide by core count to get
-  // an average per-core busy fraction in [0, 1].
-  const perCore = busyFraction / cores;
+  // Both deltas are sums over the cores, so their ratio is already the
+  // average of the machine: dividing it by the core count once more made a
+  // busy 24-core machine read 2%.
+  const perCore = 1 - deltaIdle / deltaTotal;
   // Clamp: a noisy single-tick sample can occasionally exceed 1 due to
   // tick count rounding; the public contract is [0, 1].
   if (!Number.isFinite(perCore)) return 0;
