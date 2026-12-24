@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import vm from 'node:vm';
 
-function harness(t, shim = false) {
+function harness(t, shim = false, lunaPage = false) {
   t.mock.timers.enable({ apis: ['setTimeout', 'setInterval', 'Date'] });
   const sockets = [], peers = [], events = {};
   const status = {};
@@ -33,6 +33,8 @@ function harness(t, shim = false) {
     dispatchEvent() {}, CustomEvent: class {}, fetch: async () => ({ ok: true }),
   };
   env.window = env;
+  // The LUNA page loads its shim before the session, and the shim leaves this mark.
+  if (lunaPage) env.__RC_SURFACE_PHONE_SHIM__ = true;
   const file = shim ? '../../src/addon/phone-shim.js' : 'modules/session.js';
   vm.runInNewContext(readFileSync(new URL(file, import.meta.url), 'utf8'), env);
   const phone = shim ? new env.WebSocket('/ws') : env.RCSurface.initSession();
@@ -139,4 +141,14 @@ test('a finger on a disconnected page tries now, once a second at most, and neve
   tick(5000);
   events.pointerdown();
   assert.equal(sockets.length, before + 2, 'a replaced session stays replaced');
+});
+
+test('on the LUNA page an attempt keeps the fifteen seconds its peer connection may need', t => {
+  const { sockets, tick } = harness(t, false, true);
+  sockets[0].close = () => {};
+  tick(14999);
+  assert.equal(sockets.length, 1, 'the attempt was given up before the shim could finish');
+  tick(1);
+  tick(1000);
+  assert.equal(sockets.length, 2);
 });
