@@ -23,7 +23,7 @@ RC Surface is an extension for Ableton Live 12 that turns the phone or tablet yo
 ## Quick start
 
 1. **Download.** `RC-Surface-2.1.2.ablx` and `RC-Midi-Receiver.amxd` (plus the optional `RC-Audio-Sender.amxd`) from the [latest release](https://github.com/ntworm/rc-surface/releases/latest). Verify the files with `SHA256SUMS.txt`.
-2. **Install.** Double-click `RC-Surface-2.1.2.ablx` to install in Live (restart Live if it is open), then enable **RC Surface** under *Options → Preferences → Extensions*.
+2. **Install.** Double-click `RC-Surface-2.1.2.ablx` to install in Live (restart Live if it is open), then enable **RC Surface** under *Settings → Extensions*.
 3. **Connect.** In Live, open *Extensions → RC Surface → Show panel* and scan the QR code with the phone. Install the certificate authority of this computer once, from the plain page at the HTTPS port + 1; the **Certificate** section of the **Network** tab links that page. If the phone does not open the page, open the **Network** tab: it shows the address the QR code uses and has **FIND SETUP**.
 4. **Control.** Use the seven surface tabs to control Live. Tap **MAP** in the header to bind parameters, trigger MIDI notes or launch clips.
 
