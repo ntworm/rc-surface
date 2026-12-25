@@ -1032,6 +1032,23 @@ ul.req li::before{content:"\2014";color:var(--clay);flex:0 0 auto}
   .surface-tabs .surface-tab-map{margin-left:-1px}
   .control-tabs label{flex:1 1 40%;letter-spacing:.04em}
 }
+/* Phones: nothing runs off the side. */
+@media (max-width:700px){
+  /* Every section link in sight. Three rows are too tall to stay pinned. */
+  .stick{position:static}
+  .nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;overflow:visible;padding:6px 0}
+  .nav a,.nav a:first-child{margin:0;padding:8px 4px;text-align:center;letter-spacing:.06em;display:flex;align-items:center;justify-content:center;overflow-wrap:anywhere}
+  [id]{scroll-margin-top:8px}
+  /* The signal chain drawing shrinks to the column. */
+  .well{padding:12px 8px}
+  .well pre{font-size:min(16px,2.9vw);line-height:1.25}
+  /* Four-column tables: the description takes the full width. */
+  table.data tr:has(> :nth-child(4)){display:grid;grid-template-columns:28px minmax(0,1fr) auto}
+  table.data tr:has(> :nth-child(4)) > *{border-bottom:0}
+  table.data tr:has(> :nth-child(4)) > :nth-child(4){grid-column:2 / -1;border-left:0;padding-top:0}
+  table.data tr:has(> :nth-child(4)){border-bottom:1px solid var(--rule2)}
+  table.data thead tr:has(> :nth-child(4)) > :nth-child(4){display:none}
+}
 @media print{
   .surface-tabs{display:none!important}
   .surface-deck{display:block!important}
