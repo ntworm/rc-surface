@@ -19,7 +19,7 @@ O RC Surface é uma extensão para o Ableton Live 12 que serve uma superfície d
 ## Início rápido
 
 1. **Download.** Baixe `RC-Surface-2.1.2.ablx` e `RC-Midi-Receiver.amxd` (mais o `RC-Audio-Sender.amxd` opcional) na [versão mais recente](https://github.com/ntworm/rc-surface/releases/latest) e confira os arquivos com o `SHA256SUMS.txt`.
-2. **Instalação.** Dê dois cliques no `RC-Surface-2.1.2.ablx` para instalar no Live (reinicie o Live se ele já estiver aberto) e ative o **RC Surface** em *Options → Preferences → Extensions*.
+2. **Instalação.** Dê dois cliques no `RC-Surface-2.1.2.ablx` para instalar no Live (reinicie o Live se ele já estiver aberto) e ative o **RC Surface** em *Settings → Extensions*.
 3. **Conexão.** No Live, abra *Extensions → RC Surface → Show panel* e escaneie o QR code com o celular. Instale uma única vez a autoridade certificadora local deste computador, pela página simples na porta HTTPS + 1; a seção **Certificado** da aba **Rede** do painel aponta essa página. Se o celular não abrir a página, use a aba **Rede**: ela mostra o endereço que o QR usa e tem **ACHAR CONFIGURAÇÃO**.
 4. **Controle.** Use as 7 abas da superfície para controlar o Live. Toque em **MAP** no cabeçalho para vincular parâmetros, disparar notas MIDI ou lançar clips.
 
@@ -38,7 +38,7 @@ O RC Surface é uma extensão para o Ableton Live 12 que serve uma superfície d
 | **`AUD`** | Análise de microfone em tempo real com 12 descritores espectrais/ataques por banda. O loudness ponderado K mostra o loudness momentâneo, de curto prazo e integrado, com ponderação ITU-R BS.1770. |
 | **`VID`** | Rastreamento local de mão pela câmera (MediaPipe Hands embutido) com entradas contínuas `X / Y / Z / PALM / FACE` e até 15 poses aprendidas (`G1`–`G15`). |
 | **`REC`** | Estação de gravação com três visões locais (**GRAVAR / ARRANGEMENT / CLIP**, com **Gravar** como padrão) compartilhando uma barra de captura fixa (**REC / STOP**, **PRÉ-ROLL**, **PASSES**, **INÍCIO / FIM**, **CLICK**) e uma barra de modo fixa. O [Guia de Uso](docs/USER-GUIDE.pt-BR.md#16-rec) descreve as três visões. |
-| **`MAP`** | Sobreposição de cabeçalho para o mapeamento no celular: vincule um controle ou sensor a um parâmetro do Live (**Bind**), dispare notas MIDI quantizadas via `RC-Midi-Receiver.amxd` (**Trigger Note**), que repassa o MIDI de entrada byte a byte (`midiin → midiout`), ou acione clips da Session e regras de avanço (**Launch Clip**). Os pontos de curva e do Burst exigem segurar por `0,6 s`. |
+| **`MAP`** | Sobreposição de cabeçalho para o mapeamento no celular: vincule um controle ou sensor a um parâmetro do Live (**Bind**), dispare notas MIDI quantizadas via `RC-Midi-Receiver.amxd` (**Trigger Note**), que repassa o MIDI de entrada byte a byte (`midiin → midiout`), ou acione clips da Session e regras de avanço (**Launch Clip**), ou leve o cursor de reprodução a um locator do Live (**Jump to Cue**), que usa o AbletonOSC como o Launch Clip. Os pontos de curva e do Burst exigem segurar por `0,6 s`. |
 | **`TRN`** | Sobreposição de cabeçalho para transporte e locators. |
 | **`AUT`** | Sobreposição de cabeçalho para loops de gesto XY: grave e repita movimentos no `XY 1` e no `XY 2` após contagem `3–2–1`, sincronizados ao Live (`1–5 compassos`) ou livres (`1–30 segundos`). |
 | **`CFG`** | Configure cada pad individualmente (modos A/B/C/D e envelope do Burst no modo D), os moduladores `T1`–`T8` e o comportamento Estático/Física independente de cada XY (atrito, quique, velocidade e rastro). |
