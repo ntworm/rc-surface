@@ -1137,6 +1137,7 @@ ul.req li::before{content:"\2014";color:var(--clay);flex:0 0 auto}
           <dl class="split2 tight hero-tabs">
             <dt>PERF</dt><dd>Página de performance: pads, XY e moduladores LFO/Square.</dd>
             <dt>MIX</dt><dd>Página do mixer: oito knobs e oito faders.</dd>
+            <dt>PLG</dt><dd>Página de plug-in: abra um plug-in no LUNA e os parâmetros aparecem no celular, com sliders, sem mapear.</dd>
             <dt>SNP</dt><dd>Página de snapshots: guarda o estado da superfície e o recupera.</dd>
             <dt>SNS · AUD · VID</dt><dd>Páginas de sensores: movimento do celular, análise do microfone e rastreio da mão pela câmera.</dd>
             <dt>REC</dt><dd>Página de gravação: arma tracks, grava takes e define um intervalo entre dois markers.</dd>
@@ -1469,13 +1470,13 @@ ul.req li::before{content:"\2014";color:var(--clay);flex:0 0 auto}
           <table class="data">
             <thead><tr><th>N</th><th>Região</th><th>Qtd</th><th>O que é</th></tr></thead>
             <tbody>
-              <tr><td class="c1">1</td><td>Abas de página</td><td class="c2">7</td><td>PERF, MIX, SNP, SNS, AUD, VID, REC. MAP sobrepõe a página; AUT seleciona loops XY no PERF; CFG configura controles.</td></tr>
+              <tr><td class="c1">1</td><td>Abas de página</td><td class="c2">8</td><td>PERF, MIX, PLG, SNP, SNS, AUD, VID, REC. MAP sobrepõe a página; AUT seleciona loops XY no PERF; CFG configura controles.</td></tr>
               <tr><td class="c1">2</td><td>Grade de pads</td><td class="c2">12</td><td>Quatro por linha, três linhas. O comportamento vem do modo, não do pad.</td></tr>
               <tr><td class="c1">3</td><td>Modo do pad</td><td class="c2">4</td><td>A momentâneo, B hold, C toggle, D burst. Vale para os doze; CFG sobrescreve um pad.</td></tr>
               <tr><td class="c1">4</td><td>XY pads</td><td class="c2">2</td><td>Dois painéis <code>XY 1</code> / <code>XY 2</code> independentes: Estático ou Física, com atrito, quique, velocidade e rastro. Cada eixo é mapeado separadamente.</td></tr>
               <tr><td class="c1">5</td><td>Toggles T1–T8</td><td class="c2">8</td><td>Onda (Sine, Triangle, Ramp Up, Ramp Down, Square) definida no CFG. Arrastar horizontal ajusta velocidade, vertical profundidade. Square inclui swing e ratchet. Hz em FREE, subdivisões em SYNC.</td></tr>
               <tr><td class="c1">6</td><td>PERF UTIL</td><td class="c2">6</td><td>CAP arma captura; CAP+1–4 salva; 1–4 recupera; OFF para morph, pads, LFOs e Squares e centraliza os XY, sem mexer em MIX, sensores, áudio, visão ou transporte.</td></tr>
-              <tr><td class="c1">7</td><td>AUT · loops de movimento XY</td><td class="c2">2</td><td>AUT seleciona XY1/XY2; os botões AUT separados abrem ajustes sem gravar. SYNC captura 1–5 compassos pelo clock atual do LUNA tocando; FREE captura 1–30 segundos em passos de um segundo. Reproduzir/Parar são explícitos; o toque assume o loop até soltar. Pontos salvos não retomam após reconectar. São dados de controle, não automação nativa do LUNA.</td></tr>
+              <tr><td class="c1">7</td><td>AUT · loops de movimento XY</td><td class="c2">2</td><td>AUT seleciona XY1/XY2; os botões AUT separados abrem ajustes sem gravar. SYNC captura 1–5 compassos pelo clock atual do LUNA tocando; FREE captura 1–30 segundos em passos de um segundo. Reproduzir/Parar são explícitos; o toque assume o loop até soltar. Pontos salvos não retomam após reconectar. Escrever no LUNA grava uma volta do loop como automação na lane do LUNA.</td></tr>
               <tr><td class="c1">8</td><td>Painel do LUNA</td><td class="c2">8</td><td>BPM, transporte (PREV/PLAY/NEXT), TRN, MAP, AUT, CFG. AUT é um modo do header no PERF.</td></tr>
               <tr><td class="c1">9</td><td>Bloco de sync</td><td class="c2">3</td><td>SYNC alterna SYNC/FREE (segurar para Sync Settings, <a href="#clock">Fonte de clock</a>), ⚙ ajustes, STAGE trava a superfície na página atual.</td></tr>
             </tbody>
@@ -1592,7 +1593,7 @@ ul.req li::before{content:"\2014";color:var(--clay);flex:0 0 auto}
           <table class="data">
             <thead><tr><th>N</th><th>Região</th><th>Qtd</th><th>O que é</th></tr></thead>
             <tbody>
-              <tr><td class="c1">1</td><td>Abas de página</td><td class="c2">7</td><td>PERF, MIX, SNP, SNS, AUD, VID, REC. MAP sobrepõe a página; AUT seleciona loops XY no PERF; CFG configura controles.</td></tr>
+              <tr><td class="c1">1</td><td>Abas de página</td><td class="c2">8</td><td>PERF, MIX, PLG, SNP, SNS, AUD, VID, REC. MAP sobrepõe a página; AUT seleciona loops XY no PERF; CFG configura controles.</td></tr>
               <tr><td class="c1">2</td><td>Knobs</td><td class="c2">8</td><td><code>knob-1..8</code>, quatro colunas por duas linhas. Arrasto vertical relativo.</td></tr>
               <tr><td class="c1">3</td><td>Faders</td><td class="c2">8</td><td><code>fader-1..8</code>, uma linha. O cursor anda exatamente o que o dedo anda.</td></tr>
               <tr><td class="c1">8</td><td>Painel do LUNA</td><td class="c2">7</td><td>BPM, transporte (PREV/PLAY/NEXT), TRN, MAP, CFG. Sem AUT no MIX.</td></tr>
@@ -1679,7 +1680,7 @@ ul.req li::before{content:"\2014";color:var(--clay);flex:0 0 auto}
           <table class="data">
             <thead><tr><th>N</th><th>Região</th><th>Qtd</th><th>O que é</th></tr></thead>
             <tbody>
-              <tr><td class="c1">1</td><td>Abas de página</td><td class="c2">7</td><td>PERF, MIX, SNP, SNS, AUD, VID, REC. MAP sobrepõe a página; AUT seleciona loops XY no PERF; CFG configura controles.</td></tr>
+              <tr><td class="c1">1</td><td>Abas de página</td><td class="c2">8</td><td>PERF, MIX, PLG, SNP, SNS, AUD, VID, REC. MAP sobrepõe a página; AUT seleciona loops XY no PERF; CFG configura controles.</td></tr>
               <tr><td class="c1">2</td><td>Slots de morph</td><td class="c2">8</td><td>Estados inteiros do controlador numa grade quatro por dois; recall ou morph para um slot.</td></tr>
               <tr><td class="c1">3</td><td>Controles de performance</td><td class="c2">3</td><td><code>CAPTURAR</code>, <code>LIMPAR SLOTS</code>, transição de 0.1 a 5.0 s ou sincronizada, e Grade/Vetor.</td></tr>
               <tr><td class="c1">4</td><td>Pad de morph vetorial</td><td class="c2">1</td><td>Mistura os slots 1 SE, 2 SD, 3 IE e 4 ID ao mesmo tempo, com peso pela posição do ponto.</td></tr>
@@ -1770,7 +1771,7 @@ ul.req li::before{content:"\2014";color:var(--clay);flex:0 0 auto}
           <table class="data">
             <thead><tr><th>N</th><th>Região</th><th>Qtd</th><th>O que é</th></tr></thead>
             <tbody>
-              <tr><td class="c1">1</td><td>Abas de página</td><td class="c2">7</td><td>PERF, MIX, SNP, SNS, AUD, VID, REC. MAP sobrepõe a página; AUT seleciona loops XY no PERF; CFG configura controles.</td></tr>
+              <tr><td class="c1">1</td><td>Abas de página</td><td class="c2">8</td><td>PERF, MIX, PLG, SNP, SNS, AUD, VID, REC. MAP sobrepõe a página; AUT seleciona loops XY no PERF; CFG configura controles.</td></tr>
               <tr><td class="c1">2</td><td>Movimento</td><td class="c2">6 eixos</td><td><code>GX GY GZ</code> taxa angular, <code>AX AY AZ</code> aceleração, com sinal em torno do centro.</td></tr>
               <tr><td class="c1">3</td><td>Orientação</td><td class="c2">3 eixos</td><td>Yaw, pitch e roll como ângulos numéricos.</td></tr>
               <tr><td class="c1">4</td><td>Visão local</td><td class="c2">2</td><td>Mostra ou esconde os dois blocos só neste celular; os sensores continuam rodando.</td></tr>
@@ -1911,7 +1912,7 @@ ul.req li::before{content:"\2014";color:var(--clay);flex:0 0 auto}
           <table class="data">
             <thead><tr><th>N</th><th>Região</th><th>Qtd</th><th>O que é</th></tr></thead>
             <tbody>
-              <tr><td class="c1">1</td><td>Abas de página</td><td class="c2">7</td><td>PERF, MIX, SNP, SNS, AUD, VID, REC. MAP sobrepõe a página; AUT seleciona loops XY no PERF; CFG configura controles.</td></tr>
+              <tr><td class="c1">1</td><td>Abas de página</td><td class="c2">8</td><td>PERF, MIX, PLG, SNP, SNS, AUD, VID, REC. MAP sobrepõe a página; AUT seleciona loops XY no PERF; CFG configura controles.</td></tr>
               <tr><td class="c1">2</td><td>Entrada de áudio</td><td class="c2">1</td><td>Escolha o padrão do navegador ou uma entrada permitida e habilite a captura. Nunca começa sozinho.</td></tr>
               <tr><td class="c1">3</td><td>Nível de entrada</td><td class="c2">1</td><td>RMS de entrada, normalizado 0..1. Não é loudness percebido.</td></tr>
               <tr><td class="c1">4</td><td>Histórico do sinal</td><td class="c2">1</td><td>Histórico ao vivo de 2.5 s: Amplitude, Ataques, Timbre, Textura, Bandas ou Tudo.</td></tr>
@@ -2023,7 +2024,7 @@ ul.req li::before{content:"\2014";color:var(--clay);flex:0 0 auto}
           <table class="data">
             <thead><tr><th>N</th><th>Região</th><th>Qtd</th><th>O que é</th></tr></thead>
             <tbody>
-              <tr><td class="c1">1</td><td>Abas de página</td><td class="c2">7</td><td>PERF, MIX, SNP, SNS, AUD, VID, REC. MAP sobrepõe a página; AUT seleciona loops XY no PERF; CFG configura controles.</td></tr>
+              <tr><td class="c1">1</td><td>Abas de página</td><td class="c2">8</td><td>PERF, MIX, PLG, SNP, SNS, AUD, VID, REC. MAP sobrepõe a página; AUT seleciona loops XY no PERF; CFG configura controles.</td></tr>
               <tr><td class="c1">2</td><td>Câmera</td><td class="c2">1</td><td>Liga/desliga, confiança, modo de reconhecimento e a prévia ao vivo.</td></tr>
               <tr><td class="c1">3</td><td>Poses aprendidas</td><td class="c2">3–15</td><td>Começa com G1–G3; + ADD POSE amplia até quinze cartões. Capture 3–6 exemplos por pose; X remove o cartão, CLR o mantém. RETAKE/KEEP revisam capturas isoladas ou discordantes sem alterar o reconhecimento.</td></tr>
               <tr><td class="c1">4</td><td>Detectores nativos</td><td class="c2">4</td><td>Aberta, Punho, Pinça e Victory, opcionais e sem treino. A rotação pertence ao Victory.</td></tr>
@@ -2037,215 +2038,17 @@ ul.req li::before{content:"\2014";color:var(--clay);flex:0 0 auto}
       </figure>
 
 <figure class="surface-sheet" id="surface-map-rec" data-surface-plan="rec" role="region" aria-labelledby="surface-label-rec">
-<div class="bar"><span>Fig. 7</span><span class="grow">REC</span><span>Sem escala</span><span>Proj. planta</span></div>
-<div class="figwrap rec-arrangement-fig" style="margin-top:14px">
-<svg class="surface-diagram" width="1120" height="442" viewBox="0 0 1120 442" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Planta de REC: timeline de marcadores com compasso.beat, Zoom, início/fim do Loop, pré-roll, REC/STOP/click e cartões de entradas armadas">
-<g data-diagram-frame="rec">
-<rect x="20" y="20" width="1080" height="400" fill="#141414" stroke="#8e8e8e" />
-<rect x="32" y="32" width="1056" height="376" fill="#141414" stroke="#8e8e8e" />
-</g>
-<g fill="#444444" stroke="none">
-  <rect x="24" y="196" width="4" height="48"/>
-  <rect x="1092" y="206" width="4" height="28"/>
-</g>
-<g data-plan-header="seven-pages" font-family="&quot;Departure Mono&quot;,ui-monospace,monospace">
-  <rect x="40" y="40" width="41" height="22" fill="#222222" stroke="#666666" data-page-tab="perf"/>
-  <text x="44" y="55" font-size="10" fill="#c0c0c0" >PERF</text>
-  <rect x="85" y="40" width="41" height="22" fill="#222222" stroke="#666666" data-page-tab="mix"/>
-  <text x="89" y="55" font-size="10" fill="#c0c0c0" >MIX</text>
-  <rect x="130" y="40" width="41" height="22" fill="#222222" stroke="#666666" data-page-tab="snp"/>
-  <text x="134" y="55" font-size="10" fill="#c0c0c0" >SNP</text>
-  <rect x="175" y="40" width="41" height="22" fill="#222222" stroke="#666666" data-page-tab="sns"/>
-  <text x="179" y="55" font-size="10" fill="#c0c0c0" >SNS</text>
-  <rect x="220" y="40" width="41" height="22" fill="#222222" stroke="#666666" data-page-tab="aud"/>
-  <text x="224" y="55" font-size="10" fill="#c0c0c0" >AUD</text>
-  <rect x="265" y="40" width="41" height="22" fill="#222222" stroke="#666666" data-page-tab="vid"/>
-  <text x="269" y="55" font-size="10" fill="#c0c0c0" >VID</text>
-  <rect x="310" y="40" width="41" height="22" fill="#ffa133" stroke="#666666" data-page-tab="rec"/>
-  <text x="314" y="55" font-size="10" fill="#141414" >REC</text>
-  <text x="366" y="55" font-size="10" fill="#8e8e8e" >120.0 BPM</text>
-  <rect x="448" y="40" width="26" height="22" fill="#222222" stroke="#666666" />
-  <rect x="478" y="40" width="26" height="22" fill="#222222" stroke="#666666" />
-  <rect x="508" y="40" width="26" height="22" fill="#222222" stroke="#666666" />
-  <path d="M456 47v9M456 51l9-5v10zM486 46l9 5-9 5zM524 47v9M524 51l-9-5v10z" fill="#c0c0c0" stroke="#c0c0c0"/>
-  <rect x="540" y="40" width="38" height="22" fill="#222222" stroke="#666666" />
-  <text x="544" y="55" font-size="10" fill="#c0c0c0" >TRN</text>
-  <rect x="710" y="40" width="46" height="22" fill="#c8be50" stroke="#666666" />
-  <text x="714" y="55" font-size="10" fill="#141414" >SYNC</text>
-  <rect x="762" y="40" width="25" height="22" fill="#222222" stroke="#666666" />
-  <text x="766" y="55" font-size="10" fill="#c0c0c0" >⚙</text>
-  <rect x="793" y="40" width="51" height="22" fill="#222222" stroke="#666666" />
-  <text x="797" y="55" font-size="10" fill="#c0c0c0" >STAGE</text>
-  <text x="970" y="55" font-size="10" fill="#8e8e8e" >LUNA</text>
-</g>
-<line x1="40" y1="72" x2="1080" y2="72" stroke="#333333"/>
-
-<!-- Header callouts -->
-<g fill="#ffa133" stroke="none">
-  <rect x="40" y="22" width="14" height="13"/>
-  <rect x="366" y="22" width="14" height="13"/>
-  <rect x="710" y="22" width="14" height="13"/>
-</g>
-<g font-family="&quot;Departure Mono&quot;,ui-monospace,monospace" font-size="11" fill="#141414">
-  <text x="44" y="33">1</text>
-  <text x="370" y="33">8</text>
-  <text x="714" y="33">9</text>
-</g>
-
-<!-- Arrangement View Content -->
-<g font-family="&quot;Departure Mono&quot;,ui-monospace,monospace">
-  <!-- Top bar: switch + CLICK (callout 1) -->
-  <g fill="#ffa133" stroke="none"><rect x="48" y="70" width="14" height="13"/></g>
-  <text x="52" y="81" font-size="11" fill="#141414">1</text>
-  <g data-rec-destination="arrangement">
-    <rect x="48" y="78" width="120" height="24" fill="#ffa133"/>
-    <text x="56" y="94" font-size="10" fill="#141414">SESSÃO</text>
-  </g>
-  <text x="930" y="94" font-size="11" fill="#ffa133">READY</text>
-  <rect x="1000" y="78" width="70" height="24" fill="#222222" stroke="#c0c0c0"/>
-  <text x="1016" y="94" font-size="11" fill="#c0c0c0">CLICK</text>
-
-  <!-- Transport (callout 2) -->
-  <g fill="#ffa133" stroke="none"><rect x="48" y="103" width="14" height="13"/></g>
-  <text x="52" y="114" font-size="11" fill="#141414">2</text>
-  <rect x="48" y="108" width="90" height="34" fill="#222222" stroke="#ffa133" />
-  <text x="78" y="130" font-size="13" fill="#ffa133">REC</text>
-  <rect x="144" y="108" width="90" height="34" fill="#222222" stroke="#eeeeee" />
-  <text x="172" y="130" font-size="13" fill="#eeeeee">STOP</text>
-  <rect x="240" y="108" width="120" height="34" fill="#222222" stroke="#ffa133" />
-  <text x="248" y="129" font-size="10" fill="#ffa133">BACK TO ARR</text>
-
-  <!-- Pre-roll & Passes/Free (callout 3) -->
-  <g fill="#ffa133" stroke="none"><rect x="48" y="148" width="14" height="13"/></g>
-  <text x="52" y="159" font-size="11" fill="#141414">3</text>
-  <text x="48" y="174" font-size="10" fill="#8e8e8e">PRE-ROLL</text>
-  <rect x="120" y="156" width="55" height="28" fill="#222222" stroke="#444444" />
-  <text x="138" y="174" font-size="11" fill="#c0c0c0">OFF</text>
-  <rect x="180" y="156" width="55" height="28" fill="#222222" stroke="#ffa133" />
-  <text x="204" y="174" font-size="11" fill="#ffa133">1</text>
-  <rect x="240" y="156" width="55" height="28" fill="#222222" stroke="#444444" />
-  <text x="264" y="174" font-size="11" fill="#c0c0c0">2</text>
-  <rect x="300" y="156" width="55" height="28" fill="#222222" stroke="#444444" />
-  <text x="324" y="174" font-size="11" fill="#c0c0c0">4</text>
-  <rect x="48" y="188" width="150" height="26" fill="#222222" stroke="#ffa133" />
-  <text x="56" y="205" font-size="10" fill="#ffa133">PASSES · 2</text>
-  <rect x="204" y="188" width="150" height="26" fill="#181818" stroke="#444444" />
-  <text x="212" y="205" font-size="9" fill="#8e8e8e">FREE · Until STOP</text>
-
-  <!-- Timeline + Zoom (callout 4) -->
-  <g fill="#ffa133" stroke="none"><rect x="390" y="93" width="14" height="13"/></g>
-  <text x="394" y="104" font-size="11" fill="#141414">4</text>
-  <rect x="390" y="108" width="680" height="106" fill="#141414" stroke="#444444" />
-  <text x="404" y="125" font-size="9" fill="#8e8e8e">MARCADORES DA SESSÃO · 9.1</text>
-  <text x="960" y="125" font-size="10" fill="#c0c0c0">ZOOM − / +</text>
-  <g data-rec-timeline="musical-scale" data-end-gutters="both">
-    <path d="M410 139H1050M664 136v68" fill="none" stroke="#8e8e8e"/>
-    <rect x="416" y="148" width="64" height="45" fill="#222222" stroke="#444444" />
-    <text x="425" y="164" font-size="10" fill="#eeeeee">9.1</text>
-    <text x="425" y="181" font-size="9" fill="#ffa133">REC</text>
-    <rect x="704" y="148" width="64" height="45" fill="#222222" stroke="#444444" />
-    <text x="713" y="164" font-size="10" fill="#eeeeee">13.1</text>
-    <text x="713" y="181" font-size="9" fill="#8e8e8e">END</text>
-    <rect x="992" y="148" width="64" height="45" fill="#222222" stroke="#444444" />
-    <text x="1001" y="164" font-size="10" fill="#eeeeee">17.1</text>
-    <text x="1001" y="181" font-size="9" fill="#8e8e8e">NEXT</text>
-  </g>
-
-  <!-- START / END (callout 5) -->
-  <g fill="#ffa133" stroke="none"><rect x="48" y="217" width="14" height="13"/></g>
-  <text x="52" y="228" font-size="11" fill="#141414">5</text>
-  <text x="68" y="238" font-size="10" fill="#8e8e8e">INÍCIO</text>
-  <rect x="110" y="220" width="170" height="30" fill="#222222" stroke="#666666" />
-  <text x="120" y="239" font-size="11" fill="#c0c0c0">REC · 9.1</text>
-  <text x="290" y="238" font-size="10" fill="#8e8e8e">FIM</text>
-  <rect x="320" y="220" width="170" height="30" fill="#222222" stroke="#666666" />
-  <text x="330" y="239" font-size="11" fill="#c0c0c0">END · 13.1</text>
-  <text x="820" y="239" font-size="10" fill="#ffa133">ARM MULTI / EXCLUSIVE</text>
-
-  <!-- Track Cards (callout 6) -->
-  <g fill="#ffa133" stroke="none"><rect x="48" y="258" width="14" height="13"/></g>
-  <text x="52" y="269" font-size="11" fill="#141414">6</text>
-  <text x="68" y="269" font-size="10" fill="#8e8e8e">TRACKS</text>
-
-  <!-- Track 1: Kick -->
-  <rect x="48" y="276" width="246" height="116" fill="#222222" stroke="#444444" />
-  <text x="58" y="296" font-size="11" fill="#c0c0c0">1 · Kick</text>
-  <g transform="translate(254 306)" data-rec-volume-knob="1">
-    <circle r="14" fill="#181818" stroke="#444444"/>
-    <path d="M -10 10 A 14 14 0 1 1 10 10" fill="none" stroke="#5ac8fa" stroke-width="2" pathLength="100" stroke-dasharray="75 100"/>
-    <line x1="0" y1="0" x2="6" y2="-8" stroke="#5ac8fa" stroke-width="2"/>
-    <text x="0" y="24" text-anchor="middle" font-size="8" fill="#bbbbbb">0.0 dB</text>
-  </g>
-  <rect x="56" y="348" width="74" height="33" fill="#141414" stroke="#ffa133" data-rec-track-action="arm"/>
-  <text x="67" y="369" font-size="10" fill="#ffa133">ARM</text>
-  <rect x="134" y="348" width="74" height="33" fill="#141414" stroke="#666666" data-rec-track-action="solo"/>
-  <text x="145" y="369" font-size="10" fill="#c0c0c0">SOLO</text>
-  <rect x="212" y="348" width="74" height="33" fill="#141414" stroke="#666666" data-rec-track-action="mute"/>
-  <text x="223" y="369" font-size="10" fill="#c0c0c0">MUTE</text>
-
-  <!-- Track 2: Snare -->
-  <rect x="306" y="276" width="246" height="116" fill="#222222" stroke="#444444" />
-  <text x="316" y="296" font-size="11" fill="#c0c0c0">2 · Snare</text>
-  <g transform="translate(512 306)" data-rec-volume-knob="2">
-    <circle r="14" fill="#181818" stroke="#444444"/>
-    <path d="M -10 10 A 14 14 0 1 1 10 10" fill="none" stroke="#5ac8fa" stroke-width="2" pathLength="100" stroke-dasharray="68 100"/>
-    <line x1="0" y1="0" x2="4" y2="-9" stroke="#5ac8fa" stroke-width="2"/>
-    <text x="0" y="24" text-anchor="middle" font-size="8" fill="#bbbbbb">-2.1 dB</text>
-  </g>
-  <rect x="314" y="348" width="74" height="33" fill="#141414" stroke="#ffa133" data-rec-track-action="arm"/>
-  <text x="325" y="369" font-size="10" fill="#ffa133">ARM</text>
-  <rect x="392" y="348" width="74" height="33" fill="#141414" stroke="#666666" data-rec-track-action="solo"/>
-  <text x="403" y="369" font-size="10" fill="#c0c0c0">SOLO</text>
-  <rect x="470" y="348" width="74" height="33" fill="#141414" stroke="#666666" data-rec-track-action="mute"/>
-  <text x="481" y="369" font-size="10" fill="#c0c0c0">MUTE</text>
-
-  <!-- Track 3: Overhead L -->
-  <rect x="564" y="276" width="246" height="116" fill="#222222" stroke="#444444" />
-  <text x="574" y="296" font-size="11" fill="#c0c0c0">3 · Overhead L</text>
-  <g transform="translate(770 306)" data-rec-volume-knob="3">
-    <circle r="14" fill="#181818" stroke="#444444"/>
-    <path d="M -10 10 A 14 14 0 1 1 10 10" fill="none" stroke="#5ac8fa" stroke-width="2" pathLength="100" stroke-dasharray="72 100"/>
-    <line x1="0" y1="0" x2="5" y2="-9" stroke="#5ac8fa" stroke-width="2"/>
-    <text x="0" y="24" text-anchor="middle" font-size="8" fill="#bbbbbb">-0.8 dB</text>
-  </g>
-  <rect x="572" y="348" width="74" height="33" fill="#141414" stroke="#ffa133" data-rec-track-action="arm"/>
-  <text x="583" y="369" font-size="10" fill="#ffa133">ARM</text>
-  <rect x="650" y="348" width="74" height="33" fill="#141414" stroke="#666666" data-rec-track-action="solo"/>
-  <text x="661" y="369" font-size="10" fill="#c0c0c0">SOLO</text>
-  <rect x="728" y="348" width="74" height="33" fill="#141414" stroke="#666666" data-rec-track-action="mute"/>
-  <text x="739" y="369" font-size="10" fill="#c0c0c0">MUTE</text>
-
-  <!-- Track 4: Overhead R -->
-  <rect x="822" y="276" width="246" height="116" fill="#222222" stroke="#444444" />
-  <text x="832" y="296" font-size="11" fill="#c0c0c0">4 · Overhead R</text>
-  <g transform="translate(1028 306)" data-rec-volume-knob="4">
-    <circle r="14" fill="#181818" stroke="#444444"/>
-    <path d="M -10 10 A 14 14 0 1 1 10 10" fill="none" stroke="#5ac8fa" stroke-width="2" pathLength="100" stroke-dasharray="72 100"/>
-    <line x1="0" y1="0" x2="5" y2="-9" stroke="#5ac8fa" stroke-width="2"/>
-    <text x="0" y="24" text-anchor="middle" font-size="8" fill="#bbbbbb">-0.8 dB</text>
-  </g>
-  <rect x="830" y="348" width="74" height="33" fill="#141414" stroke="#ffa133" data-rec-track-action="arm"/>
-  <text x="841" y="369" font-size="10" fill="#ffa133">ARM</text>
-  <rect x="908" y="348" width="74" height="33" fill="#141414" stroke="#666666" data-rec-track-action="solo"/>
-  <text x="919" y="369" font-size="10" fill="#c0c0c0">SOLO</text>
-  <rect x="986" y="348" width="74" height="33" fill="#141414" stroke="#666666" data-rec-track-action="mute"/>
-  <text x="997" y="369" font-size="10" fill="#c0c0c0">MUTE</text>
-</g>
-<text x="20" y="436" font-size="11" fill="#6c6c58">PLANTA: NÃO É CAPTURA DE TELA, FORA DE ESCALA</text>
-</svg>
-</div>
+<div class="bar"><span>Fig. 7</span><span class="grow">REC</span></div>
+<div class="figwrap" style="margin-top:14px"><img src="../manual/img/pt-BR/rec.png" alt="A página REC no celular: REC e ensaio, ajustes do take, linha do tempo com marcadores START e END e as faixas" loading="lazy" style="display:block;width:100%;height:auto"></div>
 
 
 <div class="scroll" tabindex="0" style="margin-top:16px"><table class="data"><thead><tr><th>N</th><th>Região</th><th>Qtd</th><th>O que é</th></tr></thead><tbody>
-<tr><td>1</td><td>CLICK</td><td>1</td><td>Ligue ou desligue o metrônomo.</td></tr>
-<tr><td>2</td><td>REC / STOP</td><td>1</td><td>Gravar ou parar</td></tr>
-<tr><td class="c1">3</td><td>PRÉ-ROLL e PASSES / Até STOP</td><td class="c2">2</td><td>OFF começa no marcador. 1/2/4 tocam compassos anteriores com click até Punch In abrir no marcador. Esta preferência do navegador não altera o count-in nativo, somente leitura.</td></tr>
-<tr><td class="c1">4</td><td>Marcadores / compasso.beat / Zoom</td><td class="c2">1</td><td>Os marcadores são preparados no LUNA e aparecem no catálogo; o celular não cria nenhum. Escolher um marcador é uma seleção local que nunca procura posição no transporte do LUNA. Zoom e rolagem preservam a escala musical; as duas pontas têm margens.</td></tr>
-<tr><td class="c1">5</td><td>Marcadores START / END</td><td class="c2">2</td><td>Escolha um marcador START; o FIM é o próximo marcador, um marcador explícito ou Até STOP para gravação sem fim definido. O LUNA confirma a região antes do REC, e o trecho fica congelado enquanto a captura está em andamento.</td></tr>
-<tr><td class="c1">6</td><td>Linhas de track / fader de volume / ARM MULTI</td><td class="c2">4</td><td>ARM MULTI acumula entradas. EXCLUSIVE desarma outras somente ao apertar ARM de uma track. REC confirma o conjunto armado visível; STOP mantém as entradas armadas. A linha de um grupo tem o próprio fader, e armá-la arma os descendentes armáveis dentro dele.</td></tr>
-<tr><td>7</td><td>TRN</td><td>1</td><td>Reprodução e marcadores</td></tr>
-<tr><td class="c1">8</td><td>Painel do LUNA</td><td class="c2">5</td><td>BPM, transporte (PREV/PLAY/NEXT), só TRN. Entrar no REC fecha o MAP; sem AUT ou CFG.</td></tr>
-<tr><td class="c1">9</td><td>Bloco de sync</td><td class="c2">3</td><td>SYNC alterna SYNC/FREE (segurar para Sync Settings, <a href="#clock">Fonte de clock</a>), ⚙ ajustes, STAGE trava a superfície na página atual.</td></tr>
+<tr><td class="c1">1</td><td>REC / REHEARSE</td><td class="c2">2</td><td>REC grava e para o take. REHEARSE toca o mesmo trecho, com o mesmo pré-roll, sem gravar.</td></tr>
+<tr><td class="c1">2</td><td>Ajustes do take</td><td class="c2">4</td><td>PRE-ROLL de 1, 2 ou 4 compassos ou OFF; COUNT-IN ligado ou desligado; UNTIL num marcador ou no STOP; LOOPS 1, 2, 3 ou infinito, cada volta um take.</td></tr>
+<tr><td class="c1">3</td><td>Linha do tempo</td><td class="c2">1</td><td>Marcadores da sessão, START e END, zoom, a forma de onda lida do LUNA e o nível durante a gravação. + cria um marcador na posição atual sem parar.</td></tr>
+<tr><td class="c1">4</td><td>Faixas</td><td class="c2">–</td><td>Arme uma ou várias faixas ou um grupo inteiro. MIX ajusta o volume de faixa e grupo; CUE ajusta quanto de cada faixa e do click vai para o CUE 1. + cria uma faixa.</td></tr>
+<tr><td class="c1">5</td><td>Entrada</td><td class="c2">–</td><td>Nível de entrada com pico e CLIP, mais input, monitor, trim e polaridade da faixa em foco.</td></tr>
+<tr><td class="c1">6</td><td>RECORD / TAKES / UNDO</td><td class="c2">3</td><td>TAKES lista os takes com as formas de onda e compara dois em A/B. UNDO desfaz o último marcador, marca de take, escolha de take ou armação.</td></tr>
 </tbody></table></div></figure>
 
       <figure class="surface-sheet" id="surface-map-map" data-surface-plan="map" role="region" aria-labelledby="surface-label-map">
@@ -2735,7 +2538,7 @@ ul.req li::before{content:"\2014";color:var(--clay);flex:0 0 auto}
               <tr><td class="c1">2</td><td>Captura de gesto e loop</td><td class="c2">2</td><td>Tocar no XY inicia uma contagem regressiva 3–2–1 com pulsos vermelhos; borda vermelha indica gravação ativa; o movimento capturado entra em loop imediatamente ao terminar.</td></tr>
               <tr><td class="c1">3</td><td>Segurar para ajustes</td><td class="c2">1</td><td>Segurar o pad XY por 600 ms sem mover (ou clicar com o botão direito no desktop) abre os ajustes sem gravar.</td></tr>
               <tr><td class="c1">4</td><td>Duração e timing</td><td class="c2">2</td><td>SYNC oferece 1–5 compassos (padrão 2 compassos); FREE oferece 1–30 segundos em passos de 1 s (padrão 10 s). Mudar duração ou modo de timing mantém a gravação daquele XY e para a reprodução.</td></tr>
-              <tr><td class="c1">5</td><td>Reprodução, takeover e segurança</td><td class="c2">4</td><td>Record/replace, Play, Stop e Clear (com confirmação). Toque manual sobrepõe o loop até soltar; quadradinho branco indica o alvo de takeover. Não escreve automação no LUNA.</td></tr>
+              <tr><td class="c1">5</td><td>Reprodução, takeover e segurança</td><td class="c2">4</td><td>Record/replace, Play, Stop e Clear (com confirmação). Toque manual sobrepõe o loop até soltar; quadradinho branco indica o alvo de takeover. Escrever no LUNA grava uma volta do loop como automação na lane do LUNA.</td></tr>
               <tr><td class="c1">8</td><td>Painel do LUNA</td><td class="c2">8</td><td>BPM, transporte, TRN, MAP, modo AUT ativo, CFG.</td></tr>
               <tr><td class="c1">9</td><td>Bloco de sync</td><td class="c2">3</td><td>SYNC alterna SYNC/FREE (segurar para Sync Settings, <a href="#clock">Fonte de clock</a>), ⚙ ajustes, STAGE trava a superfície na página atual.</td></tr>
             </tbody>
