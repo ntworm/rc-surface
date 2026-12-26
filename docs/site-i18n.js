@@ -329,8 +329,8 @@
       'pt-BR': 'AbletonOSC: REC, Launch Clip e Deep Sync',
     },
     'lp.install.020': {
-      en: "Install AbletonOSC as a Control Surface with UDP <code>11000</code> and <code>11001</code> free, then long-press <code>SYNC</code> to pick the clock; see <a href=\"#clock\">Clock source</a>.",
-      'pt-BR': "Instale o AbletonOSC como Control Surface com UDP <code>11000</code> e <code>11001</code> livres, e segure <code>SYNC</code> para escolher o clock; veja <a href=\"#clock\">Fonte de clock</a>.",
+      en: "Install AbletonOSC as a Control Surface with UDP <code>11000</code> and <code>11001</code> free, then REC, Launch Clip, TRN and AUT in SYNC are ready; long-press <code>SYNC</code> to pick the clock; see <a href=\"#clock\">Clock source</a>.",
+      'pt-BR': "Instale o AbletonOSC como Control Surface com UDP <code>11000</code> e <code>11001</code> livres; com isso, REC, Launch Clip, TRN e AUT em SYNC ficam prontos. Segure <code>SYNC</code> para escolher o clock; veja <a href=\"#clock\">Fonte de clock</a>.",
     },
     'lp.trouble.001': {
       en: 'Troubleshooting',
