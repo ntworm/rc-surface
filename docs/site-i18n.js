@@ -200,8 +200,8 @@
       'pt-BR': "Clock interno. Não segue o andamento do Live.",
     },
     'lp.chain.019': {
-      en: "AbletonOSC is needed <b>only</b> for Deep Sync, and installs separately as a Control Surface with UDP <code>11000</code>/<code>11001</code> free. Without it everything else works. Long-press <code>SYNC</code> for clock source, subdivisions, phase, swing and shapes.",
-      'pt-BR': "O AbletonOSC só é necessário para o Deep Sync e é instalado à parte, como Control Surface, com as portas UDP <code>11000</code>/<code>11001</code> livres. Sem ele, todo o resto funciona. Segure <code>SYNC</code> para escolher a fonte de clock, as subdivisões, a fase, o swing e as formas de onda.",
+      en: "AbletonOSC is needed for REC, Launch Clip, TRN, AUT in SYNC and Deep Sync, and installs separately as a Control Surface with UDP <code>11000</code>/<code>11001</code> free. Parameter bindings and sensors work without it. Long-press <code>SYNC</code> for clock source, subdivisions, phase, swing and shapes.",
+      'pt-BR': "O AbletonOSC é necessário para REC, Launch Clip, TRN, AUT em SYNC e Deep Sync, e é instalado à parte, como Control Surface, com as portas UDP <code>11000</code>/<code>11001</code> livres. As ligações com parâmetros e os sensores funcionam sem ele. Segure <code>SYNC</code> para escolher a fonte de clock, as subdivisões, a fase, o swing e as formas de onda.",
     },
     'lp.scenarios.030': {
       en: "Scenario A · two performers",
@@ -325,8 +325,8 @@
       'pt-BR': "Toque em <code>MAP</code>, escolha um controle destacado e ligue-o a um parâmetro do Live ou a uma nota de trigger. As notas precisam do <code>RC-Midi-Receiver.amxd</code>, que vem junto, na track MIDI de destino: o SDK não consegue inserir devices do Max for Live no Live.",
     },
     'lp.install.019': {
-      en: 'Optional: Deep Sync',
-      'pt-BR': 'Opcional: Deep Sync',
+      en: 'AbletonOSC: REC, Launch Clip and Deep Sync',
+      'pt-BR': 'AbletonOSC: REC, Launch Clip e Deep Sync',
     },
     'lp.install.020': {
       en: "Install AbletonOSC as a Control Surface with UDP <code>11000</code> and <code>11001</code> free, then long-press <code>SYNC</code> to pick the clock; see <a href=\"#clock\">Clock source</a>.",
